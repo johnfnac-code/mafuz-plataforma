@@ -1,0 +1,57 @@
+{
+  "nav": {
+    "account": "Mi Cuenta",
+    "login": "Entrar",
+    "map": "Mapa",
+    "wsAi": "{{brand}} IA",
+    "calculator": "Calculadora",
+    "services": "Recomendados {{brand}}",
+    "guide": "Guía",
+    "marketplace": "Hub de Inmuebles",
+    "furniture": "Muebles",
+    "list": "Anunciar",
+    "language": "Idioma"
+  },
+  "hero": {
+    "residential": "Inmuebles de Alto Standing",
+    "commercial": "Comercial y Oportunidades",
+    "explore": "Explorar Inmuebles",
+    "compare": "Comparar Inmuebles",
+    "describe": "Describe tu Inmueble",
+    "scroll": "Explorar",
+    "taglines": {
+      "0": "Más que vender inmuebles",
+      "1": "Interpretamos deseos",
+      "2": "Un Menú de Sueños"
+    }
+  },
+  "filters": {
+    "aiPlaceholder": "Encuentra tu inmueble en 3 segundos con nuestra IA…",
+    "aiExamples": [
+      "Quiero un apartamento en Bairro das Flores, 3 dormitorios y zona de ocio para los niños",
+      "Casa en condominio cerrado en Nova Lima, con piscina y vista a la sierra",
+      "Ático en Belvedere, 4 suites, plaza para 3 coches y terraza gourmet",
+      "Terreno plano de más de 1.000 m² para construir, con seguridad 24h"
+    ],
+    "send": "Enviar"
+  },
+  "property": {
+    "tour3d": "Tour Inmersivo 3D",
+    "arFurniture": "AR · Muebles",
+    "cinema": "Modo Cine",
+    "wantToSell": "Quiero vender",
+    "schedule": "Agendar Visita",
+    "whatsapp": "WhatsApp",
+    "back": "Volver"
+  },
+  "footer": {
+    "rights": "Todos los derechos reservados"
+  },
+  "common": {
+    "loading": "Cargando…",
+    "send": "Enviar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "close": "Cerrar"
+  }
+}

@@ -1,0 +1,72 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Large 3D / binary assets (não versionar — usar storage externo)
+*.glb
+*.gltf
+*.fbx
+*.obj
+*.usdz
+*.hdr
+*.exr
+*.ktx2
+*.basis
+*.wasm
+# Exceção: o decoder Draco é dependência crítica de runtime do tour 3D
+# (PlayCanvas3DTour busca /draco/draco_decoder.wasm). Sem ele, GLB Draco trava.
+!public/draco/draco_decoder.wasm
+
+node_modules
+
+# Pré-visualização local (npm run build:preview)
+preview/
+preview-build/
+
+# O projeto usa npm (package-lock.json)
+bun.lock
+bun.lockb
+yarn.lock
+pnpm-lock.yaml
+dist
+dist-ssr
+*.local
+
+# Local env (NEVER commit)
+.env
+.env.local
+.env.*.local
+
+# Claude Code local settings
+.claude/
+
+# Local test artifacts (curl outputs, etc.)
+tmp/
+
+# RAG export outputs (gerados por scripts/export-rag.mjs)
+scripts/output/
+
+# Mídia estática fonte — originais (pré-otimização) das imagens/vídeos/3D que
+# vivem no Supabase Storage (bucket site-media). NÃO versionar: o Storage é a
+# fonte de verdade pós-deploy. Upload/otimização via scripts/upload-media.mjs.
+media-src/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Camadas 3D — cópia do pacote WS_PLATAFORMA, geradas por `npm run sync:camadas`.
+# A fonte vive no pacote; versionar aqui criaria duas verdades para o mesmo HTML.
+public/camadas/

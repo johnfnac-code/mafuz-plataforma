@@ -1,0 +1,666 @@
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400;1,6..96,500&family=Jost:wght@200;300;400;500&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* MAFUZ · Monocromático
+       tinta #111110 · grafite #2B2A28 · pedra #EDEBE6 · papel #F8F7F4 · fio #D6D3CC
+       Sem dourado: a cor da página vem das fotos dos imóveis. */
+    --background: 45 18% 97%;
+    --foreground: 60 3% 7%;
+
+    --primary: 60 3% 7%;
+    --primary-foreground: 45 18% 97%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 60 3% 7%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 60 3% 7%;
+
+    --secondary: 43 15% 92%;
+    --secondary-foreground: 40 4% 16%;
+
+    --muted: 43 15% 92%;
+    --muted-foreground: 40 3% 38%;
+
+    --accent: 40 4% 16%;
+    --accent-foreground: 45 18% 97%;
+
+    --destructive: 0 62% 44%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 42 11% 82%;
+    --input: 42 11% 86%;
+    --ring: 60 3% 7%;
+
+    --radius: 0.125rem;
+
+    /* Tokens da marca */
+    --ink: 60 3% 7%;
+    --graphite: 40 4% 16%;
+    --stone: 43 15% 92%;
+    --paper: 45 18% 97%;
+    --line: 42 11% 82%;
+
+    /* Compatibilidade: nomes antigos apontam para a paleta monocromática */
+    --off-white: 45 18% 97%;
+    --off-white-muted: 43 15% 92%;
+    --off-white-dark: 42 11% 78%;
+    --charcoal: 60 3% 7%;
+    --charcoal-light: 40 4% 16%;
+    --obsidian: 60 3% 5%;
+    --champagne: 40 3% 44%;
+    --champagne-soft: 43 15% 92%;
+
+    --gradient-dark: linear-gradient(180deg, hsl(60 3% 7%), hsl(40 4% 14%));
+    --gradient-light: linear-gradient(180deg, hsl(40 5% 97%), hsl(40 5% 94%));
+    --gradient-radial: radial-gradient(ellipse at center, hsl(0 0% 100%) 0%, hsl(40 5% 97%) 70%);
+    --gradient-champagne: linear-gradient(180deg, hsl(40 5% 92% / 0.6), hsl(40 5% 97% / 0));
+
+    /* Profundidade por fio, não por sombra */
+    --shadow-dark: 0 0 0 1px hsl(40 5% 82%);
+    --shadow-elegant: 0 24px 48px -32px hsla(60, 3%, 7%, 0.18);
+    --shadow-card: 0 0 0 1px hsl(40 5% 82%);
+    --shadow-soft: 0 1px 0 0 hsl(40 5% 82%);
+
+    --sidebar-background: 45 18% 97%;
+    --sidebar-foreground: 60 3% 10%;
+    --sidebar-primary: 60 3% 7%;
+    --sidebar-primary-foreground: 45 18% 97%;
+    --sidebar-accent: 43 15% 92%;
+    --sidebar-accent-foreground: 60 3% 10%;
+    --sidebar-border: 42 11% 82%;
+    --sidebar-ring: 60 3% 7%;
+
+    /* Paleta de gráficos em escala de cinza quente + um contraste frio */
+    --chart-1: 60 3% 12%;
+    --chart-2: 40 4% 32%;
+    --chart-3: 42 6% 52%;
+    --chart-4: 42 9% 70%;
+    --chart-5: 205 18% 42%;
+    --chart-6: 0 45% 42%;
+    --chart-7: 205 14% 62%;
+    --chart-8: 43 15% 86%;
+    /* Origem dos leads (gráficos e marcadores): paleta validada para daltonismo */
+    --origem-imoview: #2a78d6;
+    --origem-site: #eb6834;
+    --origem-whatsapp: #1baf7a;
+    --origem-meta: #4a3aa7;
+    --origem-manual: #8a8984;
+  }
+
+  /* Dark mode removed - light only */
+}
+
+
+  /* ===== Modo escuro (html.dark) — escolhido pelo visitante no botão da Navbar ===== */
+  html.dark {
+    --origem-imoview: #3987e5;
+    --origem-site: #d95926;
+    --origem-whatsapp: #199e70;
+    --origem-meta: #9085e9;
+    --origem-manual: #8f8e88;
+    --background: 60 3% 6%;
+    --foreground: 45 10% 94%;
+    --primary: 45 10% 94%;
+    --primary-foreground: 60 3% 7%;
+    --card: 60 3% 9%;
+    --card-foreground: 45 10% 94%;
+    --popover: 60 3% 9%;
+    --popover-foreground: 45 10% 94%;
+    --secondary: 60 3% 13%;
+    --secondary-foreground: 45 8% 90%;
+    --muted: 60 3% 13%;
+    --muted-foreground: 45 5% 64%;
+    --accent: 45 8% 86%;
+    --accent-foreground: 60 3% 8%;
+    --border: 60 3% 18%;
+    --input: 60 3% 18%;
+    --ring: 45 10% 94%;
+    --graphite: 45 6% 80%;
+    --stone: 60 3% 10%;
+    --line: 60 3% 18%;
+    --ink: 60 3% 3.5%;
+    --off-white: 60 3% 6%;
+    --off-white-muted: 60 3% 12%;
+    --sidebar-background: 60 3% 7%;
+    --sidebar-foreground: 45 8% 90%;
+    --sidebar-primary: 45 10% 94%;
+    --sidebar-primary-foreground: 60 3% 8%;
+    --sidebar-accent: 60 3% 13%;
+    --sidebar-accent-foreground: 45 8% 92%;
+    --sidebar-border: 60 3% 18%;
+    --sidebar-ring: 45 10% 94%;
+    --shadow-card: 0 0 0 1px hsl(60 3% 18%);
+    --shadow-soft: 0 1px 0 0 hsl(60 3% 18%);
+    --shadow-elegant: 0 30px 60px -30px hsla(0, 0%, 0%, 0.7);
+    color-scheme: dark;
+  }
+  html.dark body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+  html.dark .brand-logo-adaptive img {
+    filter: invert(1) brightness(1.35);
+  }
+  /* troca suave de tema, sem animar a página toda no primeiro quadro */
+  html.tema-transicao,
+  html.tema-transicao * {
+    transition: background-color 450ms ease, border-color 450ms ease, color 450ms ease !important;
+  }
+
+  /* === First-page theme inversion (Commercial mode) ===
+     Inverts background/foreground tokens ONLY within scoped element.
+     Maintains sophistication: black becomes off-white, white becomes deep charcoal. */
+  .theme-invert {
+    --background: 60 3% 8%;
+    --foreground: 45 8% 96%;
+
+    --primary: 45 8% 96%;
+    --primary-foreground: 60 3% 10%;
+
+    --card: 60 3% 11%;
+    --card-foreground: 45 8% 96%;
+
+    --popover: 60 3% 10%;
+    --popover-foreground: 45 8% 96%;
+
+    --secondary: 60 3% 16%;
+    --secondary-foreground: 45 8% 92%;
+
+    --muted: 60 3% 18%;
+    --muted-foreground: 45 8% 70%;
+
+    --accent: 45 18% 90%;
+    --accent-foreground: 60 3% 10%;
+
+    --border: 60 3% 22%;
+    --input: 60 3% 18%;
+    --ring: 45 18% 90%;
+
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    transition: background-color 600ms ease, color 600ms ease;
+  }
+  .theme-invert .text-gradient {
+    background-image: linear-gradient(135deg, hsl(40 5% 96%), hsl(40 5% 78%), hsl(40 5% 96%));
+  }
+
+  .theme-invert .brand-logo-adaptive img {
+    filter: invert(1) brightness(1.35);
+  }
+
+  /* === Focus Mode (Dark Luxe Noir) — opt-in for long broker sessions ===
+     Activated via .theme-focus on the <html> root. Mirrors the noir luxe
+     palette of the Hero Commercial mode for brand coherence. */
+  html.theme-focus {
+    --background: 60 3% 7%;
+    --foreground: 45 8% 95%;
+
+    --primary: 45 8% 95%;
+    --primary-foreground: 60 3% 9%;
+
+    --card: 60 3% 10%;
+    --card-foreground: 45 8% 95%;
+
+    --popover: 60 3% 9%;
+    --popover-foreground: 45 8% 95%;
+
+    --secondary: 60 3% 15%;
+    --secondary-foreground: 45 8% 92%;
+
+    --muted: 60 3% 17%;
+    --muted-foreground: 45 8% 68%;
+
+    --accent: 45 18% 90%;
+    --accent-foreground: 60 3% 9%;
+
+    --border: 60 3% 21%;
+    --input: 60 3% 17%;
+    --ring: 45 18% 90%;
+
+    --sidebar-background: 60 3% 9%;
+    --sidebar-foreground: 45 8% 90%;
+    --sidebar-primary: 45 8% 95%;
+    --sidebar-primary-foreground: 60 3% 9%;
+    --sidebar-accent: 60 3% 15%;
+    --sidebar-accent-foreground: 45 8% 92%;
+    --sidebar-border: 60 3% 21%;
+    --sidebar-ring: 45 18% 90%;
+  }
+  html.theme-focus body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+
+  /* A densidade "compacta" (html.density-compact) foi removida: reduzia a raiz
+     para 14px, o que reescalava toda a página em rem em vez de compactar
+     qualquer coisa, e o `.density-shrink` que a acompanhava não era usado por
+     nenhum componente. */
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-feature-settings: 'ss01';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    touch-action: manipulation;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Jost', 'Futura', 'Century Gothic', system-ui, sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+  }
+
+  /* Prevent iOS zoom on input focus */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+  @media (min-width: 768px) {
+    input, select, textarea {
+      font-size: inherit !important;
+    }
+  }
+}
+
+@layer components {
+  /* ==========================================================================
+     TEXTO CORTADO — correção estrutural
+     ==========================================================================
+     O site cortava texto em vários lugares e sempre pelo mesmo motivo de
+     fundo: a Playfair Display itálica tem glifo maior que a caixa que o CSS
+     reserva para ele. Ascendente, descendente e a inclinação do itálico saem
+     da caixa — e qualquer coisa que recorte nessa caixa come pedaço de letra.
+     São três recortes diferentes, e por isso três regras:
+
+       1. `background-clip: text` (.text-gradient) — o gradiente é pintado no
+          BOX do elemento e recortado no formato das letras. O que passa do box
+          simplesmente não recebe tinta e, como a cor é transparent, some. Foi
+          o que aconteceu no "Aprenda a usar a MAFUZ": o topo do "h" e do
+          "t" de White sumiu porque `leading-tight` deixou a caixa mais baixa
+          que a fonte.
+
+       2. `overflow: hidden` — vem de `truncate` e de `line-clamp-*`. O recorte
+          acontece na borda do PADDING, então dar padding devolve o espaço da
+          inclinação e do descendente. Foi o caso do título "Painel".
+
+       3. entrelinha apertada — `leading-tight`/`leading-none` numa serifada
+          display deixa a linha menor que o glifo, o que alimenta os dois casos
+          acima e ainda faz descendente de uma linha colidir com a de baixo.
+
+     A técnica é sempre a mesma: aumentar a caixa com `padding` e devolver o
+     espaço com `margin` negativa de igual valor. A área de recorte cresce, o
+     layout não muda um pixel. Em `em` para acompanhar o tamanho da fonte.
+
+     Por que aqui e não em cada componente: são 43 títulos com display itálico,
+     15 com gradiente e 12 com truncate. Corrigir no lugar só arruma o que já
+     foi reportado — a regra vale também para o título que alguém escrever
+     amanhã. */
+
+  /* (1) Gradiente em texto. Todos os usos são <span> inline, onde padding
+         vertical não empurra a linha — só estica a caixa de pintura. */
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, hsl(0 0% 8%), hsl(0 0% 30%), hsl(0 0% 8%));
+    padding-inline: 0.08em;
+    margin-inline: -0.08em;
+    padding-block: 0.18em;
+    margin-block: -0.18em;
+  }
+
+  /* (2) Display que corta o próprio conteúdo. `truncate` e `line-clamp`
+         recortam na borda do padding, então o padding é o respiro. */
+  .font-display.truncate,
+  .font-display.overflow-hidden,
+  .font-display[class*="line-clamp-"] {
+    padding-inline-end: 0.1em;
+    margin-inline-end: -0.1em;
+    padding-block: 0.08em;
+    margin-block: -0.08em;
+  }
+
+  /* Sobre o caso (3), entrelinha apertada: ele NÃO tem regra global de
+     propósito. Um `line-height` mínimo em `.font-display` seria vencido pelas
+     utilities de tamanho (`text-6xl` já traz a sua entrelinha) e viraria CSS
+     morto — e, se fosse forçado com mais peso, mudaria o espaçamento de dezenas
+     de títulos já ajustados à mão. Vale registrar que entrelinha apertada
+     sozinha não CORTA nada: ela faz descendente de uma linha encostar na de
+     baixo, que é sobreposição, não recorte. O corte vinha de (1) e (2), e é
+     onde o respiro acima resolve. */
+
+  /* Elegant border with dark accent */
+  .border-subtle {
+    border-color: hsla(0, 0%, 0%, 0.08);
+  }
+  
+  .border-glow {
+    border-color: hsla(0, 0%, 0%, 0.1);
+    box-shadow: 0 0 20px hsla(0, 0%, 0%, 0.03);
+  }
+  
+  /* Glass morphism for cards - light theme */
+  .glass-dark {
+    @apply bg-card/90 backdrop-blur-xl;
+    border: 1px solid hsla(0, 0%, 0%, 0.06);
+  }
+  
+  /* Premium button styles - Apple inspired */
+  .btn-premium {
+    @apply relative overflow-hidden px-8 py-4 font-medium tracking-wide text-sm;
+    @apply bg-primary text-primary-foreground rounded-none uppercase;
+    font-family: "Jost", system-ui, sans-serif;
+    letter-spacing: 0.2em;
+    font-size: 11px;
+    @apply transition-all duration-300 ease-out;
+    @apply hover:bg-graphite active:scale-[0.99];
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .btn-outline {
+    min-height: 44px;
+  }
+
+  /* Safe area utilities */
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .safe-top { padding-top: env(safe-area-inset-top, 0px); }
+
+  /* Touch-friendly scrollbar */
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scroll-momentum { -webkit-overflow-scrolling: touch; }
+
+  /* Navegação do dashboard: trilho discreto, sem setas nativas do Windows. */
+  .dashboard-nav-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.42) transparent;
+  }
+  .dashboard-nav-scroll::-webkit-scrollbar {
+    width: 7px;
+  }
+  .dashboard-nav-scroll::-webkit-scrollbar-track {
+    margin: 8px 0;
+    background: transparent;
+  }
+  .dashboard-nav-scroll::-webkit-scrollbar-thumb {
+    min-height: 44px;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: hsl(var(--muted-foreground) / 0.42);
+    background-clip: padding-box;
+  }
+  .dashboard-nav-scroll::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--foreground) / 0.65);
+    background-clip: padding-box;
+  }
+  .dashboard-nav-scroll::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  /* Tap highlight */
+  .tap-transparent { -webkit-tap-highlight-color: transparent; }
+  
+  .btn-premium::before {
+    content: '';
+    @apply absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent;
+    @apply -translate-x-full transition-transform duration-700;
+  }
+  
+  .btn-premium:hover::before {
+    @apply translate-x-full;
+  }
+  
+  .btn-outline {
+    @apply border border-primary/30 text-primary bg-transparent rounded-none;
+    @apply hover:bg-primary/10 hover:border-primary/50;
+    @apply transition-all duration-300;
+  }
+  
+  /* Luxury input style - dark background with white text */
+  .input-luxury {
+    @apply bg-background border border-border text-foreground rounded-none;
+    @apply placeholder:text-muted-foreground/70;
+    @apply focus:border-primary/30 focus:ring-1 focus:ring-primary/20;
+    @apply transition-all duration-300;
+  }
+  
+  .input-luxury option {
+    @apply bg-background text-foreground;
+  }
+  
+  /* Card hover effect - Apple style */
+  .card-luxury {
+    @apply bg-card border border-border/30 rounded-2xl overflow-hidden;
+    @apply transition-all duration-500 ease-out;
+    @apply hover:border-primary/15 hover:shadow-[0_0_60px_hsla(0,0%,0%,0.06)];
+    @apply hover:scale-[1.01];
+  }
+  
+  /* Section divider — champagne accent */
+  .divider {
+    @apply w-16 h-px mx-auto;
+    background: linear-gradient(90deg, transparent, hsl(var(--champagne)), transparent);
+  }
+  
+  /* Animated underline */
+  .link-underline {
+    @apply relative;
+  }
+  
+  .link-underline::after {
+    content: '';
+    @apply absolute bottom-0 left-0 w-0 h-px bg-primary;
+    @apply transition-all duration-300;
+  }
+  
+  .link-underline:hover::after {
+    @apply w-full;
+  }
+  
+  /* Apple-style blur background */
+  .apple-blur {
+    @apply backdrop-blur-2xl bg-background/80;
+  }
+
+  /* Champagne luminous border — elegant glow */
+  .glow-luxury {
+    position: relative;
+    isolation: isolate;
+  }
+  .glow-luxury::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      hsla(36, 40%, 75%, 0.55) 0%,
+      hsla(36, 32%, 68%, 0.18) 30%,
+      hsla(20, 14%, 30%, 0.12) 50%,
+      hsla(36, 32%, 68%, 0.18) 70%,
+      hsla(36, 40%, 80%, 0.5) 100%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .glow-luxury::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: inherit;
+    background: radial-gradient(60% 60% at 50% 0%, hsla(36, 40%, 75%, 0.18), transparent 70%),
+                radial-gradient(60% 60% at 50% 100%, hsla(36, 40%, 75%, 0.12), transparent 70%);
+    filter: blur(14px);
+    opacity: 0.9;
+    z-index: -1;
+    pointer-events: none;
+  }
+}
+
+@layer utilities {
+  /* Animation delays */
+  .animation-delay-200 { animation-delay: 200ms; }
+  .animation-delay-400 { animation-delay: 400ms; }
+  .animation-delay-600 { animation-delay: 600ms; }
+  .animation-delay-800 { animation-delay: 800ms; }
+  
+  /* Text shadows for elegant feel */
+  .text-shadow {
+    text-shadow: 0 0 40px hsla(0, 0%, 0%, 0.1);
+  }
+  
+  /* Noise texture overlay */
+  .noise-overlay {
+    position: relative;
+  }
+  
+  .noise-overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.02'/%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: 0.3;
+  }
+
+  /* WSI Fire animation for scores >= 90 */
+  .wsi-fire {
+    animation: wsi-glow 1.5s ease-in-out infinite alternate;
+    box-shadow: 0 0 8px hsla(38, 92%, 50%, 0.4), 0 0 16px hsla(38, 92%, 50%, 0.2);
+  }
+
+  @keyframes wsi-glow {
+    0% {
+      box-shadow: 0 0 6px hsla(38, 92%, 50%, 0.3), 0 0 12px hsla(38, 92%, 50%, 0.15);
+    }
+    100% {
+      box-shadow: 0 0 12px hsla(38, 92%, 50%, 0.5), 0 0 24px hsla(38, 92%, 50%, 0.25);
+    }
+  }
+
+  /* === Global film grain (2%) overlay === */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.02;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+
+  /* Premium shimmer skeleton for image placeholders */
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+}
+
+
+/* MAFUZ · títulos sempre finos: a hierarquia vem do tamanho e do espaçamento, não do peso. */
+@layer utilities {
+  h1.font-display, h2.font-display, h1.font-serif, h2.font-serif,
+  h1[class*="font-semibold"], h2[class*="font-semibold"], h1[class*="font-bold"], h2[class*="font-bold"] {
+    font-weight: 300 !important;
+    letter-spacing: 0.02em;
+  }
+  h3.font-display, h3.font-serif { font-weight: 400 !important; }
+}
+
+/* ===== Navbar: fio que cresce do centro no hover e marca a página ativa ===== */
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 450ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.nav-link:hover::after,
+.nav-link-ativo::after {
+  transform: scaleX(1);
+}
+
+/* ===== Faixa de texto em movimento (marquee) ===== */
+@keyframes mafuz-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.mafuz-marquee {
+  animation: mafuz-marquee 48s linear infinite;
+}
+.texto-vazado {
+  color: transparent;
+  -webkit-text-stroke: 1px hsl(var(--foreground) / 0.55);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mafuz-marquee { animation: none; }
+}
+
+/* Lenis (rolagem suave) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Cursor MAFUZ: o anel acompanha o ponteiro; o cursor do sistema continua em campos de texto */
+@media (hover: hover) and (pointer: fine) {
+  html.cursor-mafuz body,
+  html.cursor-mafuz a,
+  html.cursor-mafuz button { cursor: none; }
+}
+
+/* 2º Cérebro · respostas em markdown com a tipografia do painel */
+.cerebro-md > * + * { margin-top: 0.75em; }
+.cerebro-md strong { font-weight: 600; }
+.cerebro-md ul { list-style: none; padding: 0; }
+.cerebro-md ul li { position: relative; padding-left: 1.1em; }
+.cerebro-md ul li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 0.5em; height: 1px; background: currentColor; opacity: 0.5; }
+.cerebro-md ol { padding-left: 1.2em; list-style: decimal; }
+.cerebro-md em { font-style: italic; }
+.cerebro-md a { text-decoration: underline; text-underline-offset: 3px; }
+.cerebro-md table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; display: block; overflow-x: auto; }
+.cerebro-md th { text-align: left; font-family: Jost, sans-serif; font-weight: 400; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: hsl(var(--muted-foreground)); border-bottom: 1px solid hsl(var(--foreground)); padding: 0.5em 0.9em 0.5em 0; white-space: nowrap; }
+.cerebro-md td { border-bottom: 1px solid hsl(var(--border)); padding: 0.6em 0.9em 0.6em 0; white-space: nowrap; }
+.cerebro-md th[align="right"], .cerebro-md td[align="right"] { text-align: right; }
+
+/* Mapas na paleta MAFUZ: monocromático no claro, grafite no escuro. */
+.mapa-mafuz .gm-style > div:first-child { filter: grayscale(1) contrast(1.06) brightness(1.03) sepia(0.05); }
+html.dark .mapa-mafuz .gm-style > div:first-child { filter: grayscale(1) invert(0.9) contrast(0.92) brightness(0.95); }
+
+/* Card que vira ficha: a foto do card atravessa para a capa do imóvel. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }
+::view-transition-group(foto-imovel) { animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

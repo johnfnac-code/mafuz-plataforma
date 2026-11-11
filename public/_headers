@@ -1,0 +1,35 @@
+# Cabeçalhos da aplicação — Cloudflare Pages (também lido pelo Netlify).
+#
+# As CAMADAS 3D não são servidas daqui: elas têm projeto e origem próprios, e os
+# cabeçalhos delas são gerados por scripts/build-camadas.mjs.
+# Ver docs/walkthrough-splat-integracao.md §4.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(self), payment=(), geolocation=(self), usb=(), browsing-topics=()
+  # A aplicação é o quadro de cima; ninguém deve embuti-la.
+  X-Frame-Options: SAMEORIGIN
+  # HTTPS sempre (curadoria 21/10/2026).
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  # CSP em modo de observação: o navegador só AVISA no console. Depois de uma
+  # semana sem avisos, troque o nome para Content-Security-Policy.
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-El0i6PCLCFgL9DlayBdVyx+ZFEA9AzP5dJHfdFe93PA=' 'wasm-unsafe-eval' https://maps.googleapis.com https://www.googletagmanager.com https://connect.facebook.net https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.up.railway.app https://*.googleapis.com https://viacep.com.br https://api.tomtom.com https://api.open-meteo.com https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems https://servicodados.ibge.gov.br https://*.google-analytics.com https://www.googletagmanager.com https://www.facebook.com https://raw.githubusercontent.com https://cdn.imoview.com.br; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://accounts.google.com https://calendar.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+
+# Bundles com hash no nome nunca mudam de conteúdo.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# HTML sempre revalida: senão um deploy novo convive com um chunk antigo, que é
+# o que o lazyWithRetry existe para remediar.
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Contingência: camadas servidas do mesmo host (só desenvolvimento).
+# Em produção elas vivem no projeto Pages separado — se estes arquivos
+# existirem aqui em produção, a origem não foi separada e a sessão do usuário
+# está ao alcance de qualquer script dentro do iframe.
+/camadas/*
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex

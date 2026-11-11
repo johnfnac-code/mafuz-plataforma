@@ -1,0 +1,3 @@
+# Supabase CLI local state (per-machine, do not commit)
+.temp/
+.branches/

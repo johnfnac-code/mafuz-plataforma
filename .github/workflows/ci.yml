@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    name: Testes e build
+    runs-on: ubuntu-latest
+    env:
+      VITE_BRAND: mafuz
+      # Valores públicos do Supabase (os mesmos do netlify.toml)
+      VITE_SUPABASE_URL: https://gdkzyhvqyqucnbwtsryg.supabase.co
+      VITE_SUPABASE_PROJECT_ID: gdkzyhvqyqucnbwtsryg
+      VITE_SUPABASE_PUBLISHABLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdka3p5aHZxeXF1Y25id3RzcnlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTQ2MDIsImV4cCI6MjA5NDE5MDYwMn0.RzOavqQyG_oKKZHDX7VovXMxkPNuyNEjkB_5dAVpTQg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build de produção
+        run: npm run build
+      - name: Build da pré-visualização (arquivo único)
+        run: npm run build:preview
+      - name: Guardar a pré-visualização
+        uses: actions/upload-artifact@v4
+        with:
+          name: mafuz-preview
+          path: preview/mafuz-preview.html
+          retention-days: 14

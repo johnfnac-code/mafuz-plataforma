@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#111110" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="{{BRAND_NAME}}" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="application-name" content="{{BRAND_NAME}}" />
+    <meta name="msapplication-TileColor" content="#111110" />
+    <meta name="msapplication-TileImage" content="/pwa-192.png" />
+    <link rel="icon" type="image/svg+xml" href="{{BRAND_FAVICON}}" />
+    <link rel="apple-touch-icon" href="/pwa-512.png" sizes="512x512" />
+    <link rel="apple-touch-icon" href="/pwa-192.png" sizes="192x192" />
+    <link rel="canonical" href="{{BRAND_SITE_URL}}/" />
+
+    <title>{{BRAND_NAME}} | {{BRAND_TAGLINE}}</title>
+    <meta name="description" content="{{BRAND_DESCRIPTION}}">
+    <meta name="author" content="{{BRAND_LEGAL_NAME}}" />
+    <meta name="robots" content="index, follow" />
+    <meta name="keywords" content="{{BRAND_KEYWORDS}}" />
+    <meta name="geo.region" content="BR" />
+    <meta name="geo.placename" content="Nova Lima, MG" />
+    <meta name="language" content="pt-BR" />
+
+
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{BRAND_SITE_URL}}/" />
+    <meta property="og:image" content="{{BRAND_SITE_URL}}/og-mafuz.jpg">
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="{{BRAND_NAME}}" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+
+
+    <meta name="twitter:image" content="{{BRAND_SITE_URL}}/og-mafuz.jpg">
+
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="dns-prefetch" href="https://gdkzyhvqyqucnbwtsryg.supabase.co" />
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "RealEstateAgent",
+      "name": "{{BRAND_LEGAL_NAME}}",
+      "legalName": "Vila da Serra Imóveis Ltda.",
+      "description": "Imobiliária de alto padrão fundada por {{BRAND_FOUNDER}} em 2020, com unidades no Vila da Serra, no Alphaville Lagoa dos Ingleses e em Lagoa Santa. CRECI MG 7035.",
+      "url": "{{BRAND_SITE_URL}}",
+      "logo": "{{BRAND_SITE_URL}}/pwa-512.png",
+      "image": "{{BRAND_SITE_URL}}/og-mafuz.jpg",
+      "telephone": "+55-31-3157-8732",
+      "founder": { "@type": "Person", "name": "{{BRAND_FOUNDER}}" },
+      "foundingDate": "2020",
+      "areaServed": [
+        { "@type": "City", "name": "Nova Lima" },
+        { "@type": "City", "name": "Belo Horizonte" },
+        { "@type": "City", "name": "Lagoa Santa" }
+      ],
+      "priceRange": "$$$$",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "R. Min. Orozimbo Nonato, 102, Sala 1101, Torre B",
+        "addressLocality": "Nova Lima",
+        "addressRegion": "MG",
+        "addressCountry": "BR"
+      }
+    }
+    </script>
+
+
+
+
+  <meta property="og:title" content="{{BRAND_OG_TITLE}}">
+  <meta name="twitter:title" content="{{BRAND_OG_TITLE}}">
+  <meta property="og:description" content="{{BRAND_OG_DESCRIPTION}}">
+  <meta name="twitter:description" content="{{BRAND_OG_DESCRIPTION}}">
+</head>
+
+  <body>
+    <script>
+      /* Tema antes do primeiro quadro (sem piscar branco no modo escuro). */
+      (function () {
+        try {
+          var t = localStorage.getItem("mfz-tema");
+          if (t !== "dark" && t !== "light") t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          if (t === "dark") document.documentElement.classList.add("dark");
+          document.documentElement.style.colorScheme = t;
+        } catch (e) {}
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

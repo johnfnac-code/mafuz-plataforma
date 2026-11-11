@@ -1,0 +1,57 @@
+{
+  "nav": {
+    "account": "Minha Conta",
+    "login": "Entrar",
+    "map": "Mapa",
+    "wsAi": "{{brand}} IA",
+    "calculator": "Calculadora",
+    "services": "Indicados",
+    "guide": "Guia",
+    "marketplace": "Imóveis",
+    "furniture": "Móveis",
+    "list": "Anunciar",
+    "language": "Idioma"
+  },
+  "hero": {
+    "residential": "Imóveis de Alto Padrão",
+    "commercial": "Imóveis Comerciais e Oportunidades",
+    "explore": "Explorar Imóveis",
+    "compare": "Comparar Imóveis",
+    "describe": "Descreva seu Imóvel",
+    "scroll": "Explorar",
+    "taglines": {
+      "0": "Mais do que vender imóveis",
+      "1": "Nós interpretamos desejos",
+      "2": "Um Cardápio de Sonhos"
+    }
+  },
+  "filters": {
+    "aiPlaceholder": "Encontre seu imóvel em 3 segundos com a nossa IA…",
+    "aiExamples": [
+      "Quero um apartamento no Bairro das Flores, 3 quartos e área de lazer para as crianças",
+      "Casa em condomínio fechado em Nova Lima, com piscina e vista para a serra",
+      "Cobertura no Belvedere, 4 suítes, vaga para 3 carros e varanda gourmet",
+      "Lote plano acima de 1.000 m² para construir, com segurança 24h"
+    ],
+    "send": "Enviar"
+  },
+  "property": {
+    "tour3d": "Tour Imersivo 3D",
+    "arFurniture": "AR · Móveis",
+    "cinema": "Modo Cinema",
+    "wantToSell": "Quero vender",
+    "schedule": "Agendar Visita",
+    "whatsapp": "WhatsApp",
+    "back": "Voltar"
+  },
+  "footer": {
+    "rights": "Todos os direitos reservados"
+  },
+  "common": {
+    "loading": "Carregando…",
+    "send": "Enviar",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "close": "Fechar"
+  }
+}

@@ -1,0 +1,12 @@
+# ── Camadas 3D ───────────────────────────────────────────────────────────────
+# PRECISA vir antes do catch-all. As camadas são HTML estático servido de
+# /camadas/; sem esta regra o catch-all abaixo devolve o shell do SPA e o
+# iframe carrega a própria home dentro dele mesmo.
+#
+# Isto é a rota de CONTINGÊNCIA. Em produção as camadas vivem em
+# camadas.<dominio>, por causa do localStorage — ver
+# docs/walkthrough-splat-integracao.md, seção 4.1.
+/camadas/*  /camadas/:splat  200
+
+# ── SPA ──────────────────────────────────────────────────────────────────────
+/*  /index.html  200

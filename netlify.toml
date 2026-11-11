@@ -1,0 +1,61 @@
+# Configuração de publicação na Netlify (lida automaticamente a cada deploy).
+# Conecte este repositório em Netlify > Add new site > Import from Git.
+# Cada "push" na branch main publica o site em https://mafuz.site.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+  VITE_BRAND = "mafuz"
+  # Valores PÚBLICOS do Supabase (a chave "anon" já vai dentro do site no navegador).
+  # Nunca coloque aqui service_role, chave do Imoview, OpenAI, Stripe etc.
+  VITE_SUPABASE_URL = "https://gdkzyhvqyqucnbwtsryg.supabase.co"
+  VITE_SUPABASE_PROJECT_ID = "gdkzyhvqyqucnbwtsryg"
+  VITE_SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdka3p5aHZxeXF1Y25id3RzcnlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTQ2MDIsImV4cCI6MjA5NDE5MDYwMn0.RzOavqQyG_oKKZHDX7VovXMxkPNuyNEjkB_5dAVpTQg"
+  # Google Maps (mapa da busca e fichas). Chave de navegador: ela vai
+  # dentro do site de qualquer forma. PROTEJA no Google Cloud › Credenciais ›
+  # Restrições de aplicativo › Referenciadores HTTP: mafuz.site/* e *.netlify.app/*.
+  VITE_GOOGLE_MAPS_API_KEY = "AIzaSyADWmHXObd1PNIkDx6Bj5UolGada-0RtME"
+  VITE_GOOGLE_MAP_TILES_API_KEY = "AIzaSyADWmHXObd1PNIkDx6Bj5UolGada-0RtME"
+  # Gabi IA do site e alertas de lead no WhatsApp (servidor do agente na Railway).
+  VITE_GABI_CHAT_URL = "https://mafuz-agente-production.up.railway.app/site/chat"
+  # Google Agenda no painel: ID do cliente OAuth (Web). Preencha para ligar.
+  # VITE_GOOGLE_CLIENT_ID = "xxxxxxxx.apps.googleusercontent.com"
+
+# Homologação: branch "homologacao" publicada em https://homologacao--<site>.netlify.app
+# (ver docs/HOMOLOGACAO-E-BACKUP.md). Troque o endereço pela Gabi do ambiente de homologação da Railway.
+[context.homologacao.environment]
+  VITE_GABI_CHAT_URL = "https://mafuz-agente-homologacao.up.railway.app/site/chat"
+
+# Fotos otimizadas (WebP na largura certa) pela CDN de imagens da Netlify.
+# Só os domínios abaixo passam por /.netlify/images (ver src/lib/imagemOtimizada.ts).
+[images]
+  remote_images = ["https://cdn\\.imoview\\.com\\.br/.*", "https://.*\\.imoview\\.com\\.br/.*", "https://gdkzyhvqyqucnbwtsryg\\.supabase\\.co/storage/.*", "https://.*\\.supabase\\.co/storage/.*"]
+
+# SPA: qualquer rota (/imovel/123, /imoveis, /contato...) abre o app.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Arquivos com hash no nome podem ficar em cache por 1 ano.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# O HTML e o service worker sempre são revalidados, para a versão nova chegar logo.
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Cabeçalhos de segurança: ficam em public/_headers (lido pela Netlify e pela
+# Cloudflare). Não repita aqui: cabeçalho duplicado vira valor combinado.

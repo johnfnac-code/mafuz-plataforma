@@ -1,0 +1,57 @@
+{
+  "nav": {
+    "account": "My Account",
+    "login": "Sign In",
+    "map": "Map",
+    "wsAi": "{{brand}} AI",
+    "calculator": "Calculator",
+    "services": "{{brand}} Picks",
+    "guide": "Guide",
+    "marketplace": "Property Hub",
+    "furniture": "Furniture",
+    "list": "List Property",
+    "language": "Language"
+  },
+  "hero": {
+    "residential": "Luxury Real Estate",
+    "commercial": "Commercial & Investment",
+    "explore": "Explore Properties",
+    "compare": "Compare Properties",
+    "describe": "Describe Your Home",
+    "scroll": "Explore",
+    "taglines": {
+      "0": "More than selling properties",
+      "1": "We interpret desires",
+      "2": "A Menu of Dreams"
+    }
+  },
+  "filters": {
+    "aiPlaceholder": "Find your home in 3 seconds with our AI…",
+    "aiExamples": [
+      "I want an apartment in Bairro das Flores, 3 bedrooms and a leisure area for the kids",
+      "House in a gated community in Nova Lima, with a pool and mountain views",
+      "Penthouse in Belvedere, 4 en-suites, parking for 3 cars and a gourmet balcony",
+      "Flat lot over 1,000 m² to build on, with 24h security"
+    ],
+    "send": "Send"
+  },
+  "property": {
+    "tour3d": "3D Immersive Tour",
+    "arFurniture": "AR · Furniture",
+    "cinema": "Cinema Mode",
+    "wantToSell": "I want to sell",
+    "schedule": "Book a Visit",
+    "whatsapp": "WhatsApp",
+    "back": "Back"
+  },
+  "footer": {
+    "rights": "All rights reserved"
+  },
+  "common": {
+    "loading": "Loading…",
+    "send": "Send",
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close"
+  }
+}
