@@ -21,7 +21,7 @@ const ContactPage = lazyWithRetry(() => import("./pages/ContactPage"));
 const MarketIntelligencePage = lazyWithRetry(() => import("./pages/MarketIntelligencePage"));
 const AuthPage = lazyWithRetry(() => import("./pages/AuthPage"));
 const AuthCallbackPage = lazyWithRetry(() => import("./pages/AuthCallbackPage"));
-const BrokerOnboarding = lazyWithRetry(() => import("./pages/onboarding/BrokerOnboarding"));
+const SolicitarAcessoPage = lazyWithRetry(() => import("./pages/SolicitarAcessoPage"));
 const DashboardPage = lazyWithRetry(() => import("./pages/DashboardPage"));
 const ConviteCorretorPage = lazyWithRetry(() => import("./pages/ConviteCorretorPage"));
 const SelecaoPage = lazyWithRetry(() => import("./pages/SelecaoPage"));
@@ -99,7 +99,7 @@ const App = () => (
               <Route path="/login" element={<AuthPage />} />
               <Route path="/auth/callback" element={<AuthCallbackPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
-              <Route path="/acesso-corretor" element={<BrokerOnboarding />} />
+              <Route path="/acesso-corretor" element={<SolicitarAcessoPage />} />
               <Route path="/corretor/convite" element={<ConviteCorretorPage />} />
               <Route path="/painel" element={<DashboardPage />} />
               <Route path="/painel/relatorio" element={<RelatorioMensalPage />} />

@@ -70,3 +70,6 @@ media-src/
 # Camadas 3D — cópia do pacote WS_PLATAFORMA, geradas por `npm run sync:camadas`.
 # A fonte vive no pacote; versionar aqui criaria duas verdades para o mesmo HTML.
 public/camadas/
+
+# Dados da MAFUZ extraídos da White Stone (dados pessoais): nunca no git
+supabase/mafuz-proprio/dados-white-stone/

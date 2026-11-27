@@ -6,6 +6,12 @@
   command = "npm run build"
   publish = "dist"
 
+[functions]
+  # Gabi IA do site (busca de imóveis com a OpenAI). A chave OPENAI_API_KEY fica
+  # só nas variáveis da Netlify, nunca aqui.
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
 [build.environment]
   NODE_VERSION = "20"
   VITE_BRAND = "mafuz"

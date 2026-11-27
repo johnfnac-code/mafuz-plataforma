@@ -51,7 +51,8 @@ create or replace function storage.filename(name text) returns text language sql
 create or replace function storage.extension(name text) returns text language sql immutable as $$ select reverse(split_part(reverse(name),'.',1)) $$;
 -- pg_cron / pg_net / realtime: stubs (no Supabase real são extensões de verdade)
 create schema if not exists cron;
-create table if not exists cron.job (jobid bigserial primary key, jobname text, schedule text, command text);
+create table if not exists cron.job (jobid bigserial primary key, jobname text, schedule text, command text, active boolean default true);
+create table if not exists cron.job_run_details (runid bigserial, jobid bigint, status text, return_message text, start_time timestamptz, end_time timestamptz);
 create or replace function cron.schedule(job_name text, schedule text, command text) returns bigint language plpgsql as $$
 declare i bigint; begin delete from cron.job where jobname=job_name; insert into cron.job(jobname,schedule,command) values(job_name,schedule,command) returning jobid into i; return i; end $$;
 create or replace function cron.unschedule(job_name text) returns boolean language plpgsql as $$ begin delete from cron.job where jobname=job_name; return true; end $$;

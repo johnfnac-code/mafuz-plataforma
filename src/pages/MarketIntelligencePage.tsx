@@ -27,7 +27,9 @@ interface Message {
 // A antiga função reserva (market-ai, compartilhada com outra marca) saiu: era ela
 // que devolvia o briefing com campos a preencher. Se o servidor não responder, a
 // página oferece continuar pelo WhatsApp com a pergunta já escrita.
-const CHAT_URLS = [import.meta.env.VITE_GABI_CHAT_URL as string | undefined].filter(Boolean) as string[];
+// 1º a função do próprio site (OpenAI direto, não depende de outro servidor);
+// 2º o servidor da Gabi na Railway, se estiver no ar.
+const CHAT_URLS = ["/.netlify/functions/gabi-chat", import.meta.env.VITE_GABI_CHAT_URL as string | undefined].filter(Boolean) as string[];
 
 /**
  * A função market-ai é compartilhada com outra marca no mesmo backend. Esta

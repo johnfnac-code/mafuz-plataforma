@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { MafuzMonogram } from "@/components/BrandLogo";
+import BrandLogo from "@/components/BrandLogo";
 import { useAuth } from "@/contexts/AuthContext";
 import { assinaturaConvite, finalizarConvite, normalizarCodigo } from "@/lib/conviteCorretor";
 
@@ -73,8 +73,7 @@ const ConviteCorretorPage = () => {
     <main className="flex min-h-screen items-center justify-center bg-[hsl(var(--paper))] px-4 py-12 text-[hsl(var(--ink))] dark:bg-[hsl(var(--ink))] dark:text-[hsl(var(--paper))]">
       <div className="w-full max-w-md">
         <div className="flex flex-col items-center text-center">
-          <MafuzMonogram className="h-10 w-10" strokeWidth={2.4} />
-          <p className="mt-5 font-display text-[13px] font-light uppercase tracking-[0.42em]">MAFUZ</p>
+          <BrandLogo layout="stacked" className="h-[72px] w-32" />
           <h1 className="mt-6 font-italico text-3xl italic">Bem-vindo à equipe.</h1>
           <p className="mt-2 text-sm opacity-70">Crie sua senha e digite o código do convite.</p>
         </div>

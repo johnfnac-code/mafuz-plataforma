@@ -65,6 +65,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // sessão. Idempotente e barato; no-op quando não há convites. Uma falha
       // aqui não pode impedir a leitura dos papéis.
       await acceptAgencyInvites().catch(() => {});
+      // Equipe pré-cadastrada pela administração (aba Pessoas): o acesso entra
+      // no primeiro login, sem código nem formulário. Idempotente.
+      await Promise.resolve((supabase as unknown as { rpc: (f: string) => PromiseLike<unknown> }).rpc("mafuz_reivindicar_pre_cadastro")).catch(() => {});
       const { data } = await supabase
         .from("user_roles")
         .select("role")

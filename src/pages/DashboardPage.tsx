@@ -19,7 +19,7 @@ import DashboardCalendar from "@/components/dashboard/DashboardCalendar";
 import DashboardDocuments from "@/components/dashboard/DashboardDocuments";
 import DashboardSettings from "@/components/dashboard/DashboardSettings";
 import DashboardNotifications from "@/components/dashboard/DashboardNotifications";
-import GestaoCorretores from "@/components/dashboard/GestaoCorretores";
+import GestaoPessoas from "@/components/dashboard/GestaoPessoas";
 import AgencyLeadsKanban from "@/components/dashboard/AgencyLeadsKanban";
 import AgencyLeadRegistry from "@/components/dashboard/AgencyLeadRegistry";
 import StudioFotos from "@/components/dashboard/StudioFotos";
@@ -47,7 +47,7 @@ import {
 } from "@/lib/dashboardTabs";
 import { useRealtimeLeadAlerts } from "@/hooks/useRealtimeLeadAlerts";
 import FocusModeToggle from "@/components/FocusModeToggle";
-import { MafuzMonogram } from "@/components/BrandLogo";
+import { MafuzMonogram, MafuzWordmark } from "@/components/BrandLogo";
 import {
   IconePainel, IconeConversa, IconeFunil, IconePipeline, IconeCalendario, IconeCarteira, IconeAprovacao,
   IconeNovo, IconeEquipe, IconeCerebro, IconeBase, IconeLeads, IconeAuditoria, IconeIntegracao, IconeConta,
@@ -94,7 +94,7 @@ const menuAdministracao = (corretores: TabKey): Aba[] => [
   { key: "leads", label: "Pipeline", icon: IconePipeline, group: "Operação" },
   { key: "calendar", label: "Visitas", icon: IconeCalendario, group: "Operação" },
   { key: "conversas", label: "Conversas", icon: IconeConversa, group: "Operação", hint: "WhatsApp · Gabi" },
-  { key: corretores, label: "Corretores", icon: IconeEquipe, group: "Operação" },
+  { key: corretores, label: "Pessoas", icon: IconeEquipe, group: "Operação" },
   { key: "lead_registry", label: "Leads", icon: IconeLeads, group: "Carteira" },
   { key: "properties", label: "Imóveis", icon: IconeCarteira, group: "Carteira" },
   { key: "new_listings", label: "Novos imóveis", icon: IconeNovo, group: "Carteira" },
@@ -445,7 +445,7 @@ const DashboardPage = () => {
       <div className="flex items-center gap-3 px-6 pb-6 pt-7">
         <MafuzMonogram className="h-7 w-7" strokeWidth={2.6} />
         <div className="leading-none">
-          <p className="font-display text-[13px] font-light uppercase tracking-[0.42em]">{BRAND_NAME}</p>
+          <MafuzWordmark className="h-[11px] w-auto" />
           <p className="mt-1.5 font-display text-[9px] uppercase tracking-[0.34em] text-white/45">Painel</p>
         </div>
         {isMobile && (
@@ -601,7 +601,7 @@ const DashboardPage = () => {
                 </div>
               )}
               {activeTab === "access_audit" && <AccessAuditPanel />}
-              {activeTab === "brokers" && <GestaoCorretores />}
+              {activeTab === "brokers" && <GestaoPessoas />}
               {activeTab === "funil" && !activeRoleIsBroker && <FunilGestao />}
               {activeTab === "conversas" && <ConversasWhatsApp />}
               {activeTab === "leads" && (activeRoleIsBroker ? <BrokerPipeline /> : <AgencyLeadsKanban />)}
@@ -610,7 +610,7 @@ const DashboardPage = () => {
               {activeTab === "new_listings" && <NewListingsManager abaInicial={subNovos} />}
               {activeTab === "studio" && <StudioFotos />}
               {activeTab === "captacao" && <CaptacoesGabi irPara={irPara} />}
-              {activeTab === "pending_brokers" && <GestaoCorretores />}
+              {activeTab === "pending_brokers" && <GestaoPessoas />}
               {activeTab === "broker_overview" && <BrokerDashboardView />}
               {activeTab === "broker_matches" && <BrokerPropertyMatches />}
               {activeTab === "properties" && <DashboardMyProperties />}

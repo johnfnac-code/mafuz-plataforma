@@ -63,19 +63,19 @@ const signupSchema = z.object({
   phone: z.string().trim().refine(isValidPhoneBR, PHONE_ERROR_MESSAGE),
 });
 
+const rpcSemTipo = (fn: string) =>
+  Promise.resolve((supabase as unknown as { rpc: (f: string) => PromiseLike<{ data: unknown; error: unknown }> }).rpc(fn)).catch(() => ({ data: null, error: null }));
+
 const AuthPage = () => {
   const [searchParamsInit] = useSearchParams();
   const [mode, setMode] = useState<"login" | "signup">(searchParamsInit.get("modo") === "signup" ? "signup" : "login");
   // Quem está entrando: cliente (código no WhatsApp) ou equipe (administração ou corretor, com e-mail e senha).
+  // O login abre na Equipe: é o caminho de quem usa o painel todos os dias.
+  // Cliente só quando pedido (?perfil=cliente) ou quando veio salvar um imóvel.
   const [perfil, setPerfil] = useState<"cliente" | "equipe">(
-    searchParamsInit.get("perfil") === "cliente" || searchParamsInit.get("salvar")
-      ? "cliente"
-      : searchParamsInit.get("perfil") === "equipe" || searchParamsInit.get("redirect") || searchParamsInit.get("modo") === "signup"
-        ? "equipe"
-        : "cliente",
+    searchParamsInit.get("perfil") === "cliente" || searchParamsInit.get("salvar") ? "cliente" : "equipe",
   );
-  const [papelEquipe, setPapelEquipe] = useState<"agency" | "broker">(searchParamsInit.get("papel") === "corretor" ? "broker" : "agency");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState((searchParamsInit.get("email") || "").trim().toLowerCase());
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -158,16 +158,15 @@ const AuthPage = () => {
             lgpd_consent: true,
             lgpd_consent_at: new Date().toISOString(),
           });
-          navigate(searchParams.get("redirect") ? postLoginDest : "/acesso-corretor");
+          const { data: papel } = await rpcSemTipo("mafuz_reivindicar_pre_cadastro");
+          if (searchParams.get("redirect")) navigate(postLoginDest);
+          else if (papel) {
+            toast({ title: "Acesso liberado", description: "Seu acesso à equipe MAFUZ já estava cadastrado." });
+            navigate("/painel", { replace: true });
+          } else navigate("/acesso-corretor");
         }
       } else {
         const parsed = loginSchema.parse({ email, password });
-        // O painel abre no perfil escolhido (administração ou corretor), se a conta tiver esse papel.
-        try {
-          localStorage.setItem("ws_active_role", papelEquipe);
-        } catch {
-          /* navegação privada */
-        }
         const { data: sessao, error } = await supabase.auth.signInWithPassword({
           email: parsed.email,
           password: parsed.password,
@@ -175,17 +174,17 @@ const AuthPage = () => {
         if (error) throw error;
         let aviso = "Acesso liberado. Redirecionando...";
         if (sessao.user) {
+          // Sem escolher "Administração" ou "Corretor": o painel abre no perfil que a conta tem.
+          await rpcSemTipo("mafuz_reivindicar_pre_cadastro");
           const { data: papeis } = await supabase.from("user_roles").select("role").eq("user_id", sessao.user.id);
           const lista = ((papeis || []) as { role: string }[]).map((r) => r.role);
-          if (papelEquipe === "agency" && !lista.includes("agency") && lista.includes("super_admin")) {
-            try {
-              localStorage.setItem("ws_active_role", "super_admin");
-            } catch {
-              /* sem persistência */
-            }
-          } else if (!lista.includes(papelEquipe) && !(papelEquipe === "agency" && lista.includes("super_admin"))) {
-            aviso = papelEquipe === "agency" ? "Esta conta não tem acesso de administração. Abrindo com o seu perfil." : "Esta conta não é de corretor. Abrindo com o seu perfil.";
+          const ativo = lista.includes("agency") ? "agency" : lista.includes("super_admin") ? "super_admin" : lista.includes("broker") ? "broker" : null;
+          try {
+            if (ativo) localStorage.setItem("ws_active_role", ativo);
+          } catch {
+            /* navegação privada */
           }
+          if (!ativo) aviso = "Sua conta ainda não tem acesso à equipe. Complete o pedido em seguida.";
         }
         toast({ title: "Bem-vindo de volta", description: aviso });
         navigate(postLoginDest, { replace: true });
@@ -326,25 +325,7 @@ const AuthPage = () => {
             </div>
           ) : (
             <>
-          {/* Administração | Corretor (só para entrar) */}
-          {mode === "login" && (
-            <div className="mt-8 flex items-center gap-3" role="radiogroup" aria-label="Perfil da equipe">
-              <span className="font-display text-[10px] uppercase tracking-[0.26em] text-muted-foreground">Entrar como</span>
-              {([["agency", "Administração"], ["broker", "Corretor"]] as const).map(([k, r]) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="radio"
-                  aria-checked={papelEquipe === k}
-                  onClick={() => setPapelEquipe(k)}
-                  className={`h-9 border px-4 text-xs transition-colors ${papelEquipe === k ? "border-foreground text-foreground" : "border-border text-muted-foreground hover:border-foreground/60"}`}
-                >
-                  {r}
-                </button>
-              ))}
-            </div>
-          )}
-
+          {/* O perfil (administração ou corretor) é detectado sozinho no login. */}
           {/* Entrar | Criar conta */}
           <div className="relative mt-8 grid grid-cols-2 border-b border-border" role="tablist">
             {(["login", "signup"] as const).map((m) => (
@@ -368,7 +349,7 @@ const AuthPage = () => {
           </div>
 
           <h1 className="mt-10 font-display text-3xl font-extralight uppercase tracking-[0.06em]">
-            {mode === "login" ? "Bem-vindo de volta." : searchParams.get("redirect") ? "Crie sua conta." : "Solicite seu acesso."}
+            {mode === "login" ? "Bem-vindo de volta." : searchParams.get("email") ? "Crie sua senha." : searchParams.get("redirect") ? "Crie sua conta." : "Solicite seu acesso."}
           </h1>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-6" noValidate>
@@ -502,7 +483,7 @@ const AuthPage = () => {
               searchParams.get("redirect") ? (
               <>Já tem conta?{" "}<button type="button" onClick={() => trocarModo("login")} className="text-foreground underline-offset-4 hover:underline">Entrar</button></>
             ) : (
-              <>O painel é da equipe MAFUZ. Contas novas de corretor passam pela aprovação da administração.</>
+              <>Se a administração já cadastrou o seu e-mail, o acesso entra na hora. Caso contrário, o pedido vai para a aprovação.</>
             )
             )}
           </p>

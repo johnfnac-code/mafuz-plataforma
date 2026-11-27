@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.9.1 · 11/11/2026 · Gabi IA do site direto na OpenAI
+
+- Nova função `netlify/functions/gabi-chat.mts`: a busca por conversa lê o pedido com a OpenAI, consulta a carteira publicada e responde com os imóveis mais compatíveis (cartões abaixo da mensagem). Não depende mais do servidor da Railway.
+- A página da Gabi IA tenta primeiro a função do site e, se ela não estiver configurada, o servidor da Gabi.
+- Configuração: `OPENAI_API_KEY` (obrigatória) e `OPENAI_MODEL` (opcional) nas variáveis da Netlify.
+
+## 2.9.0 · 11/11/2026 · Pessoas e acessos
+
+- Login abre direto na Equipe MAFUZ; o perfil (administração ou corretor) é detectado sozinho, sem escolher antes.
+- Equipe pré-cadastrada entra direto: no primeiro login (e-mail e senha ou Google) o acesso é aplicado sem código.
+- Aba "Corretores" virou "Pessoas": convidar por e-mail com tipo de acesso; administrador muda qualquer pessoa para corretor, administrador ou os dois; remover acesso; desempenho dos corretores numa sub-aba.
+- Pedido de acesso (/acesso-corretor) só com nome, WhatsApp e CRECI opcional. Nunca pede CPF.
+- Link de convite já abre o cadastro com o e-mail preenchido.
+- Migração `20261111120000_mafuz_pessoas_e_acessos.sql`: pré-cadastro, funções de convite, troca de papel, remoção e listagem; equipe inicial cadastrada (sem senhas).
+
+
 ## 2.8.2 · 22 de outubro de 2026 (manuais da equipe)
 
 - **Adicionar imóvel (corretor)**: quando o banco ainda não libera a publicação direta da equipe, o imóvel não se

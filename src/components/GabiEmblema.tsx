@@ -1,34 +1,45 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { useId } from "react";
+import { LOGO_ANIM } from "@/components/BrandLogo";
 
 /**
- * Marca da Gabi IA: só o M da MAFUZ, em traço fino, sem moldura.
- * Em repouso é o monograma. Pensando, uma linha curta corre por baixo;
- * falando, três pontos respiram. Nada além disso.
+ * Marca da Gabi IA: o M da logo oficial da MAFUZ, sem moldura.
+ * Ao aparecer, os quatro traços do monograma se desenham na ordem do traçado.
+ * Pensando, uma linha curta corre por baixo; falando, três pontos respiram.
  */
 type Props = { tamanho?: number; ativo?: boolean; falando?: boolean; className?: string };
-
-const M = "M18 90V10L50 66L82 10V90";
 
 const GabiEmblema = ({ tamanho = 96, ativo = false, falando = false, className = "" }: Props) => {
   const reduce = useReducedMotion();
   const vivo = !reduce;
-  const traco = tamanho >= 90 ? 2.2 : 2.8;
+  const clip = `gabi-m-${useId().replace(/:/g, "")}`;
+  const c = LOGO_ANIM.monoClip;
+  const lado = tamanho * 0.62;
 
   return (
     <div className={`inline-flex flex-col items-center ${className}`} style={{ width: tamanho }} aria-hidden>
-      <svg viewBox="0 0 100 100" width={tamanho * 0.62} height={tamanho * 0.62} className="text-foreground" fill="none">
-        <motion.path
-          d={M}
-          stroke="currentColor"
-          strokeWidth={traco}
-          strokeLinecap="square"
-          strokeLinejoin="miter"
-          initial={vivo ? { pathLength: 0, opacity: 0.4 } : false}
-          animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ duration: 1.4, ease: [0.65, 0, 0.35, 1] }}
-        />
+      <svg viewBox={LOGO_ANIM.monoViewBox} width={lado} height={lado * (c.height / c.width)} className="text-foreground" fill="none">
+        <defs>
+          <clipPath id={clip}>
+            <rect x={c.x} y={c.y} width={c.width} height={c.height} />
+          </clipPath>
+        </defs>
+        <g clipPath={`url(#${clip})`}>
+          {LOGO_ANIM.monoStrokes.map((t, i) => (
+            <motion.path
+              key={i}
+              d={t.d}
+              stroke="currentColor"
+              strokeWidth={t.width}
+              strokeLinecap="butt"
+              initial={vivo ? { pathLength: 0 } : false}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: i % 3 === 0 ? 0.5 : 0.32, delay: [0, 0.45, 0.74, 1][i], ease: [0.65, 0, 0.35, 1] }}
+            />
+          ))}
+        </g>
       </svg>
-      <div className="relative mt-4 h-px overflow-hidden bg-foreground/15" style={{ width: tamanho * 0.62 }}>
+      <div className="relative mt-4 h-px overflow-hidden bg-foreground/15" style={{ width: lado }}>
         {vivo && ativo && (
           <motion.span
             className="absolute inset-y-0 w-1/3 bg-foreground"

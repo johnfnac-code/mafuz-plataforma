@@ -40,7 +40,32 @@ recomendado pelo backup diário e por não pausar o projeto.
      GABI_WEBHOOK_URL="https://mafuz-agente-production.up.railway.app/webhook/imoview?secret=<WEBHOOK_SECRET da Railway>"
    ```
 
-4. **Configurar e carregar a carteira:**
+4. **Contas da equipe, com as mesmas senhas.** Quem já tem conta continua com o mesmo login e a mesma senha:
+   o script copia só as contas da MAFUZ (mesmo id e o hash da senha, como o Supabase guarda), lendo o projeto atual
+   sem gravar nada nele. As contas da White Stone ficam onde estão.
+   ```sh
+   export ORIGEM_DATABASE_URL="postgresql://postgres:<senha>@db.gdkzyhvqyqucnbwtsryg.supabase.co:5432/postgres"  # atual, só leitura
+   export DATABASE_URL="postgresql://postgres:<senha>@db.<ref novo>.supabase.co:5432/postgres"
+   node supabase/mafuz-proprio/migrar-usuarios.mjs --simular     # mostra quem vai
+   node supabase/mafuz-proprio/migrar-usuarios.mjs
+   ```
+   Quem ainda não tinha conta entra pelo convite ou pelo pré-cadastro, como hoje. Para criar uma conta avulsa:
+   `node supabase/mafuz-proprio/criar-conta-equipe.mjs`.
+   Depois grave o id da conta da agência em `app_settings`, no SQL Editor do projeto novo:
+   `insert into app_settings(key,value) select 'mafuz_main_agency_id', id::text from auth.users where email='adm@mafuz.com.br' on conflict (key) do update set value = excluded.value;`
+
+5. **Trazer os dados da MAFUZ que estavam na White Stone** (extração de 17/11/2026: 2.726 imóveis, 60.113 fotos,
+   1.396 acessos, leads, visitas e o anúncio pendente). Rode depois do passo 4 e antes da carga do Imoview. Os imóveis entram com os mesmos ids de hoje, então os links
+   já enviados pela Gabi continuam abrindo a página certa.
+   ```sh
+   npm install                                   # instala o pg (só para este script)
+   export DATABASE_URL="postgresql://postgres:<senha>@db.<ref>.supabase.co:5432/postgres"
+   node supabase/mafuz-proprio/importar-banco-white-stone.mjs --simular   # confere sem gravar
+   node supabase/mafuz-proprio/importar-banco-white-stone.mjs
+   ```
+   A pasta `dados-white-stone/` tem dados pessoais e não vai para o git. Pode rodar de novo sem duplicar nada.
+
+6. **Configurar e carregar a carteira:**
    ```sh
    export NOVO_SUPABASE_URL=https://<ref>.supabase.co NOVO_ANON_KEY=... NOVO_SERVICE_ROLE_KEY=...
    CRON_SECRET=<o mesmo valor gravado nas funções> node supabase/mafuz-proprio/configurar.mjs
@@ -50,27 +75,21 @@ recomendado pelo backup diário e por não pausar o projeto.
    Grava o endereço do projeto para as rotinas, copia as 26 mídias que o site usa e faz a primeira
    carga completa do Imoview (cerca de 2.600 imóveis).
 
-5. **Contas da equipe.** Rode uma vez por pessoa. A primeira deve ser a do administrador, **adm@mafuz.com.br** (o Bruno Sabino não está mais na MAFUZ; a conta antiga dele deve ser desativada):
-   ```sh
-   node supabase/mafuz-proprio/criar-conta-equipe.mjs
-   ```
-   A senha é digitada na hora. Use uma senha nova: a antiga ficou escrita no histórico do repositório.
-
-6. **Login com Google (opcional).** *Authentication › Providers › Google* com um cliente OAuth da MAFUZ;
+7. **Login com Google (opcional).** *Authentication › Providers › Google* com um cliente OAuth da MAFUZ;
    *URL Configuration*: Site URL `https://mafuz.site` e Redirect `https://mafuz.site/auth/callback`.
 
-7. **Webhook no Imoview.** No painel do Imoview (Integrações › Webhook), cadastre:
+8. **Webhook no Imoview.** No painel do Imoview (Integrações › Webhook), cadastre:
    `https://<ref>.supabase.co/functions/v1/imoview-webhook` com o cabeçalho
    `x-webhook-secret: <IMOVIEW_WEBHOOK_SECRET>`. Se o Imoview não oferecer webhook no seu plano,
    a rotina de 15 minutos cobre sozinha.
 
-8. **Trocar o site para o projeto novo:**
+9. **Trocar o site para o projeto novo:**
    ```sh
    node supabase/mafuz-proprio/trocar-projeto.mjs
    git commit -am "MAFUZ no Supabase próprio" && git push
    ```
 
-9. **Gabi (Railway).** Em *Variables*, troque `SITE_SUPABASE_URL` e `SITE_SUPABASE_ANON_KEY` pelos do projeto novo.
+10. **Gabi (Railway).** Em *Variables*, troque `SITE_SUPABASE_URL` e `SITE_SUPABASE_ANON_KEY` pelos do projeto novo.
 
 ## Conferência
 
