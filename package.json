@@ -1,8 +1,8 @@
 {
   "name": "mafuz-site",
   "private": true,
-  "version": "2.9.3",
-  "description": "Site da Mafuz Imóveis de Luxo (mafuz.site): React + Vite + Supabase, carteira sincronizada do Imoview.",
+  "version": "2.11.0",
+  "description": "Site da Mafuz Imóveis de Luxo (mafuzimoveisdeluxo.com): React + Vite + Supabase, carteira sincronizada do Imoview.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,7 +16,8 @@
     "export:rag": "node scripts/export-rag.mjs",
     "backfill:geocoding": "node scripts/backfill-geocoding.mjs",
     "upload:media": "node scripts/upload-media.mjs",
-    "sync:camadas": "node scripts/sync-camadas.mjs"
+    "sync:camadas": "node scripts/sync-camadas.mjs",
+    "test:banco": "node supabase/testes/atribuicao-leads.test.mjs && node supabase/testes/migrar-usuarios.test.mjs"
   },
   "dependencies": {
     "@googlemaps/markerclusterer": "^2.6.2",
@@ -90,11 +91,14 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.0",
+    "@electric-sql/pglite-socket": "^0.3.0",
     "@eslint/js": "^9.32.0",
     "@gltf-transform/core": "^4.1.1",
     "@gltf-transform/extensions": "^4.1.1",
     "@gltf-transform/functions": "^4.1.1",
     "@tailwindcss/typography": "^0.5.16",
+    "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.0.0",
     "@types/google.maps": "^3.64.1",
@@ -103,6 +107,7 @@
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react-swc": "^3.11.0",
     "autoprefixer": "^10.4.21",
+    "bcryptjs": "^3.0.3",
     "draco3dgltf": "^1.5.7",
     "eslint": "^9.32.0",
     "eslint-plugin-react-hooks": "^5.2.0",

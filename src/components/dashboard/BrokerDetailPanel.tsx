@@ -254,7 +254,7 @@ const BrokerDetailPanel = ({ broker, onClose, onUpdate }: Props) => {
         <div className="flex gap-2">
           {whatsappUrl && (
             <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
-              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 text-xs font-medium hover:bg-emerald-500/20 transition-colors">
+              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-ok/10 text-ok text-xs font-medium hover:bg-ok/20 transition-colors">
               <MessageSquare className="w-3.5 h-3.5" /> WhatsApp
             </a>
           )}
@@ -273,11 +273,11 @@ const BrokerDetailPanel = ({ broker, onClose, onUpdate }: Props) => {
         {/* KPIs */}
         <div className="grid grid-cols-2 gap-3">
           {[
-            { icon: TrendingUp, label: "Fechamentos", value: broker.deals_closed, accent: "text-emerald-500" },
+            { icon: TrendingUp, label: "Fechamentos", value: broker.deals_closed, accent: "text-ok" },
             { icon: Users, label: "Leads Atribuídos", value: broker.leads_assigned, accent: "text-blue-500" },
-            { icon: Star, label: "Conversão", value: `${conversionRate}%`, accent: conversionRate > 30 ? "text-emerald-500" : "text-amber-500" },
+            { icon: Star, label: "Conversão", value: `${conversionRate}%`, accent: conversionRate > 30 ? "text-ok" : "text-atencao" },
             { icon: Building2, label: "Imóveis Ativos", value: activeProperties, accent: "text-foreground" },
-            { icon: Award, label: "Vendidos/Alugados", value: closedProperties, accent: "text-emerald-500" },
+            { icon: Award, label: "Vendidos/Alugados", value: closedProperties, accent: "text-ok" },
             { icon: Calendar, label: "Desde", value: new Date(broker.created_at).toLocaleDateString("pt-BR", { month: "short", year: "numeric" }), accent: "text-muted-foreground" },
           ].map((kpi) => (
             <div key={kpi.label} className="p-3 rounded-xl border border-border/50 bg-card">
@@ -365,7 +365,7 @@ const BrokerDetailPanel = ({ broker, onClose, onUpdate }: Props) => {
             <>
               <div className="flex items-center justify-between mb-3 text-xs">
                 <span className="text-foreground font-medium">{activeLeads} ativos</span>
-                <span className="text-emerald-600 font-medium">{wonLeads} ganhos</span>
+                <span className="text-ok font-medium">{wonLeads} ganhos</span>
               </div>
               <div className="space-y-1.5 max-h-48 overflow-y-auto">
                 {leads.slice(0, 5).map(l => (

@@ -45,9 +45,9 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 const STATUS_COLOR: Record<string, string> = {
-  pending: "bg-amber-500/10 text-amber-500 border-amber-500/30",
+  pending: "bg-atencao/10 text-atencao border-atencao/30",
   contacted: "bg-blue-500/10 text-blue-500 border-blue-500/30",
-  approved: "bg-emerald-500/10 text-emerald-500 border-emerald-500/30",
+  approved: "bg-ok/10 text-ok border-ok/30",
   rejected: "bg-red-500/10 text-red-500 border-red-500/30",
 };
 
@@ -206,9 +206,9 @@ const PendingListingsManager = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
           { label: "Total recebidos", value: items.length, accent: "text-foreground" },
-          { label: "Aguardando", value: items.filter(i => i.status === "pending").length, accent: "text-amber-500" },
+          { label: "Aguardando", value: items.filter(i => i.status === "pending").length, accent: "text-atencao" },
           { label: "Contatados", value: items.filter(i => i.status === "contacted").length, accent: "text-blue-500" },
-          { label: "Aprovados", value: items.filter(i => i.status === "approved").length, accent: "text-emerald-500" },
+          { label: "Aprovados", value: items.filter(i => i.status === "approved").length, accent: "text-ok" },
         ].map(k => (
           <div key={k.label} className="p-4 rounded-none border border-border/40 bg-card/80 backdrop-blur-sm">
             <p className={`font-display text-[28px] font-extralight leading-none tabular-nums ${k.accent}`}>{k.value}</p>
@@ -312,7 +312,7 @@ const PendingListingsManager = () => {
                   <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
                 </Button>
                 {item.status !== "approved" && (
-                  <Button size="sm" variant="outline" onClick={() => approve(item)} className="gap-1.5 rounded-none text-emerald-500 border-emerald-500/30 hover:bg-emerald-500/10">
+                  <Button size="sm" variant="outline" onClick={() => approve(item)} className="gap-1.5 rounded-none text-ok border-ok/30 hover:bg-ok/10">
                     <Check className="w-3.5 h-3.5" /> Aprovar
                   </Button>
                 )}

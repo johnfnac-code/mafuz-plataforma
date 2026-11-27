@@ -16,7 +16,7 @@ describe("Marca MAFUZ", () => {
   });
 
   it("domínio e nomes da marca", () => {
-    expect(CONTACT.siteUrl).toBe("https://mafuz.site");
+    expect(CONTACT.siteUrl).toBe("https://mafuzimoveisdeluxo.com");
     expect(BRAND.legalName).toBe("Mafuz Imóveis de Luxo");
     expect(BRAND_AI_NAME).toBe("Gabi IA");
     expect(BRAND_INDEX_ACRONYM).toBe("MFI");

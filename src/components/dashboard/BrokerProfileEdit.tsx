@@ -210,8 +210,8 @@ const BrokerProfileEdit = () => {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
       {hasPlaceholder && (
-        <div className="p-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 flex gap-3">
-          <AlertCircle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+        <div className="p-4 rounded-2xl border border-atencao/30 bg-atencao/5 flex gap-3">
+          <AlertCircle className="w-5 h-5 text-atencao flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-medium text-foreground">CRECI pendente</p>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -243,7 +243,7 @@ const BrokerProfileEdit = () => {
               className="mt-1 h-12 rounded-xl"
             />
             {form.creci && !isValidCreci(form.creci) && (
-              <p className="text-[10px] text-amber-700 mt-1 italic">{CRECI_ERROR_MESSAGE}</p>
+              <p className="text-[10px] text-atencao mt-1 italic">{CRECI_ERROR_MESSAGE}</p>
             )}
           </div>
           <div>
@@ -357,7 +357,7 @@ const BrokerProfileEdit = () => {
                 className="mt-1 h-12 rounded-xl"
               />
               {form.linked_company_cnpj && !isValidCNPJ(form.linked_company_cnpj) && (
-                <p className="text-[10px] text-amber-700 mt-1 italic">{CNPJ_ERROR_MESSAGE}</p>
+                <p className="text-[10px] text-atencao mt-1 italic">{CNPJ_ERROR_MESSAGE}</p>
               )}
             </div>
           </div>
@@ -447,7 +447,7 @@ const BrokerProfileEdit = () => {
             <p className="text-[10px] text-muted-foreground">
               Até {BIO_MAX_LENGTH} caracteres — o suficiente para experiência, especialidade e diferencial.
             </p>
-            <p className={`text-[10px] tabular-nums ${bioRestante <= 50 ? "text-amber-700" : "text-muted-foreground"}`}>
+            <p className={`text-[10px] tabular-nums ${bioRestante <= 50 ? "text-atencao" : "text-muted-foreground"}`}>
               {form.bio.length}/{BIO_MAX_LENGTH}
             </p>
           </div>

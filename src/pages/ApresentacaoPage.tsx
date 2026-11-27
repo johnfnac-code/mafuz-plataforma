@@ -102,7 +102,7 @@ const ApresentacaoPage = () => {
   const unidade = MAFUZ_UNITS.find((u) => u.id === unidadeId) || MAFUZ_UNITS[0];
   const mapa = useMemo(() => (mostrar.mapa ? urlMapa(imoveis, CHAVE_MAPA) : null), [imoveis, mostrar.mapa]);
   const hoje = new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
-  const origem = typeof window !== "undefined" ? window.location.origin : "https://mafuz.site";
+  const origem = typeof window !== "undefined" ? window.location.origin : "https://mafuzimoveisdeluxo.com";
 
   if (!loading && !user) return <Navigate to="/login" replace />;
   if (!loading && user && !roles.some((r) => PAPEIS_EQUIPE.includes(String(r)))) return <Navigate to="/painel" replace />;

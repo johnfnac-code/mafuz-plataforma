@@ -1,6 +1,7 @@
 # Configuração de publicação na Netlify (lida automaticamente a cada deploy).
 # Conecte este repositório em Netlify > Add new site > Import from Git.
-# Cada "push" na branch main publica o site em https://mafuz.site.
+# Cada "push" na branch main publica o site em https://mafuzimoveisdeluxo.com
+# (mafuz.site continua funcionando e redireciona para lá).
 
 [build]
   command = "npm run build"
@@ -22,7 +23,8 @@
   VITE_SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdka3p5aHZxeXF1Y25id3RzcnlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTQ2MDIsImV4cCI6MjA5NDE5MDYwMn0.RzOavqQyG_oKKZHDX7VovXMxkPNuyNEjkB_5dAVpTQg"
   # Google Maps (mapa da busca e fichas). Chave de navegador: ela vai
   # dentro do site de qualquer forma. PROTEJA no Google Cloud › Credenciais ›
-  # Restrições de aplicativo › Referenciadores HTTP: mafuz.site/* e *.netlify.app/*.
+  # Restrições de aplicativo › Referenciadores HTTP: mafuzimoveisdeluxo.com/*,
+  # *.mafuzimoveisdeluxo.com/*, mafuz.site/* e *.netlify.app/*.
   VITE_GOOGLE_MAPS_API_KEY = "AIzaSyADWmHXObd1PNIkDx6Bj5UolGada-0RtME"
   VITE_GOOGLE_MAP_TILES_API_KEY = "AIzaSyADWmHXObd1PNIkDx6Bj5UolGada-0RtME"
   # Gabi IA do site e alertas de lead no WhatsApp (servidor do agente na Railway).
@@ -39,6 +41,10 @@
 # Só os domínios abaixo passam por /.netlify/images (ver src/lib/imagemOtimizada.ts).
 [images]
   remote_images = ["https://cdn\\.imoview\\.com\\.br/.*", "https://.*\\.imoview\\.com\\.br/.*", "https://gdkzyhvqyqucnbwtsryg\\.supabase\\.co/storage/.*", "https://.*\\.supabase\\.co/storage/.*"]
+
+# Domínio principal (301 de mafuz.site e www) e sitemap dos imóveis: ficam em
+# public/_redirects, que a Netlify lê ANTES deste arquivo (lá está o "pega-tudo"
+# do SPA, que encobriria qualquer regra daqui).
 
 # SPA: qualquer rota (/imovel/123, /imoveis, /contato...) abre o app.
 [[redirects]]

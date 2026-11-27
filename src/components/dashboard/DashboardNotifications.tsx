@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bell, Check, Info, AlertTriangle, Calendar, DollarSign, FileText } from "lucide-react";
+import { Bell, Check, Info, AlertTriangle, Calendar, DollarSign, FileText, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
@@ -24,9 +24,17 @@ const iconMap: Record<string, React.ElementType> = {
   document: FileText,
   warning: AlertTriangle,
   info: Info,
+  lead: UserPlus,
+  agency_lead: UserPlus,
 };
 
-const DashboardNotifications = ({ onClose }: { onClose: () => void }) => {
+/** Aba do painel que resolve a notificação (lead novo → lista de leads). */
+export const abaDaNotificacao = (n: Pick<Notification, "type" | "related_entity_type" | "title">): string | null => {
+  if (n.related_entity_type === "agency_lead" || n.type === "lead") return /para você/i.test(n.title) ? "leads" : "lead_registry";
+  return null;
+};
+
+const DashboardNotifications = ({ onClose, onAbrir }: { onClose: () => void; onAbrir?: (aba: string) => void }) => {
   const { user } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
@@ -98,7 +106,11 @@ const DashboardNotifications = ({ onClose }: { onClose: () => void }) => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: i * 0.02 }}
-                onClick={() => !n.read && markAsRead(n.id)}
+                onClick={() => {
+                  if (!n.read) markAsRead(n.id);
+                  const aba = abaDaNotificacao(n);
+                  if (aba && onAbrir) { onAbrir(aba); onClose(); }
+                }}
                 className={`p-4 border-b border-border/30 cursor-pointer hover:bg-secondary/30 transition-colors ${
                   !n.read ? "bg-primary/5" : ""
                 }`}

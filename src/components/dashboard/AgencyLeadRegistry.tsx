@@ -31,12 +31,22 @@ interface Lead {
   priority: string;
   notes: string | null;
   assigned_broker_id: string | null;
+  assignment_origin?: string | null;
+  external_broker_name?: string | null;
   last_contact_at: string | null;
   next_follow_up_at: string | null;
   lost_reason: string | null;
   created_at: string;
   updated_at: string;
 }
+
+/** Como o lead chegou ao corretor (coluna assignment_origin, migração 2.11). */
+const ORIGEM_ATRIBUICAO: Record<string, string> = {
+  imoview: "pelo Imoview",
+  rodizio: "pelo rodízio",
+  gabi: "pela Gabi",
+  manual: "atribuído no painel",
+};
 
 interface Broker {
   id: string;
@@ -353,7 +363,7 @@ const AgencyLeadRegistry = () => {
   return (
     <div className="space-y-6">
       {isAgencyOwner && agenciaPrincipal && agencyId && agenciaPrincipal !== agencyId && (
-        <p className="border border-amber-600/40 bg-amber-500/[0.06] px-4 py-3 text-sm" role="status">
+        <p className="border border-atencao/40 bg-amber-500/[0.06] px-4 py-3 text-sm" role="status">
           Esta conta não está na administração principal da MAFUZ, onde entram os leads do Imoview, do site e da Gabi. Peça a um administrador para
           convidar o seu e-mail em Minha conta › Administradores e entre de novo.
         </p>
@@ -621,6 +631,12 @@ const AgencyLeadRegistry = () => {
                       </td>
                       <td className="px-3 py-2 align-middle">
                         {broker ? <span className="block truncate text-xs" title={broker.broker_name}>{broker.broker_name}</span> : <span className="text-[11px] italic text-muted-foreground">Sem corretor</span>}
+                        {broker && ORIGEM_ATRIBUICAO[l.assignment_origin || ""] && (
+                          <span className="block text-[10px] text-muted-foreground" title={l.external_broker_name ? `No Imoview: ${l.external_broker_name}` : undefined}>{ORIGEM_ATRIBUICAO[l.assignment_origin || ""]}</span>
+                        )}
+                        {!broker && l.external_broker_name && (
+                          <span className="block truncate text-[10px] text-atencao" title="Ligue esse nome a um corretor em Integrações › Corretores do Imoview">Imoview: {l.external_broker_name}</span>
+                        )}
                       </td>
                       <td className="px-3 py-2 align-middle">
                         <Badge variant="outline" className={`max-w-full truncate text-[10px] ${stageColor(stageByKey[l.stage]?.color).badge}`}>{stageLabels[l.stage] || l.stage}</Badge>

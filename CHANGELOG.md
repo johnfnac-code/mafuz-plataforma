@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.11.0 · 27/11/2026 · Leads do Imoview com corretor, domínio principal e banco próprio pronto
+
+**Leads e corretores**
+- Todo lead do Imoview entra no painel já com o corretor responsável: e-mail do corretor no Imoview, nome igual ao da equipe, apelido vinculado pela administração ou primeiro nome sem ambiguidade. Nunca liga a corretor de outra imobiliária.
+- Lead do Imoview aberto e sem corretor entra no rodízio (quem tem menos leads abertos nas últimas 24 h recebe primeiro), com equipe por unidade (ex.: Alphaville). Histórico antigo e fechado não entra no rodízio.
+- Troca de corretor no Imoview reatribui no painel; atribuição feita à mão pela administração ou pela Gabi é respeitada.
+- Aviso de lead novo no sino: a administração da MAFUZ recebe todos (Imoview, site, WhatsApp, Meta Ads) e o corretor recebe o dele. Clicar abre a lista de leads. A varredura do histórico não gera aviso.
+- Integrações › **Corretores do Imoview**: nomes do Imoview, quem está sem vínculo, vincular com um clique (leads abertos passam na hora), ignorar nome genérico, reprocessar leads sem corretor, editar o rodízio e ligar ou desligar o aviso.
+- Lista de leads mostra como o lead chegou ao corretor (pelo Imoview, pelo rodízio, pela Gabi, no painel) e o nome do Imoview quando ainda não há vínculo.
+- Integrações: botões **Carga completa** (a carteira inteira em lotes de 500) e **Sincronizar leads**; o selo do automático agora diz a verdade (a cada 15 min).
+- Função `imoview-leads-sync`: grava corretor, unidade e a data real de entrada; a etapa do lead só avança (antes, cada sincronização desfazia o que o corretor moveu no Pipeline).
+- Migração `20261127120000_mafuz_corretor_imoview_e_alertas.sql`, testada em Postgres real (17 cenários, `npm run test:banco`).
+
+**Domínio e SEO**
+- Domínio principal `mafuzimoveisdeluxo.com` em canonical, Open Graph, sitemap, robots e links gerados pelo site. Era o `canonical` apontando para mafuz.site que fazia o Google mostrar o endereço antigo.
+- 301 de mafuz.site, www.mafuz.site e www.mafuzimoveisdeluxo.com para o domínio principal, no topo de `public/_redirects` (a Netlify lê esse arquivo antes do netlify.toml).
+- Novo `/sitemap-imoveis.xml` com a ficha de cada imóvel publicado; robots fecha painel, login e área do cliente.
+
+**Banco próprio e contas**
+- `migrar-usuarios.mjs` também encontra (só lendo o projeto atual) todos os corretores vinculados e membros da administração da MAFUZ, e leva perfil e papéis. Mesmas senhas: testado de ponta a ponta com hash bcrypt.
+- `trocar-projeto.mjs` troca também o banco das funções da Netlify (Gabi do site e sitemap); antes a Gabi do site continuaria lendo o projeto antigo.
+- WhatsApp das funções de e-mail corrigido para o oficial (31) 3157-8732.
+
+**Visual**
+- Tokens de estado (ok, atenção, informação) com contraste AA nos dois temas; 225 cores soltas do painel trocadas (as antigas ficavam entre 3,2:1 e 3,8:1).
+
 ## 2.9.1 · 11/11/2026 · Gabi IA do site direto na OpenAI
 
 - Nova função `netlify/functions/gabi-chat.mts`: a busca por conversa lê o pedido com a OpenAI, consulta a carteira publicada e responde com os imóveis mais compatíveis (cartões abaixo da mensagem). Não depende mais do servidor da Railway.

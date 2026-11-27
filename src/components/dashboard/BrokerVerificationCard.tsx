@@ -40,8 +40,8 @@ const BrokerVerificationCard = () => {
   // Aprovado: uma linha discreta, só para o corretor saber que está em dia.
   if (status?.status === "verified") {
     return (
-      <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-emerald-500/20 bg-emerald-500/5">
-        <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+      <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-ok/20 bg-ok/5">
+        <ShieldCheck className="w-4 h-4 text-ok shrink-0" />
         <p className="text-xs text-foreground">
           Identidade verificada
           {status.verified_at && (
@@ -64,12 +64,12 @@ const BrokerVerificationCard = () => {
   const reason = status?.rejection_reason || status?.ocr_reason;
 
   return (
-    <div className="p-5 rounded-3xl border border-amber-500/25 bg-amber-500/5">
+    <div className="p-5 rounded-3xl border border-atencao/25 bg-atencao/5">
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-atencao/10 flex items-center justify-center shrink-0">
           {manualReview
-            ? <Clock className="w-4 h-4 text-amber-600" />
-            : <ShieldAlert className="w-4 h-4 text-amber-600" />}
+            ? <Clock className="w-4 h-4 text-atencao" />
+            : <ShieldAlert className="w-4 h-4 text-atencao" />}
         </div>
 
         <div className="flex-1 min-w-0 space-y-2">
@@ -91,7 +91,7 @@ const BrokerVerificationCard = () => {
           {/* O motivo da última reprova — é o que faltava para o corretor saber
               o que corrigir antes de gastar outra tentativa. */}
           {reason && (
-            <p className="text-xs text-amber-900 bg-amber-500/10 rounded-xl px-3 py-2">
+            <p className="text-xs text-amber-900 bg-atencao/10 rounded-xl px-3 py-2">
               <span className="font-medium">Última tentativa: </span>{reason}
             </p>
           )}

@@ -37,7 +37,7 @@ export const EmailChangeEmail = ({
     <Body style={main}>
       <Container style={container}>
         <Img
-          src="https://mafuz.site/pwa-192.png"
+          src="https://mafuzimoveisdeluxo.com/pwa-192.png"
           alt={BRAND_NAME}
           width="48"
           height="48"

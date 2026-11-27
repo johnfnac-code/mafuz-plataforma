@@ -70,10 +70,10 @@ const STATUS_DO_DONO = ["draft", "published", "reserved", "sold", "rented", "pau
 const EM_CURADORIA = new Set(["analyzing", "pending_approval", "rejected"]);
 
 const listingTypeMap: Record<string, { label: string; className: string }> = {
-  sale: { label: "Venda", className: "bg-amber-500/10 text-amber-700 border-amber-500/20" },
+  sale: { label: "Venda", className: "bg-atencao/10 text-atencao border-atencao/20" },
   rent: { label: "Aluguel", className: "bg-sky-500/10 text-sky-700 border-sky-500/20" },
   season: { label: "Temporada", className: "bg-violet-500/10 text-violet-700 border-violet-500/20" },
-  launch: { label: "Lançamento", className: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20" },
+  launch: { label: "Lançamento", className: "bg-ok/10 text-ok border-ok/20" },
 };
 
 const formatPrice = (v: number) =>

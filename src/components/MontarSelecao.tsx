@@ -28,7 +28,7 @@ export const MontarSelecao = ({ atual, semelhantes, selecionados, onFechar }: Pr
     () => [atual, ...semelhantes.filter((p) => selecionados.has(p.id))],
     [atual, semelhantes, selecionados],
   );
-  const origem = typeof window !== "undefined" ? window.location.origin : "https://mafuz.site";
+  const origem = typeof window !== "undefined" ? window.location.origin : "https://mafuzimoveisdeluxo.com";
   const link = linkSelecao(origem, escolhidos, { nome, titulo: nome ? `Seleção para ${nome.split(" ")[0]}` : undefined });
   const texto = mensagemSelecao(link, nome, escolhidos.length);
 

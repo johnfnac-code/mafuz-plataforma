@@ -122,7 +122,7 @@ describe("2º Cérebro no painel", () => {
     expect(screen.queryByRole("button", { name: /^Funil$/ })).toBeNull();
     expect(screen.getByRole("button", { name: /Pipeline/ })).toBeInTheDocument();
     expect(screen.getByText("Imoview · CRM")).toBeInTheDocument();
-    expect(screen.getByText("Site · mafuz.site")).toBeInTheDocument();
+    expect(screen.getByText("Site · mafuzimoveisdeluxo.com")).toBeInTheDocument();
     expect(screen.getByText("2.490")).toBeInTheDocument();
   });
 });

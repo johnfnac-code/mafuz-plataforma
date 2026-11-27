@@ -33,9 +33,9 @@ const PAPEIS: { k: Papel; label: string }[] = [
   { k: "admin+corretor", label: "Os dois" },
 ];
 const SITUACAO: Record<Pessoa["situacao"], { label: string; cls: string }> = {
-  ativo: { label: "Ativo", cls: "border-emerald-600/40 text-emerald-700 dark:text-emerald-400" },
+  ativo: { label: "Ativo", cls: "border-ok/40 text-ok dark:text-emerald-400" },
   convidado: { label: "Convidado", cls: "border-sky-600/40 text-sky-700 dark:text-sky-300" },
-  aguardando: { label: "Pediu acesso", cls: "border-amber-500/50 text-amber-700 dark:text-amber-400" },
+  aguardando: { label: "Pediu acesso", cls: "border-atencao/50 text-atencao dark:text-amber-400" },
 };
 const ERROS: Record<string, string> = {
   sem_permissao: "Só administradores podem mudar acessos.",
@@ -146,7 +146,7 @@ function CartaoConvite({ nome, email, aplicado, onFechar }: { nome: string; emai
     }
   };
   return (
-    <div className="relative border border-emerald-600/40 bg-emerald-600/5 p-5">
+    <div className="relative border border-ok/40 bg-ok/5 p-5">
       <button onClick={onFechar} aria-label="Fechar" className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"><IconeFechar size={16} /></button>
       <p className="font-display text-[11px] uppercase tracking-[0.24em]">{aplicado ? "Acesso atualizado" : "Convite pronto"}</p>
       <p className="mt-2 text-sm text-muted-foreground">

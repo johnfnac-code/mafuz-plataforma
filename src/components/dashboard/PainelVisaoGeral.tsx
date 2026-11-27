@@ -21,7 +21,7 @@ import SaudeSincronizacao from "@/components/dashboard/SaudeSincronizacao";
  * Três fontes, sempre separadas:
  *  · Imoview · CRM — o espelho do Imoview (estoque, indicadores, funis,
  *    atendimentos, captação, agenda e o diagnóstico executivo).
- *  · Site · mafuz.site — o que entrou pelo site: leads por canal e por
+ *  · Site · mafuzimoveisdeluxo.com — o que entrou pelo site: leads por canal e por
  *    campanha, anúncios recebidos, visitas pedidas e buscas ativas.
  *  · WhatsApp · Gabi — conversas atendidas pela Gabi e os leads que ela
  *    levou para o pipeline.
@@ -379,7 +379,7 @@ const PainelWhatsApp = ({ irPara }: { irPara?: (aba: string) => void }) => {
   return (
     <div className="space-y-8">
       {!GABI_BASE || r.isError ? (
-        <p className="border border-amber-500/40 bg-amber-500/5 px-5 py-3 text-sm">
+        <p className="border border-atencao/40 bg-atencao/5 px-5 py-3 text-sm">
           O servidor da Gabi não respondeu agora. Os leads abaixo vêm do pipeline; os números de conversa voltam assim que a conexão voltar.
         </p>
       ) : null}
@@ -530,7 +530,7 @@ const PainelVisaoGeral = ({ irPara }: Props) => {
           ativo={fonte === "site"}
           onClick={() => escolher("site")}
           Icone={IconeSite}
-          titulo="Site · mafuz.site"
+          titulo="Site · mafuzimoveisdeluxo.com"
           subtitulo="Leads, anúncios e buscas que entraram pelo site"
           numeros={[
             { rotulo: "leads em 30 dias", valor: site ? n(site.total30) : "·" },

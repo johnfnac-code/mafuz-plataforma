@@ -30,9 +30,9 @@ const REQUIRED_DOCS = [
 ];
 
 const statusIcons: Record<string, { icon: any; color: string; label: string }> = {
-  pending: { icon: Clock, color: "text-amber-500", label: "Pendente" },
+  pending: { icon: Clock, color: "text-atencao", label: "Pendente" },
   uploaded: { icon: Upload, color: "text-blue-500", label: "Enviado" },
-  approved: { icon: CheckCircle, color: "text-emerald-500", label: "Aprovado" },
+  approved: { icon: CheckCircle, color: "text-ok", label: "Aprovado" },
   rejected: { icon: AlertCircle, color: "text-red-500", label: "Revisão necessária" },
 };
 
@@ -155,7 +155,7 @@ const DashboardDocuments = () => {
         <Progress value={progress} className="h-2" />
         {completedCount < REQUIRED_DOCS.length && (
           <div className="flex items-center gap-2 mt-3">
-            <AlertCircle className="w-4 h-4 text-amber-500" />
+            <AlertCircle className="w-4 h-4 text-atencao" />
             <span className="text-xs text-muted-foreground">Documentos pendentes não impedem o anúncio, mas completá-los agiliza a negociação.</span>
           </div>
         )}
@@ -178,7 +178,7 @@ const DashboardDocuments = () => {
               className="p-5 rounded-xl border border-border/50 bg-card flex items-center gap-4"
             >
               <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-                status === "approved" ? "bg-emerald-500/10" :
+                status === "approved" ? "bg-ok/10" :
                 status === "uploaded" ? "bg-blue-500/10" :
                 status === "rejected" ? "bg-red-500/10" :
                 "bg-secondary"

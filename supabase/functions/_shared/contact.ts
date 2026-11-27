@@ -11,26 +11,27 @@
  * O WhatsApp apontava para 5531953470718, número sem conta no aplicativo:
  * o link do wa.me abria em "não está no WhatsApp". Ficou só a linha real.
  */
-const SUPPORT_PHONE_DIGITS = "5531975377934";
-const WHATSAPP_DIGITS = SUPPORT_PHONE_DIGITS;
+// WhatsApp oficial da MAFUZ e da Gabi desde 22/10/2026 (os anteriores foram banidos).
+const WHATSAPP_DIGITS = "553131578732";
+const SUPPORT_PHONE_DIGITS = "5531987277000";
 
 export const CONTACT = {
-  domain: "mafuz.site",
-  siteUrl: "https://mafuz.site",
+  domain: "mafuzimoveisdeluxo.com",
+  siteUrl: "https://mafuzimoveisdeluxo.com",
   email: "contato@mafuz.com.br",
   emailDomain: "mafuz.com.br",
 
   whatsappDigits: WHATSAPP_DIGITS,
   whatsappLink: `https://wa.me/${WHATSAPP_DIGITS}`,
-  whatsappDisplay: "+55 31 97537-7934",
+  whatsappDisplay: "+55 31 3157-8732",
 
   supportPhoneDigits: SUPPORT_PHONE_DIGITS,
-  supportPhoneDisplay: "+55 31 97537-7934",
+  supportPhoneDisplay: "(31) 98727-7000",
 
   /** E-mail transacional (domínio de envio precisa estar verificado no provedor) */
-  senderDomain: "mafuz.site",
-  rootDomain: "mafuz.site",
-  fromDomain: "mafuz.site",
+  senderDomain: "mafuzimoveisdeluxo.com",
+  rootDomain: "mafuzimoveisdeluxo.com",
+  fromDomain: "mafuzimoveisdeluxo.com",
   siteName: "mafuz",
-  sampleProjectUrl: "https://mafuz.site",
+  sampleProjectUrl: "https://mafuzimoveisdeluxo.com",
 };

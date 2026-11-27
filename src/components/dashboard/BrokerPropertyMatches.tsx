@@ -98,9 +98,9 @@ const formatBRL = (n: number) =>
   (Number(n) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
 const scoreColor = (s: number) =>
-  s >= 85 ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
+  s >= 85 ? "bg-ok/10 text-ok border-ok/30"
     : s >= 70 ? "bg-primary/10 text-primary border-primary/20"
-    : "bg-amber-500/10 text-amber-600 border-amber-500/30";
+    : "bg-atencao/10 text-atencao border-atencao/30";
 
 interface Props {
   perfil?: PerfilDoMatch;
@@ -290,7 +290,7 @@ const BrokerPropertyMatches = ({ perfil = "broker" }: Props) => {
               <Coins className="w-4 h-4 text-primary" /> {balance} créditos{ehImobiliaria ? " da imobiliária" : ""}
             </span>
             {!ehImobiliaria && (
-              <span className="flex items-center gap-1 text-amber-700"><Trophy className="w-4 h-4" /> {meritBalance} mérito</span>
+              <span className="flex items-center gap-1 text-atencao"><Trophy className="w-4 h-4" /> {meritBalance} mérito</span>
             )}
           </div>
           <Button variant="outline" size="sm" className="rounded-xl gap-2" onClick={refresh} disabled={loading || refreshing}>

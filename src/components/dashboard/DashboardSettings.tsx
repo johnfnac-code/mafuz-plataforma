@@ -326,7 +326,7 @@ const DashboardSettings = () => {
                 placeholder={PHONE_PLACEHOLDER}
                 className={campo}
               />
-              {form.phone && !isValidPhoneBR(form.phone) && <p className="mt-1 text-[11px] text-amber-700">{PHONE_ERROR_MESSAGE}</p>}
+              {form.phone && !isValidPhoneBR(form.phone) && <p className="mt-1 text-[11px] text-atencao">{PHONE_ERROR_MESSAGE}</p>}
             </div>
             <div>
               <Label htmlFor="conta-email" className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">E-mail</Label>

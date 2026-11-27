@@ -104,7 +104,7 @@ const BrokerCapturePool = ({ onCountChange }: { onCountChange?: (n: number) => v
       </div>
 
       {!isApproved && !loading && (
-        <div className="rounded-2xl border border-amber-500/20 bg-amber-500/[0.06] p-4 text-sm text-muted-foreground">
+        <div className="rounded-2xl border border-atencao/20 bg-amber-500/[0.06] p-4 text-sm text-muted-foreground">
           Seu cadastro de corretor ainda não foi aprovado. Você pode ver o pool, mas a captação
           libera depois da aprovação.
         </div>

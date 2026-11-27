@@ -117,9 +117,9 @@ const AgencyBrokerManagement = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
           { label: "Total", value: displayBrokers.length, icon: Users2, accent: "text-foreground" },
-          { label: "Ativos", value: activeBrokers.length, icon: Star, accent: "text-emerald-500" },
+          { label: "Ativos", value: activeBrokers.length, icon: Star, accent: "text-ok" },
           { label: "Fechamentos", value: totalDeals, icon: TrendingUp, accent: "text-foreground" },
-          { label: "Score Médio", value: `${avgScore}%`, icon: Zap, accent: avgScore > 70 ? "text-emerald-500" : "text-amber-500" },
+          { label: "Score Médio", value: `${avgScore}%`, icon: Zap, accent: avgScore > 70 ? "text-ok" : "text-atencao" },
         ].map((kpi) => (
           <motion.div key={kpi.label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
             className="p-4 rounded-2xl border border-border/40 bg-card/80 backdrop-blur-sm">
@@ -139,9 +139,9 @@ const AgencyBrokerManagement = () => {
 
       {/* Solicitações de vínculo pendentes */}
       {pendingBrokers.length > 0 && (
-        <div className="p-5 rounded-2xl border border-amber-500/30 bg-amber-500/[0.04]">
+        <div className="p-5 rounded-2xl border border-atencao/30 bg-amber-500/[0.04]">
           <div className="flex items-center gap-2 mb-3">
-            <UserPlus className="w-4 h-4 text-amber-500" />
+            <UserPlus className="w-4 h-4 text-atencao" />
             <h3 className="text-sm font-semibold text-foreground">Solicitações de vínculo</h3>
             <Badge variant="secondary" className="text-[10px]">{pendingBrokers.length}</Badge>
           </div>

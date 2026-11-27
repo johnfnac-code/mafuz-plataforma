@@ -622,8 +622,8 @@ const LeadCard = ({ lead, nota, outras, brokers, onClick, onQualify, qualifying,
   const sla = getSLAStatus(lead);
   const slaActive = !["won", "lost"].includes(lead.stage);
   const slaTones = {
-    green: "bg-emerald-500/10 text-emerald-600 ring-emerald-500/20",
-    amber: "bg-amber-500/10 text-amber-600 ring-amber-500/20",
+    green: "bg-ok/10 text-ok ring-emerald-500/20",
+    amber: "bg-atencao/10 text-atencao ring-amber-500/20",
     red:   "bg-red-500/15 text-red-600 ring-red-500/30 animate-pulse",
   } as const;
   const broker = brokers.find(b => b.id === lead.assigned_broker_id);

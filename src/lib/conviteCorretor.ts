@@ -37,7 +37,7 @@ export async function montarConvite(p: { id: string; email: string; nome: string
   const codigo = await codigoDoConvite(p.id);
   const h = await assinaturaConvite(p.email, codigo, p.agencia);
   const local = typeof window !== "undefined" ? window.location.origin : "";
-  const base = p.origem || (local && !/localhost|127\.0\.0\.1/.test(local) ? local : "https://mafuz.site");
+  const base = p.origem || (local && !/localhost|127\.0\.0\.1/.test(local) ? local : "https://mafuzimoveisdeluxo.com");
   const link = `${base}/corretor/convite?e=${encodeURIComponent(p.email.trim().toLowerCase())}&a=${p.agencia}&h=${h}`;
   const primeiro = p.nome.split(" ")[0] || "";
   const mensagem = [

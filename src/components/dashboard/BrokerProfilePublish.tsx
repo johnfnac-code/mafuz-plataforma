@@ -78,9 +78,9 @@ const BrokerProfilePublish = () => {
   };
 
   const getScoreColor = (score: number) => {
-    if (score >= 90) return "text-emerald-500";
+    if (score >= 90) return "text-ok";
     if (score >= 75) return "text-primary";
-    if (score >= 60) return "text-amber-500";
+    if (score >= 60) return "text-atencao";
     return "text-destructive";
   };
 
@@ -104,8 +104,8 @@ const BrokerProfilePublish = () => {
       <div className="p-6 rounded-2xl border border-border/50 bg-card">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${isPublished ? "bg-emerald-500/10" : "bg-muted"}`}>
-              {isPublished ? <Globe className="w-6 h-6 text-emerald-500" /> : <EyeOff className="w-6 h-6 text-muted-foreground" />}
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${isPublished ? "bg-ok/10" : "bg-muted"}`}>
+              {isPublished ? <Globe className="w-6 h-6 text-ok" /> : <EyeOff className="w-6 h-6 text-muted-foreground" />}
             </div>
             <div>
               <h3 className="font-display text-lg font-semibold text-foreground">

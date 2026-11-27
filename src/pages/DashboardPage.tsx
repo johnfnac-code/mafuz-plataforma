@@ -579,7 +579,12 @@ const DashboardPage = () => {
                 )}
               </button>
               <AnimatePresence>
-                {showNotifications && <DashboardNotifications onClose={() => setShowNotifications(false)} />}
+                {showNotifications && (
+                  <DashboardNotifications
+                    onClose={() => setShowNotifications(false)}
+                    onAbrir={(aba) => { if (ALL_TAB_KEYS.has(aba)) handleTabChange(aba as TabKey); }}
+                  />
+                )}
               </AnimatePresence>
             </div>
             <button onClick={() => handleTabChange("settings")} aria-label="Minha conta" className="flex h-10 w-10 items-center justify-center bg-foreground font-display text-[11px] tracking-[0.08em] text-background">

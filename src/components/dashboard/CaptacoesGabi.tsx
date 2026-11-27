@@ -192,7 +192,7 @@ const CaptacoesGabi = ({ irPara }: { irPara?: (aba: string) => void }) => {
               {recorte.map((c) => {
                 const P = PORTA[c.porta];
                 return (
-                  <tr key={`${c.tabela}-${c.id}`} className={`border-b border-border last:border-0 ${c.porta === "anuncie" && c.etapa === "anuncio" ? "bg-amber-500/5" : ""}`}>
+                  <tr key={`${c.tabela}-${c.id}`} className={`border-b border-border last:border-0 ${c.porta === "anuncie" && c.etapa === "anuncio" ? "bg-atencao/5" : ""}`}>
                     <td className="px-5 py-3">
                       <span className="block">{c.nome || "Proprietário"}</span>
                       <span className="block text-xs text-muted-foreground">{c.telefone}</span>

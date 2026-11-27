@@ -28,9 +28,9 @@ const REQUIRED_DOCS = [
 ];
 
 const statusConfig: Record<string, { icon: any; color: string; label: string }> = {
-  pending: { icon: Clock, color: "text-amber-500", label: "Pendente" },
+  pending: { icon: Clock, color: "text-atencao", label: "Pendente" },
   uploaded: { icon: Upload, color: "text-blue-500", label: "Enviado" },
-  approved: { icon: CheckCircle, color: "text-emerald-500", label: "Aprovado" },
+  approved: { icon: CheckCircle, color: "text-ok", label: "Aprovado" },
   rejected: { icon: AlertCircle, color: "text-destructive", label: "Revisão" },
 };
 

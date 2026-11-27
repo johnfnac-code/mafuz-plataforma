@@ -35,8 +35,8 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 const STATUS_COLOR: Record<string, string> = {
-  pending: "bg-amber-500/10 text-amber-500 border-amber-500/30",
-  approved: "bg-emerald-500/10 text-emerald-500 border-emerald-500/30",
+  pending: "bg-atencao/10 text-atencao border-atencao/30",
+  approved: "bg-ok/10 text-ok border-ok/30",
   rejected: "bg-red-500/10 text-red-500 border-red-500/30",
 };
 
@@ -109,8 +109,8 @@ const PendingAgenciesManager = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
           { label: "Total", value: items.length, accent: "text-foreground" },
-          { label: "Pendentes", value: items.filter(i => i.approval_status === "pending").length, accent: "text-amber-500" },
-          { label: "Aprovadas", value: items.filter(i => i.approval_status === "approved").length, accent: "text-emerald-500" },
+          { label: "Pendentes", value: items.filter(i => i.approval_status === "pending").length, accent: "text-atencao" },
+          { label: "Aprovadas", value: items.filter(i => i.approval_status === "approved").length, accent: "text-ok" },
           { label: "Recusadas", value: items.filter(i => i.approval_status === "rejected").length, accent: "text-red-500" },
         ].map(k => (
           <div key={k.label} className="p-4 rounded-2xl border border-border/40 bg-card/80 backdrop-blur-sm">
@@ -197,7 +197,7 @@ const PendingAgenciesManager = () => {
               {/* Ações */}
               {item.approval_status === "pending" && (
                 <div className="flex flex-wrap gap-2 pt-1">
-                  <Button size="sm" onClick={() => approve(item)} className="gap-1.5 rounded-xl text-emerald-500 border border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10">
+                  <Button size="sm" onClick={() => approve(item)} className="gap-1.5 rounded-xl text-ok border border-ok/30 bg-ok/5 hover:bg-ok/10">
                     <Check className="w-3.5 h-3.5" /> Aprovar
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => reject(item)} className="gap-1.5 rounded-xl text-red-500 hover:bg-red-500/10">

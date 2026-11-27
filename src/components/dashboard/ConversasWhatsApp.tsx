@@ -246,7 +246,7 @@ const ConversasWhatsApp = () => {
                       </span>
                       <Selo status={c.status} />
                     </span>
-                    {c.encaminhada && <span className="mt-1 inline-block text-[10px] uppercase tracking-[0.14em] text-amber-600">aguarda corretor</span>}
+                    {c.encaminhada && <span className="mt-1 inline-block text-[10px] uppercase tracking-[0.14em] text-atencao">aguarda corretor</span>}
                   </span>
                 </button>
               </li>

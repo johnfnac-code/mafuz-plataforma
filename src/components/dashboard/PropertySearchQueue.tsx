@@ -34,8 +34,8 @@ const STATUS_LABEL: Record<string, string> = {
 const STATUS_COLOR: Record<string, string> = {
   queued: "bg-slate-500/10 text-slate-400 border-slate-500/30",
   processing: "bg-blue-500/10 text-blue-500 border-blue-500/30",
-  pending_review: "bg-amber-500/10 text-amber-500 border-amber-500/30",
-  delivered: "bg-emerald-500/10 text-emerald-500 border-emerald-500/30",
+  pending_review: "bg-atencao/10 text-atencao border-atencao/30",
+  delivered: "bg-ok/10 text-ok border-ok/30",
   failed: "bg-red-500/10 text-red-500 border-red-500/30",
   expired: "bg-red-500/10 text-red-400 border-red-500/30",
 };
@@ -45,7 +45,7 @@ const SOURCE_META: Record<ResultSource, { label: string; hint: string; color: st
   internal: {
     label: "Estoque próprio",
     hint: "Ficha publicada no site. Dado verificado.",
-    color: "bg-emerald-500/10 text-emerald-500 border-emerald-500/30",
+    color: "bg-ok/10 text-ok border-ok/30",
   },
   knowledge_base: {
     label: "Base privada",
@@ -60,7 +60,7 @@ const SOURCE_META: Record<ResultSource, { label: string; hint: string; color: st
   web: {
     label: "Busca web",
     hint: "Encontrado por IA. Conferir preço e disponibilidade na origem antes de enviar.",
-    color: "bg-amber-500/10 text-amber-500 border-amber-500/30",
+    color: "bg-atencao/10 text-atencao border-atencao/30",
   },
 };
 
@@ -111,7 +111,7 @@ const ResultCard = ({
         result.review_status === "rejected"
           ? "border-border/20 opacity-40"
           : result.review_status === "approved" || result.review_status === "sent"
-          ? "border-emerald-500/30 bg-emerald-500/5"
+          ? "border-ok/30 bg-ok/5"
           : "border-border/30"
       }`}
     >
@@ -195,7 +195,7 @@ const ResultCard = ({
                 </button>
                 <button
                   onClick={() => onReview(result.id, "approved")}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-[10px] text-emerald-500 hover:bg-emerald-500/20 transition-colors"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-ok/10 border border-ok/30 text-[10px] text-ok hover:bg-ok/20 transition-colors"
                 >
                   <Check className="w-3 h-3" /> Aprovar
                 </button>
@@ -347,16 +347,16 @@ const PropertySearchQueue = () => {
                       <span>·</span>
                       <span className="text-foreground">{r.results_total} candidatos</span>
                       {r.results_pending > 0 && (
-                        <span className="text-amber-500">{r.results_pending} a revisar</span>
+                        <span className="text-atencao">{r.results_pending} a revisar</span>
                       )}
                       {r.results_approved > 0 && (
-                        <span className="text-emerald-500">{r.results_approved} aprovados</span>
+                        <span className="text-ok">{r.results_approved} aprovados</span>
                       )}
                     </>
                   )}
                 </div>
                 {r.last_error && (
-                  <p className="text-[10px] text-amber-500/80 mt-1.5 flex items-center gap-1">
+                  <p className="text-[10px] text-atencao/80 mt-1.5 flex items-center gap-1">
                     <AlertTriangle className="w-2.5 h-2.5 shrink-0" /> {r.last_error}
                   </p>
                 )}

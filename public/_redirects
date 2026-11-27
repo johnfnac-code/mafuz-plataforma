@@ -1,3 +1,17 @@
+# ── Domínio principal: mafuzimoveisdeluxo.com ───────────────────────────────
+# A Netlify lê este arquivo ANTES do netlify.toml e para na primeira regra que
+# casar: estas linhas precisam ficar no topo. 301 permanente, mesmo caminho:
+# links antigos da Gabi (mafuz.site/imovel/...) continuam abrindo a ficha certa
+# e o Google passa a mostrar só o domínio novo.
+https://mafuz.site/*                 https://mafuzimoveisdeluxo.com/:splat  301!
+http://mafuz.site/*                  https://mafuzimoveisdeluxo.com/:splat  301!
+https://www.mafuz.site/*             https://mafuzimoveisdeluxo.com/:splat  301!
+http://www.mafuz.site/*              https://mafuzimoveisdeluxo.com/:splat  301!
+https://www.mafuzimoveisdeluxo.com/* https://mafuzimoveisdeluxo.com/:splat  301!
+
+# ── Sitemap com a ficha de cada imóvel (netlify/functions/sitemap-imoveis.mts)
+/sitemap-imoveis.xml  /.netlify/functions/sitemap-imoveis  200!
+
 # ── Camadas 3D ───────────────────────────────────────────────────────────────
 # PRECISA vir antes do catch-all. As camadas são HTML estático servido de
 # /camadas/; sem esta regra o catch-all abaixo devolve o shell do SPA e o

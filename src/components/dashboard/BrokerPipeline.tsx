@@ -63,7 +63,7 @@ const getLeadHeat = (lead: Lead) => {
 
 const HEAT_ICONS = {
   hot: { icon: Flame, color: "text-red-500" },
-  warm: { icon: Thermometer, color: "text-amber-500" },
+  warm: { icon: Thermometer, color: "text-atencao" },
   cold: { icon: Snowflake, color: "text-blue-400" },
 };
 
@@ -281,7 +281,7 @@ export default function BrokerPipeline() {
 
       {/* Sem vínculo ativo: corretor autônomo ou solicitação pendente de aprovação */}
       {!primaryBrokerId && (
-        <div className="rounded-2xl border border-amber-500/20 bg-amber-500/[0.05] px-4 py-3 text-xs text-foreground">
+        <div className="rounded-2xl border border-atencao/20 bg-amber-500/[0.05] px-4 py-3 text-xs text-foreground">
           Você ainda não está vinculado a uma imobiliária ativa. Se solicitou vínculo, ele está aguardando aprovação da imobiliária. Enquanto isso, a criação de leads pelo pipeline fica indisponível.
         </div>
       )}
@@ -320,7 +320,7 @@ export default function BrokerPipeline() {
                     placeholder={PHONE_PLACEHOLDER}
                   />
                   {form.phone && !isValidPhoneBR(form.phone) && (
-                    <p className="text-[10px] text-amber-700 mt-1 italic">{PHONE_ERROR_MESSAGE}</p>
+                    <p className="text-[10px] text-atencao mt-1 italic">{PHONE_ERROR_MESSAGE}</p>
                   )}
                 </div>
                 <div>
@@ -372,8 +372,8 @@ export default function BrokerPipeline() {
         {[
           { label: "Total", value: total, icon: Target, color: "text-foreground" },
           { label: "Quentes", value: hotCount, icon: Flame, color: "text-red-500" },
-          { label: "SLA Vencido", value: slaBreached, icon: AlertCircle, color: "text-amber-500" },
-          { label: "Conversão", value: `${conversion}%`, icon: TrendingUp, color: "text-emerald-500" },
+          { label: "SLA Vencido", value: slaBreached, icon: AlertCircle, color: "text-atencao" },
+          { label: "Conversão", value: `${conversion}%`, icon: TrendingUp, color: "text-ok" },
           { label: "Forecast", value: forecastLabel, icon: DollarSign, color: "text-[hsl(40,5%,55%)]" },
         ].map((kpi, i) => (
           <motion.div
@@ -432,7 +432,7 @@ export default function BrokerPipeline() {
             onClick={() => setSlaOnly(!slaOnly)}
             className={`px-2.5 h-9 rounded-none text-[11px] font-medium border transition-all flex items-center gap-1.5 ${
               slaOnly
-                ? "bg-amber-500 text-white border-amber-500"
+                ? "bg-amber-500 text-white border-atencao"
                 : "bg-background/60 text-muted-foreground border-border/50 hover:text-foreground hover:border-amber-400/50"
             }`}
           >
@@ -519,7 +519,7 @@ export default function BrokerPipeline() {
                                 {...prov.draggableProps}
                                 {...prov.dragHandleProps}
                                 onClick={() => setSelectedLead(lead)}
-                                className={`group rounded-xl border bg-background/90 backdrop-blur-sm p-3 cursor-pointer transition-all ${snap.isDragging ? "shadow-xl scale-[1.02] rotate-1" : "hover:shadow-md hover:-translate-y-0.5"} ${sla ? "border-amber-500/50 ring-1 ring-amber-500/10" : "border-border/50 hover:border-primary/30"}`}
+                                className={`group rounded-xl border bg-background/90 backdrop-blur-sm p-3 cursor-pointer transition-all ${snap.isDragging ? "shadow-xl scale-[1.02] rotate-1" : "hover:shadow-md hover:-translate-y-0.5"} ${sla ? "border-atencao/50 ring-1 ring-amber-500/10" : "border-border/50 hover:border-primary/30"}`}
                               >
                                 <div className="flex items-start gap-2.5 mb-1.5">
                                   <div className="h-8 w-8 rounded-full bg-gradient-to-br from-secondary to-secondary/60 flex items-center justify-center shrink-0 border border-border/40">
@@ -563,7 +563,7 @@ export default function BrokerPipeline() {
                                   </span>
                                 </div>
                                 {sla && (
-                                  <div className="flex items-center gap-1 mt-2 text-[10px] text-amber-600 bg-amber-500/10 rounded-md px-2 py-1">
+                                  <div className="flex items-center gap-1 mt-2 text-[10px] text-atencao bg-atencao/10 rounded-md px-2 py-1">
                                     <AlertCircle className="w-3 h-3" /> SLA vencido — agir agora
                                   </div>
                                 )}

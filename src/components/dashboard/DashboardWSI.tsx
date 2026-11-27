@@ -72,8 +72,8 @@ const REQUIRED_DOC_TYPES = [
 ];
 
 const getScoreColor = (score: number) => {
-  if (score >= 80) return "text-emerald-500";
-  if (score >= 60) return "text-amber-500";
+  if (score >= 80) return "text-ok";
+  if (score >= 60) return "text-atencao";
   return "text-red-500";
 };
 const getScoreBg = (score: number) => {
@@ -108,7 +108,7 @@ const WSI_V71_INDICATORS: { key: string; label: string }[] = [
 const CLASSIFICATION_STYLE: Record<string, string> = {
   RARO: "bg-violet-500/15 text-violet-500 border-violet-500/30",
   DIAMANTE: "bg-sky-500/15 text-sky-500 border-sky-500/30",
-  OURO: "bg-amber-500/15 text-amber-600 border-amber-500/30",
+  OURO: "bg-atencao/15 text-atencao border-atencao/30",
   PRATA: "bg-slate-400/15 text-slate-400 border-slate-400/30",
   "EM CURADORIA": "bg-red-500/15 text-red-500 border-red-500/30",
 };
@@ -324,7 +324,7 @@ const DashboardWSI = ({ propertyId: initialPropertyId }: DashboardWSIProps) => {
           <div className="flex items-center gap-2 mb-1">
             <h2 className="font-display text-2xl font-semibold text-foreground">MFI Score</h2>
             {hasVerifiedSeal && (
-              <Badge variant="default" className="gap-1 text-[10px] bg-emerald-500/15 text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/20">
+              <Badge variant="default" className="gap-1 text-[10px] bg-ok/15 text-ok border-ok/30 hover:bg-ok/20">
                 <ShieldCheck className="w-3 h-3" /> Verificado
               </Badge>
             )}
@@ -567,7 +567,7 @@ const DashboardWSI = ({ propertyId: initialPropertyId }: DashboardWSIProps) => {
                   const tone = r.priority === "alta"
                     ? "border-red-500/30 bg-red-500/5"
                     : r.priority === "média"
-                      ? "border-amber-500/30 bg-amber-500/5"
+                      ? "border-atencao/30 bg-atencao/5"
                       : "border-border/50 bg-card";
                   const dot = r.priority === "alta" ? "bg-red-500" : r.priority === "média" ? "bg-amber-500" : "bg-emerald-500";
                   return (
@@ -582,7 +582,7 @@ const DashboardWSI = ({ propertyId: initialPropertyId }: DashboardWSIProps) => {
                           </span>
                         </div>
                         <p className="text-sm text-foreground/90">{r.action}</p>
-                        <p className="text-[11px] text-emerald-600 mt-1">↗ Ganho estimado: {r.gain}</p>
+                        <p className="text-[11px] text-ok mt-1">↗ Ganho estimado: {r.gain}</p>
                       </div>
                     </motion.div>
                   );
@@ -595,7 +595,7 @@ const DashboardWSI = ({ propertyId: initialPropertyId }: DashboardWSIProps) => {
           <div className="p-5 rounded-2xl border border-border/50 bg-card">
             <div className="flex items-center justify-between gap-2 mb-3">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                <ShieldCheck className="w-4 h-4 text-ok" />
                 <h3 className="font-display text-base font-semibold text-foreground">Anexar documentos</h3>
               </div>
               {!hasVerifiedSeal && (

@@ -405,7 +405,7 @@ const AgencyProfileEdit = () => {
               className="mt-1 h-12 rounded-xl"
             />
             {form.phone && !isValidPhoneBR(form.phone) && (
-              <p className="text-[10px] text-amber-700 mt-1 italic">{PHONE_ERROR_MESSAGE}</p>
+              <p className="text-[10px] text-atencao mt-1 italic">{PHONE_ERROR_MESSAGE}</p>
             )}
           </div>
         </div>

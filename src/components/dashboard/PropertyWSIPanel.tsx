@@ -54,8 +54,8 @@ const classificationFor = (wsi: number) =>
 
 const TIER_STYLE: Record<string, string> = {
   RARO: "bg-violet-500/15 text-violet-400 border-violet-500/40",
-  DIAMANTE: "bg-amber-400/15 text-amber-500 border-amber-400/40",
-  OURO: "bg-amber-500/15 text-amber-600 border-amber-500/40",
+  DIAMANTE: "bg-amber-400/15 text-atencao border-amber-400/40",
+  OURO: "bg-atencao/15 text-atencao border-atencao/40",
   PRATA: "bg-slate-400/15 text-slate-400 border-slate-400/40",
   "EM CURADORIA": "bg-red-500/15 text-red-500 border-red-500/40",
 };
@@ -196,7 +196,7 @@ const PropertyWSIPanel = ({ propertyId }: Props) => {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Gem className="w-4 h-4 text-amber-500" strokeWidth={1.6} />
+        <Gem className="w-4 h-4 text-atencao" strokeWidth={1.6} />
         <h4 className="font-display text-sm font-semibold text-foreground">Mafuz Index</h4>
       </div>
 

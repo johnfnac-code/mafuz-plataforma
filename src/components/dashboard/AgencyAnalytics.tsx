@@ -508,7 +508,7 @@ const AgencyAnalytics = () => {
           className="p-5 rounded-2xl border border-border/40 bg-card hover:shadow-lg transition-shadow">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-xs font-semibold text-foreground flex items-center gap-2">
-              <Zap className="w-4 h-4 text-amber-500" /> Origem dos Leads
+              <Zap className="w-4 h-4 text-atencao" /> Origem dos Leads
             </h3>
             <Badge variant="secondary" className="text-[9px] uppercase tracking-wider">Pentágono</Badge>
           </div>
@@ -595,7 +595,7 @@ const AgencyAnalytics = () => {
           <div className="space-y-3">
             {[
               { label: "Quentes", count: leadScores.hot, color: "bg-rose-500", icon: Flame, textColor: "text-rose-500" },
-              { label: "Mornos", count: leadScores.warm, color: "bg-amber-500", icon: Thermometer, textColor: "text-amber-500" },
+              { label: "Mornos", count: leadScores.warm, color: "bg-amber-500", icon: Thermometer, textColor: "text-atencao" },
               { label: "Frios", count: leadScores.cold, color: "bg-blue-400", icon: Snowflake, textColor: "text-blue-400" },
             ].map(item => {
               const total = stats.totalLeads || 1;
@@ -627,7 +627,7 @@ const AgencyAnalytics = () => {
           <div className="space-y-4">
             <div>
               <p className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Tempo médio 1° contato</p>
-              <p className={`text-3xl font-display font-semibold mt-1 tracking-tight ${avgResponseHours <= 2 ? "text-emerald-500" : avgResponseHours <= 12 ? "text-amber-500" : "text-rose-500"}`}>
+              <p className={`text-3xl font-display font-semibold mt-1 tracking-tight ${avgResponseHours <= 2 ? "text-ok" : avgResponseHours <= 12 ? "text-atencao" : "text-rose-500"}`}>
                 {avgResponseHours > 0 ? `${avgResponseHours}h` : "—"}
               </p>
               {avgResponseHours > 0 && (
@@ -743,7 +743,7 @@ const AgencyAnalytics = () => {
           </div>
           <div>
             <p className="text-[9px] uppercase tracking-[0.12em] text-muted-foreground">Cenário</p>
-            <p className="text-base font-display font-semibold text-emerald-500 mt-0.5">Otimista</p>
+            <p className="text-base font-display font-semibold text-ok mt-0.5">Otimista</p>
           </div>
         </div>
       </motion.div>
@@ -753,7 +753,7 @@ const AgencyAnalytics = () => {
         className="p-5 rounded-2xl border border-border/40 bg-card hover:shadow-lg transition-shadow">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-xs font-semibold text-foreground flex items-center gap-2">
-            <Trophy className="w-4 h-4 text-amber-500" /> Ranking de Performance por Corretor
+            <Trophy className="w-4 h-4 text-atencao" /> Ranking de Performance por Corretor
           </h3>
           <Badge variant="secondary" className="text-[10px]">{brokerPerf.length} corretores</Badge>
         </div>
@@ -806,7 +806,7 @@ const AgencyAnalytics = () => {
         className="p-5 rounded-2xl border border-border/40 bg-card hover:shadow-lg transition-shadow">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-xs font-semibold text-foreground flex items-center gap-2">
-            <Trophy className="w-4 h-4 text-amber-500" /> Ranking Detalhado · Performance por Corretor
+            <Trophy className="w-4 h-4 text-atencao" /> Ranking Detalhado · Performance por Corretor
           </h3>
           <Badge variant="secondary" className="text-[9px] tracking-wider uppercase">SLA · Conversão · NPS</Badge>
         </div>
@@ -831,11 +831,11 @@ const AgencyAnalytics = () => {
               <tbody>
                 {brokerDetailed.map((b, i) => {
                   const slaLabel = b.sla < 60 ? `${b.sla}min` : `${(b.sla / 60).toFixed(1)}h`;
-                  const slaColor = b.sla <= 30 ? "text-emerald-500" : b.sla <= 90 ? "text-amber-500" : "text-rose-500";
-                  const convColor = b.conversion >= 25 ? "text-emerald-500" : b.conversion >= 15 ? "text-amber-500" : "text-rose-500";
-                  const npsColor = b.nps >= 80 ? "text-emerald-500" : b.nps >= 60 ? "text-amber-500" : "text-rose-500";
-                  const trendColor = b.trend > 0 ? "text-emerald-500" : b.trend < 0 ? "text-rose-500" : "text-muted-foreground";
-                  const medalColor = i === 0 ? "bg-amber-500/15 text-amber-600 border-amber-500/30"
+                  const slaColor = b.sla <= 30 ? "text-ok" : b.sla <= 90 ? "text-atencao" : "text-rose-500";
+                  const convColor = b.conversion >= 25 ? "text-ok" : b.conversion >= 15 ? "text-atencao" : "text-rose-500";
+                  const npsColor = b.nps >= 80 ? "text-ok" : b.nps >= 60 ? "text-atencao" : "text-rose-500";
+                  const trendColor = b.trend > 0 ? "text-ok" : b.trend < 0 ? "text-rose-500" : "text-muted-foreground";
+                  const medalColor = i === 0 ? "bg-atencao/15 text-atencao border-atencao/30"
                     : i === 1 ? "bg-zinc-300/20 text-zinc-500 border-zinc-300/30"
                     : i === 2 ? "bg-orange-700/15 text-orange-600 border-orange-700/30"
                     : "bg-secondary/40 text-muted-foreground border-border/30";
@@ -905,7 +905,7 @@ const AgencyAnalytics = () => {
           </div>
           <div>
             <p className="text-[9px] uppercase tracking-[0.12em] text-muted-foreground">NPS Médio</p>
-            <p className="text-sm font-semibold text-emerald-500 tabular-nums mt-0.5">
+            <p className="text-sm font-semibold text-ok tabular-nums mt-0.5">
               {brokerDetailed.length > 0
                 ? Math.round(brokerDetailed.reduce((s, b) => s + b.nps, 0) / brokerDetailed.length)
                 : "—"}
@@ -943,7 +943,7 @@ const AgencyAnalytics = () => {
           )}
           {avgResponseHours > 4 && (
             <div className="flex items-start gap-2">
-              <Badge variant="secondary" className="text-[9px] bg-amber-500/10 text-amber-600 shrink-0">SLA</Badge>
+              <Badge variant="secondary" className="text-[9px] bg-atencao/10 text-atencao shrink-0">SLA</Badge>
               <p className="text-xs text-muted-foreground">Tempo médio de resposta acima de 4h. Meta: ≤2h.</p>
             </div>
           )}

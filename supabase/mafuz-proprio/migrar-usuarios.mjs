@@ -8,7 +8,9 @@
  *   DATABASE_URL="postgresql://...<ref novo>..."                     (projeto novo da MAFUZ)
  *   node supabase/mafuz-proprio/migrar-usuarios.mjs [--simular] [email extra ...]
  *
- * Quem entra: os e-mails da equipe MAFUZ (pré-cadastro + extração de 17/11) e os que você passar a mais.
+ * Quem entra: os e-mails da equipe MAFUZ (lista abaixo, pré-cadastro, extração de 17/11), todas as contas
+ * ligadas à agência MAFUZ no projeto atual (corretores vinculados e membros da administração) e os e-mails
+ * que você passar a mais. Vão junto o perfil e os papéis (corretor/administração), sem sobrescrever nada.
  * Só esses: as contas da White Stone ficam onde estão. No projeto atual o script apenas LÊ.
  * Rode antes do importador de dados (importar-banco-white-stone.mjs). Pode rodar de novo: quem já existe é pulado.
  */
@@ -62,19 +64,75 @@ async function copiar(tabela, linhas) {
   return r.rowCount;
 }
 
+/* Contas ligadas à MAFUZ no projeto atual (só leitura): corretores vinculados à
+ * agência, membros da administração e pré-cadastro. Assim ninguém da MAFUZ fica
+ * para trás, mesmo quem não está na lista fixa acima. */
+async function idsLigadosMafuz() {
+  const tentar = async (sql, p) => (await origem.query(sql, p).catch(() => ({ rows: [] }))).rows;
+  const ag = (await tentar("select value from public.app_settings where key = 'mafuz_main_agency_id'"))[0]?.value;
+  if (!ag) return { ag: null, ids: [], emails: [] };
+  const ids = new Set([ag]);
+  for (const r of await tentar("select broker_user_id as id from public.agency_brokers where agency_user_id = $1 and broker_user_id is not null and status <> 'inactive'", [ag])) ids.add(r.id);
+  for (const r of await tentar("select member_user_id as id from public.agency_members where agency_user_id = $1 and member_user_id is not null and status = 'active'", [ag])) ids.add(r.id);
+  const emails = (await tentar("select email from public.mafuz_pre_cadastro")).map((r) => String(r.email).toLowerCase());
+  return { ag, ids: [...ids], emails };
+}
+
+/* Perfil e papéis (corretor, administração) vão junto: a pessoa entra no projeto
+ * novo já com o acesso de hoje, sem depender do pré-cadastro. */
+async function copiarPublico(tabela, linhas, conflito = "do nothing") {
+  if (!linhas.length) return 0;
+  const existe = (await destino.query("select to_regclass($1) as t", [`public.${tabela}`])).rows[0].t;
+  if (!existe) return 0;
+  const cols = (await destino.query(
+    "select column_name from information_schema.columns where table_schema='public' and table_name=$1 and is_generated <> 'ALWAYS'",
+    [tabela],
+  )).rows.map((r) => r.column_name).filter((c) => c in linhas[0]);
+  const lista = cols.map((c) => `"${c}"`).join(", ");
+  const r = await destino.query(
+    `insert into public.${tabela} (${lista}) select ${lista} from jsonb_populate_recordset(null::public.${tabela}, $1::jsonb) on conflict ${conflito}`,
+    [JSON.stringify(linhas.map((l) => Object.fromEntries(cols.map((c) => [c, l[c] ?? null]))))],
+  );
+  return r.rowCount;
+}
+
 try {
-  const usuarios = (await origem.query("select * from auth.users where lower(email) = any($1) and deleted_at is null", [emails])).rows;
+  const ligados = await idsLigadosMafuz();
+  for (const e of ligados.emails) if (!emails.includes(e)) emails.push(e);
+  const usuarios = (await origem.query(
+    "select * from auth.users where (lower(email) = any($1) or id = any($2::uuid[])) and deleted_at is null",
+    [emails, ligados.ids],
+  )).rows;
   const ids = usuarios.map((u) => u.id);
   const identidades = ids.length ? (await origem.query("select * from auth.identities where user_id = any($1)", [ids])).rows : [];
+  const perfis = ids.length ? (await origem.query("select * from public.profiles where user_id = any($1)", [ids]).catch(() => ({ rows: [] }))).rows : [];
+  // Só os papéis da MAFUZ (nunca papéis de outra plataforma).
+  const papeis = ids.length
+    ? (await origem.query("select * from public.user_roles where user_id = any($1) and role::text in ('agency','super_admin','broker','buyer')", [ids]).catch(() => ({ rows: [] }))).rows
+    : [];
 
   await destino.query("begin");
   const nU = await copiar("users", usuarios);
   const nI = await copiar("identities", identidades);
+  // O gatilho de conta nova do destino pode ter criado um perfil vazio: completa sem sobrescrever.
+  const nP = await copiarPublico("profiles", perfis,
+    "(user_id) do update set full_name = coalesce(nullif(public.profiles.full_name, ''), excluded.full_name), phone = coalesce(nullif(public.profiles.phone, ''), excluded.phone)");
+  const nR = await copiarPublico("user_roles", papeis);
+  // A conta dona da carteira continua sendo a mesma no projeto novo.
+  if (ligados.ag && ids.includes(ligados.ag)) {
+    await destino.query(
+      "insert into public.app_settings (key, value) values ('mafuz_main_agency_id', $1) on conflict (key) do nothing",
+      [ligados.ag],
+    ).catch(() => undefined);
+  }
   await destino.query(SIMULAR ? "rollback" : "commit");
 
   const achados = new Set(usuarios.map((u) => String(u.email).toLowerCase()));
   console.log(SIMULAR ? "\nSIMULAÇÃO (nada gravado):" : "\nContas levadas para o projeto novo:");
   console.log(`  contas: ${usuarios.length} encontradas, ${nU} novas · identidades de login: ${identidades.length} encontradas, ${nI} novas`);
+  console.log(`  perfis: ${perfis.length} encontrados, ${nP} novos · papéis: ${papeis.length} encontrados, ${nR} novos`);
+  const semSenha = usuarios.filter((u) => !u.encrypted_password).map((u) => u.email);
+  if (semSenha.length) console.log(`  sem senha (entram com Google ou convite): ${semSenha.join(", ")}`);
   for (const u of usuarios) console.log(`  · ${u.email}`);
   const faltam = emails.filter((e) => !achados.has(e));
   if (faltam.length) console.log(`\nSem conta no projeto atual (ainda não se cadastraram): ${faltam.join(", ")}`);

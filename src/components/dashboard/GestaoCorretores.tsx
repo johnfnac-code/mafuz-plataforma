@@ -30,9 +30,9 @@ type Corretor = {
 type Metricas = { leads: number; visitas: number; captacoes: number; vendas: number; abertos: number };
 
 const STATUS: Record<string, { label: string; cls: string }> = {
-  active: { label: "Ativo", cls: "border-emerald-600/40 text-emerald-700 dark:text-emerald-400" },
+  active: { label: "Ativo", cls: "border-ok/40 text-ok dark:text-emerald-400" },
   invited: { label: "Convite enviado", cls: "border-sky-600/40 text-sky-700 dark:text-sky-300" },
-  pending: { label: "Aguardando liberação", cls: "border-amber-500/50 text-amber-700 dark:text-amber-400" },
+  pending: { label: "Aguardando liberação", cls: "border-atencao/50 text-atencao dark:text-amber-400" },
   inactive: { label: "Pausado", cls: "border-border text-muted-foreground" },
   rejected: { label: "Recusado", cls: "border-border text-muted-foreground" },
 };
@@ -227,7 +227,7 @@ const GestaoCorretores = () => {
       </div>
 
       {pendentes.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border border-amber-500/50 bg-amber-500/5 px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border border-atencao/50 bg-atencao/5 px-5 py-4">
           <p className="text-sm">
             {pendentes.length === 1 ? `${pendentes[0].broker_name} concluiu o cadastro e aguarda liberação.` : `${pendentes.length} corretores concluíram o cadastro e aguardam liberação.`}
           </p>

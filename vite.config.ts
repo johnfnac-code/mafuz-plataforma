@@ -30,7 +30,7 @@ const MAFUZ: BrandConfig = {
   name: "Mafuz",
   legalName: "Mafuz Imóveis de Luxo",
   tagline: "Imóveis de alto padrão em Nova Lima, BH e Lagoa Santa",
-  siteUrl: "https://mafuz.site",
+  siteUrl: "https://mafuzimoveisdeluxo.com",
   founder: "Fernando Mafuz",
   favicon: "/favicon-mafuz.svg",
   keywords:
@@ -92,10 +92,14 @@ Allow: /
 
 # Páginas privadas
 Disallow: /dashboard
+Disallow: /painel
+Disallow: /minha-area
+Disallow: /login
 Disallow: /onboarding
 Disallow: /reset-password
 
 Sitemap: ${brand.siteUrl}/sitemap.xml
+Sitemap: ${brand.siteUrl}/sitemap-imoveis.xml
 `;
 
 const HTML_REPLACEMENTS = (brand: BrandConfig): Record<string, string> => ({

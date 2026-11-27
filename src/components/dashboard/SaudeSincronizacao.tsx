@@ -19,7 +19,7 @@ const SaudeSincronizacao = () => {
   const problemas = q.data?.monitor?.problemas || [];
   if (!problemas.length) return null;
   return (
-    <div role="status" className="border border-amber-600/40 bg-amber-500/[0.06] px-5 py-3.5 text-sm">
+    <div role="status" className="border border-atencao/40 bg-amber-500/[0.06] px-5 py-3.5 text-sm">
       <p className="font-display text-[10px] uppercase tracking-[0.24em] text-amber-800 dark:text-amber-300">Sincronização</p>
       <ul className="mt-1.5 space-y-1">
         {problemas.map((p) => (

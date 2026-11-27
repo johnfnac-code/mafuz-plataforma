@@ -285,7 +285,7 @@ const TeamAccessManager = () => {
                     O nome da função é seu — ela organiza a equipe e não define permissões.
                   </p>
                   {roleColumnMissing && (
-                    <p className="text-[10px] text-amber-700 mt-1 italic">
+                    <p className="text-[10px] text-atencao mt-1 italic">
                       A função ainda não é gravada neste ambiente: a migration que cria o campo
                       está pendente. O acesso é criado normalmente.
                     </p>
@@ -302,7 +302,7 @@ const TeamAccessManager = () => {
                     className="mt-1 h-10 rounded-xl"
                   />
                   {form.creci && !isValidCreci(form.creci) && (
-                    <p className="text-[10px] text-amber-700 mt-1 italic">{CRECI_ERROR_MESSAGE}</p>
+                    <p className="text-[10px] text-atencao mt-1 italic">{CRECI_ERROR_MESSAGE}</p>
                   )}
                 </div>
               </div>

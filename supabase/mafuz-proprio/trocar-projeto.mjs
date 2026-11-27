@@ -6,7 +6,8 @@
  *   node supabase/mafuz-proprio/trocar-projeto.mjs
  *
  * Troca o endereço, o ref e a chave pública do projeto antigo pelos do novo em
- * netlify.toml, index.html, CI, .env.example, .env e supabase/config.toml.
+ * netlify.toml, index.html, CI, .env.example, .env, supabase/config.toml e nas
+ * funções da Netlify (gabi-chat e sitemap-imoveis).
  * Depois é só commit + push: a Netlify publica o site já no banco da MAFUZ.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -30,7 +31,12 @@ if (ref === REF_ANTIGO) {
   process.exit(1);
 }
 
-const arquivos = ["netlify.toml", "index.html", ".github/workflows/ci.yml", ".env.example", ".env", "supabase/config.toml", "README.md"];
+// As funções da Netlify (Gabi do site e sitemap dos imóveis) leem o banco direto:
+// sem elas na lista, a Gabi do site continuaria consultando o projeto antigo.
+const arquivos = [
+  "netlify.toml", "index.html", ".github/workflows/ci.yml", ".env.example", ".env", "supabase/config.toml", "README.md",
+  "netlify/functions/gabi-chat.mts", "netlify/functions/sitemap-imoveis.mts",
+];
 for (const rel of arquivos) {
   const caminho = join(RAIZ, rel);
   if (!existsSync(caminho)) continue;

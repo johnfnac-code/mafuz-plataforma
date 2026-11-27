@@ -27,6 +27,10 @@ export default {
         italico: ["\"Bodoni Moda\"", "\"Didot\"", "\"Bodoni 72\"", "Georgia", "serif"],
       },
       colors: {
+        // Estados do painel (src/index.css): text-ok, bg-atencao/10, border-info/30...
+        ok: "hsl(var(--estado-ok) / <alpha-value>)",
+        atencao: "hsl(var(--estado-atencao) / <alpha-value>)",
+        info: "hsl(var(--estado-info) / <alpha-value>)",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

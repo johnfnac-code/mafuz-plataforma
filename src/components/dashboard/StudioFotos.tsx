@@ -276,7 +276,7 @@ const StudioFotos = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <p className="max-w-xl text-sm text-muted-foreground">Aprimore as fotos dos imóveis com IA, uma ou várias de uma vez. Compare antes e depois e publique para todo o sistema.</p>
-        {!GABI_BASE && <p className="border border-amber-500/40 bg-amber-500/5 px-4 py-2 text-xs">Servidor da Gabi não configurado neste site (VITE_GABI_API_URL).</p>}
+        {!GABI_BASE && <p className="border border-atencao/40 bg-atencao/5 px-4 py-2 text-xs">Servidor da Gabi não configurado neste site (VITE_GABI_API_URL).</p>}
       </div>
 
       {/* Filtros do estoque (mesmos de Painel › Estoque), retráteis */}
@@ -442,7 +442,7 @@ const StudioFotos = () => {
                       </ul>
                     </div>
                   )}
-                  {aviso && <p className={`border px-4 py-3 text-sm ${aviso.tipo === "ok" ? "border-emerald-600/40 bg-emerald-500/5" : "border-red-500/40 bg-red-500/5"}`}>{aviso.texto}</p>}
+                  {aviso && <p className={`border px-4 py-3 text-sm ${aviso.tipo === "ok" ? "border-ok/40 bg-ok/5" : "border-red-500/40 bg-red-500/5"}`}>{aviso.texto}</p>}
                 </div>
 
                 {/* 3. Ajuste */}

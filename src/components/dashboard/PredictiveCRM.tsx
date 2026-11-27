@@ -107,7 +107,7 @@ const calculatePredictiveScores = (lead: any): LeadBehavior => {
 
 const scoreConfig = (score: number) => {
   if (score >= 80) return { label: "Quente", icon: Flame, color: "text-red-500", bg: "bg-red-500/10" };
-  if (score >= 50) return { label: "Morno", icon: Thermometer, color: "text-amber-500", bg: "bg-amber-500/10" };
+  if (score >= 50) return { label: "Morno", icon: Thermometer, color: "text-atencao", bg: "bg-atencao/10" };
   return { label: "Frio", icon: Snowflake, color: "text-blue-400", bg: "bg-blue-400/10" };
 };
 
@@ -164,7 +164,7 @@ const PredictiveCRM = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           { label: "Leads Quentes", value: hotLeads, icon: Flame, accent: "text-red-500" },
-          { label: "Leads Mornos", value: warmLeads, icon: Thermometer, accent: "text-amber-500" },
+          { label: "Leads Mornos", value: warmLeads, icon: Thermometer, accent: "text-atencao" },
           { label: "Score Médio", value: avgScore, icon: Brain, accent: "text-primary" },
           { label: "Ações Urgentes", value: urgentActions, icon: AlertTriangle, accent: "text-destructive" },
         ].map((kpi, i) => (

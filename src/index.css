@@ -91,6 +91,11 @@
     --origem-whatsapp: #1baf7a;
     --origem-meta: #4a3aa7;
     --origem-manual: #8a8984;
+    /* Estados semânticos (ok, atenção, informação): uma cor por significado em todo o
+       painel, com contraste AA sobre papel e cartão. Erro usa --destructive. */
+    --estado-ok: 150 48% 28%;
+    --estado-atencao: 31 78% 34%;
+    --estado-info: 212 58% 40%;
   }
 
   /* Dark mode removed - light only */
@@ -104,6 +109,9 @@
     --origem-whatsapp: #199e70;
     --origem-meta: #9085e9;
     --origem-manual: #8f8e88;
+    --estado-ok: 150 42% 58%;
+    --estado-atencao: 35 82% 62%;
+    --estado-info: 212 78% 70%;
     --background: 60 3% 6%;
     --foreground: 45 10% 94%;
     --primary: 45 10% 94%;

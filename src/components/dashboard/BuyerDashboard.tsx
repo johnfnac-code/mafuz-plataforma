@@ -165,7 +165,7 @@ const BuyerDashboard = () => {
       {affinity.length > 0 && (
         <div className="p-5 rounded-2xl border border-border/40 bg-card/80">
           <h3 className="font-display text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-emerald-500" /> Suas regiões mais acessadas
+            <MapPin className="w-4 h-4 text-ok" /> Suas regiões mais acessadas
           </h3>
           <div className="flex flex-wrap gap-2">
             {affinity.map((a) => (
@@ -232,8 +232,8 @@ const BuyerDashboard = () => {
         {[
           { icon: Heart, label: "Favoritos", value: favoriteIds.length, color: "text-red-500" },
           { icon: Calendar, label: "Visitas", value: visits.length, color: "text-blue-500" },
-          { icon: MapPin, label: "Bairros", value: buyerProfile?.preferred_neighborhoods?.length || 0, color: "text-emerald-500" },
-          { icon: TrendingUp, label: "Matches", value: regionRecs.length || fallbackRecs.length, color: "text-amber-500" },
+          { icon: MapPin, label: "Bairros", value: buyerProfile?.preferred_neighborhoods?.length || 0, color: "text-ok" },
+          { icon: TrendingUp, label: "Matches", value: regionRecs.length || fallbackRecs.length, color: "text-atencao" },
         ].map(s => (
           <motion.div key={s.label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
             className="p-4 rounded-2xl border border-border/40 bg-card/80">

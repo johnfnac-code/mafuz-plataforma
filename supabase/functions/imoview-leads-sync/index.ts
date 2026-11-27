@@ -46,11 +46,44 @@ const mapStage = (situacao?: string, leadqualificado?: boolean): string => {
   return "new";
 };
 
+const ORDEM_ETAPAS = ["new", "contacted", "visit_scheduled", "visit_done", "negotiation", "documentation", "won"];
+
 const pickStr = (...candidates: unknown[]): string | undefined => {
   for (const c of candidates) {
     if (typeof c === "string" && c.trim()) return c.trim();
   }
   return undefined;
+};
+
+// Corretor responsável no Imoview: pode vir como texto ou objeto { nome, email }.
+const corretorDoAtendimento = (it: Record<string, unknown>) => {
+  const c = it.corretor ?? it.corretorresponsavel ?? it.usuario;
+  const obj = (c && typeof c === "object" ? c : {}) as Record<string, unknown>;
+  const nome = pickStr(typeof c === "string" ? c : undefined, obj.nome, it.nomecorretor, it.corretornome);
+  const email = pickStr(obj.email, it.emailcorretor, it.corretoremail);
+  const unidade = pickStr(it.unidadenome, it.nomeunidade, typeof it.unidade === "string" ? it.unidade : undefined);
+  return {
+    external_broker_name: nome ?? null,
+    external_broker_email: email ? email.toLowerCase() : null,
+    external_unit: unidade ?? null,
+  };
+};
+
+// Data em que o atendimento entrou no Imoview ("13/05/2026 11:58").
+const CAMPOS_ENTRADA = ["datahoraentradalead", "datahorainclusao", "datahoracadastro", "datacadastro", "datacriacao", "datainclusao", "datahorainicio", "datainicio"];
+const dataEntrada = (it: Record<string, unknown>): string | null => {
+  for (const k of CAMPOS_ENTRADA) {
+    const s = it[k];
+    if (typeof s !== "string") continue;
+    const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?/) ?? s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+    if (!m) continue;
+    const iso = m[0].includes("/")
+      ? `${m[3]}-${m[2]}-${m[1]}T${m[4] ?? "00"}:${m[5] ?? "00"}:00-03:00`
+      : `${m[1]}-${m[2]}-${m[3]}T${m[4] ?? "00"}:${m[5] ?? "00"}:00-03:00`;
+    const d = new Date(iso);
+    if (!Number.isNaN(d.getTime())) return d.toISOString();
+  }
+  return null;
 };
 
 Deno.serve(async (req) => {
@@ -159,6 +192,11 @@ Deno.serve(async (req) => {
 
     let inserted = 0, updated = 0;
     const errors: string[] = [];
+    let semColunasNovas = false;
+    const limpar = <T extends Record<string, unknown>>(r: T) => {
+      const { external_broker_name: _a, external_broker_email: _b, external_unit: _c, ...resto } = r;
+      return resto;
+    };
 
     // Converte "13/05/2026 11:58" → ISO 8601 (timestamp DB)
     const parseImoviewDate = (s?: string): string | null => {
@@ -219,21 +257,39 @@ Deno.serve(async (req) => {
             it.utm ? `UTM: ${it.utm}` : null,
           ].filter(Boolean).join(" · ") || null,
           last_contact_at: parseImoviewDate(it.datahoraultimainteracao as string | undefined),
+          // Corretor e unidade do Imoview: o banco liga ao corretor da equipe e avisa
+          // a administração (migração 20261127120000).
+          ...corretorDoAtendimento(it),
         };
+        // Data real de entrada no Imoview (lead antigo não vira aviso de "lead novo").
+        const entrada = dataEntrada(it);
 
         // UPSERT por (external_source, external_id) — idempotente.
         const { data: existing } = await supabase
           .from("agency_leads")
-          .select("id")
+          .select("id, stage")
           .eq("external_source", SOURCE).eq("external_id", codigo)
           .maybeSingle();
 
         if (existing?.id) {
-          const { error } = await supabase.from("agency_leads").update(row).eq("id", existing.id);
+          // A etapa é do painel depois que o lead entra: o Imoview só a faz avançar
+          // (antes, cada sincronização desfazia o que o corretor moveu no Pipeline).
+          const { stage: etapaImoview, ...semEtapa } = row;
+          const atual = String(existing.stage ?? "new");
+          const avanca = etapaImoview === "lost"
+            ? !["lost", "won"].includes(atual)
+            : ORDEM_ETAPAS.indexOf(etapaImoview) > ORDEM_ETAPAS.indexOf(atual);
+          const patch = avanca ? { ...semEtapa, stage: etapaImoview } : semEtapa;
+          const { error } = await supabase.from("agency_leads").update(semColunasNovas ? limpar(patch) : patch).eq("id", existing.id);
           if (error) { errors.push(`upd ${codigo}: ${error.message}`); continue; }
           updated++;
         } else {
-          const { error } = await supabase.from("agency_leads").insert(row);
+          const novo = entrada ? { ...row, created_at: entrada } : row;
+          let { error } = await supabase.from("agency_leads").insert(semColunasNovas ? limpar(novo) : novo);
+          if (error && /external_broker|external_unit|column/i.test(error.message) && !semColunasNovas) {
+            semColunasNovas = true; // banco ainda sem a migração 2.11
+            ({ error } = await supabase.from("agency_leads").insert(limpar(novo)));
+          }
           if (error) { errors.push(`ins ${codigo}: ${error.message}`); continue; }
           inserted++;
         }
