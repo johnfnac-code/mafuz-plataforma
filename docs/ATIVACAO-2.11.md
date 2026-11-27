@@ -36,7 +36,7 @@ chat. Depois da troca, desative a chave que foi colada no chat.
 
 - **[Você]** Criar a organização **MAFUZ** e o projeto `mafuz` em São Paulo (`sa-east-1`), plano Pro (decisão de custo
   sua). Guardar a senha do banco.
-- **[Claude]** `publicar.sh` (banco com as 104 migrações, inclusive a 2.11, e as funções), segredos, `configurar.mjs`
+- **[Claude]** `publicar.sh` (banco com as 108 migrações, inclusive a 2.11, e as funções), segredos, `configurar.mjs`
   (rotinas e carga completa da carteira) e `trocar-projeto.mjs`.
 - **Contas com as mesmas senhas.** `migrar-usuarios.mjs` lê o projeto atual **só para leitura** e copia as contas da
   MAFUZ (equipe, corretores vinculados, administração) com o mesmo id, o mesmo hash de senha, perfil e papel.
