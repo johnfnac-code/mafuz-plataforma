@@ -17,7 +17,8 @@
     "backfill:geocoding": "node scripts/backfill-geocoding.mjs",
     "upload:media": "node scripts/upload-media.mjs",
     "sync:camadas": "node scripts/sync-camadas.mjs",
-    "test:banco": "node supabase/testes/atribuicao-leads.test.mjs && node supabase/testes/migrar-usuarios.test.mjs"
+    "test:banco": "node supabase/testes/atribuicao-leads.test.mjs && node supabase/testes/migrar-usuarios.test.mjs",
+    "vitrine": "node scripts/gerar-vitrine-imoview.mjs"
   },
   "dependencies": {
     "@googlemaps/markerclusterer": "^2.6.2",

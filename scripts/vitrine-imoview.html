@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MAFUZ Imóveis de Luxo · Carteira completa</title>
+<meta name="description" content="Casas, coberturas, apartamentos e lotes de alto padrão em Nova Lima, Belo Horizonte e Lagoa Santa.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.imoview.com.br">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --papel: hsl(45 18% 97%); --cartao: #fff; --pedra: hsl(43 15% 92%); --linha: hsl(42 11% 82%);
+    --tinta: hsl(60 3% 7%); --grafite: hsl(40 4% 16%); --apagado: hsl(40 3% 36%);
+    --ok: hsl(150 48% 28%); --sombra: 0 24px 48px -32px hsla(60, 3%, 7%, .22);
+    --raio: 2px; --largura: 1360px;
+    --display: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
+    --texto: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    color-scheme: light;
+  }
+  html[data-tema="escuro"] {
+    --papel: hsl(60 3% 6%); --cartao: hsl(60 3% 9%); --pedra: hsl(60 3% 13%); --linha: hsl(60 3% 18%);
+    --tinta: hsl(45 10% 94%); --grafite: hsl(45 6% 80%); --apagado: hsl(45 5% 64%);
+    --ok: hsl(150 42% 58%); --sombra: 0 30px 60px -30px rgba(0,0,0,.7);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 15px/1.55 var(--texto); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rotulo { font: 400 11px/1 var(--display); letter-spacing: .22em; text-transform: uppercase; color: var(--apagado); }
+  .envelope { width: min(100% - 40px, var(--largura)); margin-inline: auto; }
+
+  /* topo */
+  .topo { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--papel) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--linha); }
+  .topo .envelope { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
+  .marca { display: flex; align-items: center; text-decoration: none; height: 44px; }
+  .marca svg { height: 44px; width: auto; }
+  .acoes-topo { display: flex; align-items: center; gap: 8px; }
+  .botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 18px; border: 1px solid var(--tinta); border-radius: var(--raio); background: var(--tinta); color: var(--papel); font: 400 11px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: opacity .2s; white-space: nowrap; }
+  .botao:hover { opacity: .86; }
+  .botao.vazado { background: transparent; color: var(--tinta); }
+  .botao.vazado:hover { background: var(--pedra); opacity: 1; }
+  .icone { width: 42px; padding: 0; }
+  .botao svg { width: 16px; height: 16px; flex: none; }
+
+  /* abertura */
+  .abertura { padding: 64px 0 36px; border-bottom: 1px solid var(--linha); }
+  .abertura h1 { margin: 18px 0 14px; font: 300 italic clamp(34px, 5.4vw, 72px)/1.02 var(--texto); letter-spacing: -.02em; max-width: 14ch; }
+  .abertura p { margin: 0 0 32px; max-width: 58ch; color: var(--grafite); font-size: 17px; }
+  .busca { position: relative; max-width: 760px; }
+  .busca input { width: 100%; height: 58px; padding: 0 56px 0 20px; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--cartao); font-size: 16px; transition: border-color .2s; }
+  .busca input:focus { outline: none; border-color: var(--tinta); }
+  .busca svg { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--apagado); pointer-events: none; }
+
+  /* filtros */
+  .filtros { position: sticky; top: 68px; z-index: 20; background: var(--papel); border-bottom: 1px solid var(--linha); }
+  .filtros .envelope { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 0; }
+  .segmento { display: inline-flex; border: 1px solid var(--linha); border-radius: var(--raio); padding: 3px; background: var(--cartao); }
+  .segmento button { border: 0; background: transparent; height: 34px; padding: 0 14px; border-radius: 1px; font: 400 11px/1 var(--display); letter-spacing: .18em; text-transform: uppercase; color: var(--apagado); cursor: pointer; }
+  .segmento button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+  .campo { position: relative; }
+  .campo select { appearance: none; -webkit-appearance: none; height: 42px; padding: 0 34px 0 14px; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--cartao); font-size: 14px; cursor: pointer; max-width: 210px; }
+  .campo select:focus { outline: none; border-color: var(--tinta); }
+  .campo::after { content: ""; position: absolute; right: 14px; top: 50%; width: 6px; height: 6px; border-right: 1px solid var(--apagado); border-bottom: 1px solid var(--apagado); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+  .campo select.ativo { border-color: var(--tinta); }
+  .limpar { border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; color: var(--apagado); cursor: pointer; font-size: 13px; padding: 8px 4px; }
+  .ordenar { margin-left: auto; }
+  .resumo { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 28px 0 18px; }
+  .resumo strong { font: 300 28px/1 var(--texto); letter-spacing: -.01em; }
+  .resumo span { color: var(--apagado); font-size: 14px; }
+
+  /* grade */
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 34px 24px; padding-bottom: 40px; }
+  .card { text-decoration: none; display: flex; flex-direction: column; gap: 14px; }
+  .card .foto { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--pedra); border-radius: var(--raio); }
+  .card img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s cubic-bezier(.22,1,.36,1); }
+  .card:hover img { transform: scale(1.04); }
+  .selos { position: absolute; left: 12px; top: 12px; display: flex; gap: 6px; }
+  .selo { background: color-mix(in srgb, var(--papel) 92%, transparent); color: var(--tinta); padding: 6px 9px; border-radius: 1px; font: 400 10px/1 var(--display); letter-spacing: .18em; text-transform: uppercase; }
+  .selo.escuro { background: var(--tinta); color: var(--papel); }
+  .contagem-fotos { position: absolute; right: 12px; bottom: 12px; background: rgba(0,0,0,.55); color: #fff; padding: 5px 8px; font: 400 10px/1 var(--display); letter-spacing: .14em; border-radius: 1px; }
+  .card .preco { font: 400 21px/1.15 var(--texto); letter-spacing: -.01em; }
+  .card .preco small { font-size: 13px; color: var(--apagado); }
+  .card .titulo { margin: 0; font-size: 15px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.8em; }
+  .card .local { color: var(--apagado); font-size: 13px; }
+  .card .ficha-curta { display: flex; flex-wrap: wrap; gap: 4px 14px; padding-top: 12px; border-top: 1px solid var(--linha); font-size: 13px; color: var(--grafite); }
+  .card .ficha-curta b { font-weight: 500; color: var(--tinta); }
+  .card .info { display: flex; flex-direction: column; gap: 6px; }
+  .card .cod { font: 400 10px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--apagado); }
+  .sem-foto { width: 100%; height: 100%; display: grid; place-items: center; color: var(--linha); }
+  .sem-foto svg { width: 34%; height: auto; }
+  .mais { display: flex; justify-content: center; padding: 10px 0 70px; }
+  .vazio { text-align: center; padding: 80px 20px 100px; }
+  .vazio h2 { font: 300 italic 32px/1.2 var(--texto); margin: 0 0 10px; }
+  .vazio p { color: var(--apagado); margin: 0 0 24px; }
+
+  /* ficha do imóvel */
+  .ficha { padding: 26px 0 90px; }
+  .voltar { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; cursor: pointer; padding: 6px 0; margin-bottom: 22px; }
+  .voltar svg { width: 16px; height: 16px; }
+  .bento { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; height: min(62vh, 620px); }
+  .bento button { position: relative; border: 0; padding: 0; overflow: hidden; background: var(--pedra); cursor: zoom-in; border-radius: var(--raio); }
+  .bento button:first-child { grid-row: 1 / 3; }
+  .bento img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s cubic-bezier(.22,1,.36,1); }
+  .bento button:hover img { transform: scale(1.03); }
+  .bento.f1 { grid-template-columns: 1fr; } .bento.f1 button:first-child { grid-row: auto; }
+  .bento.f2 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr; } .bento.f2 button:first-child { grid-row: auto; }
+  .bento.f3, .bento.f4 { grid-template-columns: 2fr 1fr; }
+  .ver-todas { position: absolute; right: 14px; bottom: 14px; }
+  .ficha-corpo { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 56px; margin-top: 40px; align-items: start; }
+  .ficha h1 { font: 300 clamp(26px, 3.2vw, 40px)/1.15 var(--texto); letter-spacing: -.015em; margin: 14px 0 10px; }
+  .ficha .local { color: var(--apagado); font-size: 15px; }
+  .numeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); border-top: 1px solid var(--linha); border-left: 1px solid var(--linha); margin: 34px 0; }
+  .numeros div { padding: 18px; border-right: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+  .numeros strong { display: block; font: 300 26px/1.1 var(--texto); margin-top: 8px; }
+  .texto-anuncio { color: var(--grafite); font-size: 16px; line-height: 1.75; max-width: 70ch; }
+  .texto-anuncio p { margin: 0 0 14px; }
+  .caixa { position: sticky; top: 92px; background: var(--cartao); border: 1px solid var(--linha); border-radius: var(--raio); padding: 28px; box-shadow: var(--sombra); }
+  .caixa .valor { font: 300 34px/1.1 var(--texto); letter-spacing: -.02em; margin: 10px 0 6px; }
+  .caixa .custos { color: var(--apagado); font-size: 14px; margin-bottom: 24px; }
+  .caixa .botao { width: 100%; height: 50px; }
+  .caixa .pilha { display: grid; gap: 10px; }
+  .caixa .nota { margin-top: 18px; font-size: 12px; color: var(--apagado); line-height: 1.5; }
+  .semelhantes { margin-top: 80px; padding-top: 40px; border-top: 1px solid var(--linha); }
+  .semelhantes h2 { font: 300 italic 30px/1.2 var(--texto); margin: 12px 0 28px; }
+
+  /* galeria em tela cheia */
+  .galeria { position: fixed; inset: 0; z-index: 60; background: rgba(8,8,7,.96); color: #fff; display: none; flex-direction: column; }
+  .galeria.aberta { display: flex; }
+  .galeria .barra { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; }
+  .galeria .palco { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 0 70px 20px; touch-action: pan-y; }
+  .galeria .palco img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; }
+  .galeria button { background: none; border: 1px solid rgba(255,255,255,.3); color: #fff; width: 46px; height: 46px; border-radius: var(--raio); cursor: pointer; display: grid; place-items: center; }
+  .galeria button:hover { background: rgba(255,255,255,.1); }
+  .galeria .seta { position: absolute; top: 50%; transform: translateY(-50%); }
+  .galeria .seta.ant { left: 14px; } .galeria .seta.prox { right: 14px; }
+  .galeria svg { width: 18px; height: 18px; }
+  .galeria .legenda { font: 400 11px/1 var(--display); letter-spacing: .2em; }
+
+  /* rodapé */
+  .rodape { border-top: 1px solid var(--linha); padding: 54px 0 70px; color: var(--grafite); font-size: 14px; }
+  .rodape .envelope { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; }
+  .rodape .marca svg { height: 56px; }
+  .rodape p { margin: 8px 0 0; }
+  .rodape a { text-underline-offset: 3px; }
+
+  @media (max-width: 1000px) {
+    .ficha-corpo { grid-template-columns: 1fr; gap: 34px; }
+    .caixa { position: static; }
+    .rodape .envelope { grid-template-columns: 1fr; gap: 24px; }
+  }
+  @media (max-width: 720px) {
+    .envelope { width: min(100% - 28px, var(--largura)); }
+    .abertura { padding: 40px 0 26px; }
+    .ordenar { margin-left: 0; }
+    .filtros .envelope { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .filtros .envelope::-webkit-scrollbar { display: none; }
+    .campo select { max-width: 170px; }
+    .bento { grid-template-columns: 1fr 1fr; grid-template-rows: 2fr 1fr; height: 70vh; }
+    .bento button:first-child { grid-column: 1 / 3; grid-row: auto; }
+    .bento button:nth-child(n+4) { display: none; }
+    .acoes-topo .texto-wpp { display: none; }
+    .galeria .palco { padding: 0 0 20px; }
+    .galeria .seta { display: none; }
+    .grade { gap: 30px; }
+  }
+</style>
+</head>
+<body>
+<a class="sr" href="#conteudo">Ir para os imóveis</a>
+<header class="topo">
+  <div class="envelope">
+    <a class="marca" href="#/" aria-label="MAFUZ Imóveis de Luxo · início"><!--__LOGO__--></a>
+    <div class="acoes-topo">
+      <button class="botao vazado icone" id="tema" type="button" aria-label="Trocar tema claro ou escuro">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <a class="botao" id="wpp-topo" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+        <span class="texto-wpp">Falar com a Gabi</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div id="vista-lista">
+  <section class="abertura">
+    <div class="envelope">
+      <div class="rotulo" id="sobrelinha">Carteira MAFUZ</div>
+      <h1>Mais do que vender imóveis.</h1>
+      <p>Casas, coberturas, apartamentos e lotes de alto padrão em Nova Lima, Belo Horizonte e Lagoa Santa, direto da carteira da MAFUZ.</p>
+      <form class="busca" role="search" onsubmit="return false">
+        <label class="sr" for="busca">Buscar imóveis</label>
+        <input id="busca" type="search" autocomplete="off" placeholder="Bairro, condomínio, tipo ou código (ex.: cód 17095)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </form>
+    </div>
+  </section>
+
+  <nav class="filtros" aria-label="Filtros">
+    <div class="envelope">
+      <div class="segmento" role="group" aria-label="Finalidade">
+        <button type="button" data-f="v">Comprar</button>
+        <button type="button" data-f="a">Alugar</button>
+        <button type="button" data-f="">Todos</button>
+      </div>
+      <div class="campo"><label class="sr" for="f-cidade">Cidade</label><select id="f-cidade"></select></div>
+      <div class="campo"><label class="sr" for="f-bairro">Bairro</label><select id="f-bairro"></select></div>
+      <div class="campo"><label class="sr" for="f-tipo">Tipo</label><select id="f-tipo"></select></div>
+      <div class="campo"><label class="sr" for="f-valor">Valor</label><select id="f-valor"></select></div>
+      <div class="campo"><label class="sr" for="f-quartos">Quartos</label><select id="f-quartos"></select></div>
+      <button class="limpar" id="limpar" type="button" hidden>Limpar filtros</button>
+      <div class="campo ordenar"><label class="sr" for="f-ordem">Ordenar</label>
+        <select id="f-ordem">
+          <option value="rec">Mais recentes</option>
+          <option value="menor">Menor valor</option>
+          <option value="maior">Maior valor</option>
+          <option value="area">Maior área</option>
+        </select>
+      </div>
+    </div>
+  </nav>
+
+  <main id="conteudo" class="envelope">
+    <div class="resumo"><strong id="total" aria-live="polite"></strong><span id="descricao-filtro"></span></div>
+    <div class="grade" id="grade"></div>
+    <div class="mais"><button class="botao vazado" id="mais" type="button" hidden>Mostrar mais imóveis</button></div>
+    <div id="sentinela" aria-hidden="true"></div>
+  </main>
+</div>
+
+<div id="vista-ficha" hidden></div>
+
+<div class="galeria" id="galeria" role="dialog" aria-modal="true" aria-label="Fotos do imóvel">
+  <div class="barra">
+    <span class="legenda" id="g-legenda"></span>
+    <button type="button" id="g-fechar" aria-label="Fechar fotos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="palco" id="g-palco">
+    <button type="button" class="seta ant" id="g-ant" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m15 5-7 7 7 7"/></svg></button>
+    <img id="g-img" alt="">
+    <button type="button" class="seta prox" id="g-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+</div>
+
+<footer class="rodape">
+  <div class="envelope">
+    <div>
+      <a class="marca" href="#/" aria-label="MAFUZ"><!--__MONOGRAMA__--></a>
+      <p><strong>MAFUZ Imóveis de Luxo</strong> · CRECI MG 7035</p>
+      <p>R. Min. Orozimbo Nonato, 102, Sala 1101, Torre B · Vila da Serra, Nova Lima</p>
+    </div>
+    <div>
+      <div class="rotulo">Atendimento</div>
+      <p><a id="wpp-rodape" target="_blank" rel="noopener">WhatsApp (31) 3157-8732</a></p>
+      <p><a href="https://www.instagram.com/mafuzimoveisdeluxo/" target="_blank" rel="noopener">Instagram @mafuzimoveisdeluxo</a></p>
+      <p><a href="https://mafuzimoveisdeluxo.com" target="_blank" rel="noopener">mafuzimoveisdeluxo.com</a></p>
+    </div>
+    <div>
+      <div class="rotulo">Sobre esta carteira</div>
+      <p id="atualizado"></p>
+      <p>Valores, condições e disponibilidade são confirmados pelo corretor no atendimento.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+  const DADOS = /*__DADOS__*/null;
+  const WHATSAPP = "553131578732";
+  const SITE = "https://mafuzimoveisdeluxo.com";
+  const POR_PAGINA = 24;
+  const MONOGRAMA = document.querySelector(".rodape .marca").innerHTML;
+  const LISTA = DADOS.imoveis;
+  const $ = (s, r = document) => r.querySelector(s);
+  const el = (tag, attrs = {}, ...filhos) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v; else if (k === "html") n.innerHTML = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const f of filhos.flat()) if (f != null && f !== false) n.append(f.nodeType ? f : document.createTextNode(String(f)));
+    return n;
+  };
+  const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const fotoUrl = (p) => (/^https?:/.test(p) ? p : DADOS.cdn + p);
+  const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  const m2 = (v) => `${v.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} m²`;
+  const plural = (n, um, varios) => `${n.toLocaleString("pt-BR")} ${n === 1 ? um : varios}`;
+  const preco = (i) => (i.p > 0 ? brl(i.p) : "Valor sob consulta");
+  const wpp = (texto) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
+  for (const i of LISTA) i._busca = norm([i.t, i.y, i.b, i.ci, i.cd, i.c, i.d.slice(0, 400)].join(" "));
+
+  $("#wpp-topo").href = wpp("Olá, Gabi. Quero ajuda para encontrar um imóvel.");
+  $("#wpp-rodape").href = wpp("Olá, Gabi. Vim pela carteira da MAFUZ.");
+  $("#atualizado").textContent = `Carteira lida do Imoview em ${DADOS.gerado}, com ${plural(LISTA.length, "imóvel disponível", "imóveis disponíveis")}.`;
+  $("#sobrelinha").textContent = `Carteira MAFUZ · ${plural(LISTA.length, "imóvel", "imóveis")}`;
+
+  /* ---------------------------------------------------------- tema --- */
+  const raiz = document.documentElement;
+  const temaSalvo = (() => { try { return localStorage.getItem("mfz-tema"); } catch { return null; } })();
+  raiz.dataset.tema = temaSalvo || (matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro");
+  $("#tema").addEventListener("click", () => {
+    raiz.dataset.tema = raiz.dataset.tema === "escuro" ? "claro" : "escuro";
+    try { localStorage.setItem("mfz-tema", raiz.dataset.tema); } catch {}
+  });
+
+  /* ------------------------------------------------------- estado --- */
+  const FAIXAS = {
+    v: [[0, 1e6, "Até R$ 1 mi"], [1e6, 2e6, "R$ 1 a 2 mi"], [2e6, 3.5e6, "R$ 2 a 3,5 mi"], [3.5e6, 5e6, "R$ 3,5 a 5 mi"], [5e6, 8e6, "R$ 5 a 8 mi"], [8e6, 15e6, "R$ 8 a 15 mi"], [15e6, Infinity, "Acima de R$ 15 mi"]],
+    a: [[0, 5e3, "Até R$ 5 mil"], [5e3, 10e3, "R$ 5 a 10 mil"], [10e3, 20e3, "R$ 10 a 20 mil"], [20e3, 40e3, "R$ 20 a 40 mil"], [40e3, Infinity, "Acima de R$ 40 mil"]],
+  };
+  const vazio = () => ({ f: "v", ci: "", b: "", y: "", vf: "", q: "", txt: "", ord: "rec" });
+  let estado = vazio();
+  let visiveis = POR_PAGINA;
+  let rolagemLista = 0;
+
+  const lerHash = () => {
+    const h = location.hash.replace(/^#\/?/, "");
+    const m = h.match(/^imovel\/(\d+)/);
+    if (m) return { imovel: Number(m[1]) };
+    const p = new URLSearchParams(h.replace(/^\?/, ""));
+    const e = vazio();
+    for (const k of Object.keys(e)) if (p.has(k)) e[k] = p.get(k);
+    return { estado: e };
+  };
+  const escreverHash = () => {
+    const p = new URLSearchParams();
+    const base = vazio();
+    for (const [k, v] of Object.entries(estado)) if (v !== base[k]) p.set(k, v);
+    const novo = p.toString() ? `#/?${p}` : "#/";
+    if (location.hash !== novo) history.replaceState(null, "", novo);
+  };
+
+  /* ------------------------------------------------------ filtros --- */
+  const codigoBuscado = (txt) => {
+    const m = String(txt).match(/(?:c[oó]d(?:igo)?\.?|#|ref\.?)\s*:?\s*(\d{2,7})/i) || String(txt).trim().match(/^(\d{3,7})$/);
+    return m ? Number(m[1]) : null;
+  };
+  const passa = (i, e, ignorar) => {
+    if (ignorar !== "f" && e.f && i.f !== e.f) return false;
+    if (ignorar !== "ci" && e.ci && i.ci !== e.ci) return false;
+    if (ignorar !== "b" && e.b && i.b !== e.b) return false;
+    if (ignorar !== "y" && e.y && i.y !== e.y) return false;
+    if (ignorar !== "q" && e.q && i.q < Number(e.q)) return false;
+    if (ignorar !== "vf" && e.vf !== "" && e.f) {
+      const fx = FAIXAS[e.f][Number(e.vf)];
+      if (fx && !(i.p >= fx[0] && i.p < fx[1])) return false;
+    }
+    if (e.txt) {
+      const cod = codigoBuscado(e.txt);
+      if (cod) return i.c === cod;
+      const termos = norm(e.txt).split(/\s+/).filter((t) => t.length > 1);
+      if (!termos.every((t) => i._busca.includes(t))) return false;
+    }
+    return true;
+  };
+  const ordenar = (l, ord) => {
+    const area = (i) => i.ai || i.al || 0;
+    const c = {
+      rec: (a, b) => (b.u || "").localeCompare(a.u || "") || b.c - a.c,
+      menor: (a, b) => (a.p || Infinity) - (b.p || Infinity),
+      maior: (a, b) => b.p - a.p,
+      area: (a, b) => area(b) - area(a),
+    }[ord] || (() => 0);
+    return l.slice().sort(c);
+  };
+
+  const opcoes = (sel, primeiro, itens, atual) => {
+    sel.replaceChildren(el("option", { value: "" }, primeiro), ...itens.map(([v, t]) => el("option", { value: v, selected: String(v) === String(atual) }, t)));
+    sel.classList.toggle("ativo", atual !== "" && atual != null);
+  };
+  const contar = (campo) => {
+    const m = new Map();
+    for (const i of LISTA) if (passa(i, estado, campo) && i[campo]) m.set(i[campo], (m.get(i[campo]) || 0) + 1);
+    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], "pt-BR")).map(([v, n]) => [v, `${v} (${n})`]);
+  };
+  const montarFiltros = () => {
+    for (const b of document.querySelectorAll(".segmento button")) b.setAttribute("aria-pressed", String(b.dataset.f === estado.f));
+    opcoes($("#f-cidade"), "Todas as cidades", contar("ci"), estado.ci);
+    opcoes($("#f-bairro"), "Todos os bairros", contar("b"), estado.b);
+    opcoes($("#f-tipo"), "Todos os tipos", contar("y"), estado.y);
+    const fv = $("#f-valor");
+    if (estado.f) { fv.disabled = false; opcoes(fv, "Qualquer valor", FAIXAS[estado.f].map((f, k) => [k, f[2]]), estado.vf); }
+    else { fv.disabled = true; opcoes(fv, "Valor (escolha comprar ou alugar)", [], ""); }
+    opcoes($("#f-quartos"), "Quartos", [1, 2, 3, 4, 5].map((n) => [n, `${n}+ quartos`]), estado.q);
+    $("#f-ordem").value = estado.ord;
+    if ($("#busca").value !== estado.txt) $("#busca").value = estado.txt;
+    const base = vazio();
+    $("#limpar").hidden = !["ci", "b", "y", "vf", "q", "txt"].some((k) => estado[k] !== base[k]) && estado.f === base.f;
+  };
+
+  /* -------------------------------------------------------- cards --- */
+  const imagem = (src, alt, eager) => {
+    if (!src) return el("div", { class: "sem-foto", html: MONOGRAMA });
+    const img = el("img", { src, alt, loading: eager ? "eager" : "lazy", decoding: "async" });
+    img.addEventListener("error", () => img.replaceWith(el("div", { class: "sem-foto", html: MONOGRAMA })), { once: true });
+    return img;
+  };
+  const fichaCurta = (i) => [
+    i.ai ? el("span", {}, el("b", {}, m2(i.ai))) : i.al ? el("span", {}, el("b", {}, m2(i.al)), " de lote") : null,
+    i.s ? el("span", {}, el("b", {}, i.s), i.s === 1 ? " suíte" : " suítes") : i.q ? el("span", {}, el("b", {}, i.q), i.q === 1 ? " quarto" : " quartos") : null,
+    i.g ? el("span", {}, el("b", {}, i.g), i.g === 1 ? " vaga" : " vagas") : null,
+  ];
+  const card = (i, eager = false) =>
+    el("a", { class: "card", href: `#/imovel/${i.c}` },
+      el("div", { class: "foto" },
+        imagem(i.ph[0] && fotoUrl(i.ph[0]), `${i.y} em ${i.b}, ${i.ci}`, eager),
+        el("div", { class: "selos" }, el("span", { class: "selo escuro" }, i.f === "a" ? "Aluguel" : "Venda"), i.ds ? el("span", { class: "selo" }, "Destaque") : null),
+        i.ph.length > 1 ? el("span", { class: "contagem-fotos" }, `${i.ph.length} FOTOS`) : null),
+      el("div", { class: "info" },
+        el("div", { class: "preco" }, preco(i), i.f === "a" && i.p ? el("small", {}, " /mês") : null),
+        el("p", { class: "titulo" }, i.t),
+        el("div", { class: "local" }, [i.b, i.ci].filter(Boolean).join(" · ")),
+        el("div", { class: "ficha-curta" }, fichaCurta(i), el("span", { class: "cod", style: "margin-left:auto;align-self:center" }, `Cód. ${i.c}`))));
+
+  /* -------------------------------------------------------- lista --- */
+  let resultado = [];
+  const descrever = () => {
+    const partes = [estado.f === "v" ? "À venda" : estado.f === "a" ? "Para alugar" : "Venda e aluguel"];
+    if (estado.y) partes.push(estado.y);
+    if (estado.b) partes.push(estado.b); else if (estado.ci) partes.push(estado.ci);
+    if (estado.f && estado.vf !== "") partes.push(FAIXAS[estado.f][Number(estado.vf)][2]);
+    if (estado.q) partes.push(`${estado.q}+ quartos`);
+    return partes.join(" · ");
+  };
+  const renderLista = (reiniciar = true) => {
+    if (reiniciar) { visiveis = POR_PAGINA; resultado = ordenar(LISTA.filter((i) => passa(i, estado)), estado.ord); }
+    montarFiltros();
+    $("#total").textContent = plural(resultado.length, "imóvel", "imóveis");
+    $("#descricao-filtro").textContent = descrever();
+    const grade = $("#grade");
+    if (!resultado.length) {
+      grade.replaceChildren(el("div", { class: "vazio", style: "grid-column:1/-1" },
+        el("h2", {}, "Nenhum imóvel com esses filtros."),
+        el("p", {}, "Tire um filtro ou fale com a Gabi: ela procura na carteira inteira e avisa quando entrar algo do seu jeito."),
+        el("a", { class: "botao", href: wpp(`Olá, Gabi. Procuro: ${descrever()}${estado.txt ? `, ${estado.txt}` : ""}.`), target: "_blank", rel: "noopener" }, "Falar com a Gabi")));
+      $("#mais").hidden = true;
+      return;
+    }
+    grade.replaceChildren(...resultado.slice(0, visiveis).map((i, k) => card(i, k < 4)));
+    $("#mais").hidden = visiveis >= resultado.length;
+  };
+  const mostrarMais = () => {
+    if (visiveis >= resultado.length) return;
+    const ini = visiveis;
+    visiveis = Math.min(visiveis + POR_PAGINA, resultado.length);
+    $("#grade").append(...resultado.slice(ini, visiveis).map((i) => card(i)));
+    $("#mais").hidden = visiveis >= resultado.length;
+  };
+  $("#mais").addEventListener("click", mostrarMais);
+  if ("IntersectionObserver" in window) new IntersectionObserver((e) => e[0].isIntersecting && !$("#vista-lista").hidden && mostrarMais(), { rootMargin: "900px" }).observe($("#sentinela"));
+
+  const mudar = (patch) => {
+    Object.assign(estado, patch);
+    if ("f" in patch) estado.vf = "";
+    if ("ci" in patch) estado.b = "";
+    escreverHash();
+    renderLista();
+  };
+  for (const b of document.querySelectorAll(".segmento button")) b.addEventListener("click", () => mudar({ f: b.dataset.f }));
+  $("#f-cidade").addEventListener("change", (e) => mudar({ ci: e.target.value }));
+  $("#f-bairro").addEventListener("change", (e) => mudar({ b: e.target.value }));
+  $("#f-tipo").addEventListener("change", (e) => mudar({ y: e.target.value }));
+  $("#f-valor").addEventListener("change", (e) => mudar({ vf: e.target.value }));
+  $("#f-quartos").addEventListener("change", (e) => mudar({ q: e.target.value }));
+  $("#f-ordem").addEventListener("change", (e) => mudar({ ord: e.target.value }));
+  $("#limpar").addEventListener("click", () => { estado = vazio(); escreverHash(); renderLista(); });
+  let espera;
+  $("#busca").addEventListener("input", (e) => { clearTimeout(espera); espera = setTimeout(() => mudar({ txt: e.target.value.trim() }), 180); });
+  $("#busca").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    const cod = codigoBuscado(e.target.value);
+    if (cod && LISTA.some((i) => i.c === cod)) location.hash = `#/imovel/${cod}`;
+  });
+
+  /* -------------------------------------------------------- ficha --- */
+  const semelhantes = (i) => {
+    const faixa = (x) => !i.p || !x.p || (x.p > i.p * 0.65 && x.p < i.p * 1.5);
+    const cands = LISTA.filter((x) => x.c !== i.c && x.f === i.f && x.y === i.y && faixa(x));
+    const ordem = (x) => (x.b === i.b ? 0 : x.ci === i.ci ? 1 : 2) + Math.abs((x.p || 0) - (i.p || 0)) / Math.max(i.p || 1, 1);
+    return cands.sort((a, b) => ordem(a) - ordem(b)).slice(0, 4);
+  };
+  const renderFicha = (i) => {
+    const vista = $("#vista-ficha");
+    const n = Math.min(i.ph.length, 5);
+    const bento = el("div", { class: `bento f${Math.max(1, Math.min(n, 5))}` },
+      (n ? i.ph.slice(0, 5) : [null]).map((p, k) =>
+        el("button", { type: "button", "aria-label": `Abrir foto ${k + 1} de ${i.ph.length}`, onclick: () => abrirGaleria(i, k) },
+          imagem(p && fotoUrl(p), `${i.y} em ${i.b}, foto ${k + 1}`, k === 0),
+          k === Math.min(n, 5) - 1 && i.ph.length > 1 ? el("span", { class: "botao vazado ver-todas", style: "background:var(--papel)" }, `Ver as ${i.ph.length} fotos`) : null)));
+    const custos = [i.co ? `Condomínio ${brl(i.co)}` : null, i.ip ? `IPTU ${brl(i.ip)}` : null].filter(Boolean).join(" · ");
+    const numeros = [
+      i.ai && ["Área construída", m2(i.ai)], i.al && ["Lote", m2(i.al)], i.q && ["Quartos", i.q], i.s && ["Suítes", i.s], i.bh && ["Banheiros", i.bh], i.g && ["Vagas", i.g],
+    ].filter(Boolean);
+    const msg = `Olá, Gabi. Tenho interesse no imóvel cód. ${i.c} (${i.y} em ${i.b}, ${preco(i)}). Pode me passar mais detalhes e horários de visita?`;
+    const parecidos = semelhantes(i);
+    vista.replaceChildren(el("article", { class: "ficha envelope" },
+      el("button", { class: "voltar rotulo", type: "button", onclick: voltar },
+        el("span", { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 12H5m6-6-6 6 6 6"/></svg>' }), "Voltar aos imóveis"),
+      bento,
+      el("div", { class: "ficha-corpo" },
+        el("div", {},
+          el("div", { class: "rotulo" }, `${i.y} · ${i.f === "a" ? "Aluguel" : "Venda"} · Cód. ${i.c}`),
+          el("h1", { tabindex: "-1", id: "titulo-ficha" }, i.t),
+          el("div", { class: "local" }, [i.cd, i.b, i.ci].filter(Boolean).join(" · ")),
+          numeros.length ? el("div", { class: "numeros" }, numeros.map(([r, v]) => el("div", {}, el("span", { class: "rotulo" }, r), el("strong", {}, v)))) : el("div", { style: "height:30px" }),
+          i.d ? el("div", { class: "texto-anuncio" }, i.d.split(/\n+/).filter((l) => l.trim()).map((l) => el("p", {}, l.trim()))) : null),
+        el("aside", { class: "caixa", "aria-label": "Valor e contato" },
+          el("span", { class: "rotulo" }, i.f === "a" ? "Aluguel mensal" : "Valor de venda"),
+          el("div", { class: "valor" }, preco(i)),
+          el("div", { class: "custos" }, custos || " "),
+          el("div", { class: "pilha" },
+            el("a", { class: "botao", href: wpp(msg), target: "_blank", rel: "noopener" }, "Quero visitar"),
+            el("a", { class: "botao vazado", href: `${SITE}/imovel/${i.c}`, target: "_blank", rel: "noopener" }, "Ver no site da MAFUZ"),
+            el("button", { class: "botao vazado", type: "button", onclick: async (ev) => {
+              const t = `${i.t} · ${preco(i)} · ${SITE}/imovel/${i.c}`;
+              try { if (navigator.share) await navigator.share({ title: i.t, url: `${SITE}/imovel/${i.c}` }); else { await navigator.clipboard.writeText(t); ev.target.textContent = "Link copiado"; } } catch {}
+            } }, "Compartilhar")),
+          el("p", { class: "nota" }, "A Gabi responde na hora pelo WhatsApp (31) 3157-8732 e um corretor da MAFUZ confirma a visita."))),
+      parecidos.length ? el("section", { class: "semelhantes" }, el("div", { class: "rotulo" }, "Na mesma linha"), el("h2", {}, "Você também pode gostar"), el("div", { class: "grade" }, parecidos.map((x) => card(x)))) : null));
+    document.title = `${i.t} · MAFUZ`;
+  };
+  const voltar = () => { if (history.length > 1 && document.referrer === "" && sessionStorage.getItem("mfz-veio-lista")) history.back(); else location.hash = "#/"; };
+
+  /* ------------------------------------------------------ galeria --- */
+  const g = { i: null, k: 0, x0: null };
+  const mostrarFoto = () => {
+    const img = $("#g-img");
+    img.src = fotoUrl(g.i.ph[g.k]);
+    img.alt = `${g.i.y} em ${g.i.b}, foto ${g.k + 1} de ${g.i.ph.length}`;
+    $("#g-legenda").textContent = `${g.k + 1} / ${g.i.ph.length} · CÓD. ${g.i.c}`;
+    for (const d of [1, -1]) { const p = g.i.ph[(g.k + d + g.i.ph.length) % g.i.ph.length]; if (p) new Image().src = fotoUrl(p); }
+  };
+  const abrirGaleria = (i, k) => {
+    if (!i.ph.length) return;
+    Object.assign(g, { i, k, volta: document.activeElement });
+    $("#galeria").classList.add("aberta");
+    document.body.style.overflow = "hidden";
+    mostrarFoto();
+    $("#g-fechar").focus();
+  };
+  const fecharGaleria = () => { $("#galeria").classList.remove("aberta"); document.body.style.overflow = ""; if (g.volta) g.volta.focus(); };
+  const passo = (d) => { g.k = (g.k + d + g.i.ph.length) % g.i.ph.length; mostrarFoto(); };
+  $("#g-fechar").addEventListener("click", fecharGaleria);
+  $("#g-ant").addEventListener("click", () => passo(-1));
+  $("#g-prox").addEventListener("click", () => passo(1));
+  $("#g-palco").addEventListener("click", (e) => { if (e.target.id === "g-palco") fecharGaleria(); });
+  $("#g-palco").addEventListener("touchstart", (e) => (g.x0 = e.touches[0].clientX), { passive: true });
+  $("#g-palco").addEventListener("touchend", (e) => { if (g.x0 == null) return; const dx = e.changedTouches[0].clientX - g.x0; if (Math.abs(dx) > 40) passo(dx < 0 ? 1 : -1); g.x0 = null; });
+  document.addEventListener("keydown", (e) => {
+    if ($("#galeria").classList.contains("aberta")) {
+      if (e.key === "Escape") fecharGaleria(); else if (e.key === "ArrowRight") passo(1); else if (e.key === "ArrowLeft") passo(-1);
+      else if (e.key === "Tab") { const f = [...$("#galeria").querySelectorAll("button")].filter((b) => b.offsetParent); const a = f.indexOf(document.activeElement); e.preventDefault(); f[(a + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
+    } else if (e.key === "Escape" && !$("#vista-ficha").hidden) location.hash = "#/";
+    else if (e.key === "/" && document.activeElement !== $("#busca") && !$("#vista-lista").hidden) { e.preventDefault(); $("#busca").focus(); }
+  });
+
+  /* ------------------------------------------------------- rotas --- */
+  const rota = () => {
+    const h = lerHash();
+    if (h.imovel) {
+      const i = LISTA.find((x) => x.c === h.imovel);
+      if (i) {
+        if (!$("#vista-lista").hidden) { rolagemLista = scrollY; sessionStorage.setItem("mfz-veio-lista", "1"); }
+        renderFicha(i);
+        $("#vista-lista").hidden = true;
+        $("#vista-ficha").hidden = false;
+        scrollTo(0, 0);
+        $("#titulo-ficha").focus({ preventScroll: true });
+        return;
+      }
+    }
+    const novo = h.estado || vazio();
+    const mudou = JSON.stringify(novo) !== JSON.stringify(estado) || !resultado.length;
+    estado = novo;
+    const voltando = !$("#vista-ficha").hidden;
+    $("#vista-ficha").hidden = true;
+    $("#vista-lista").hidden = false;
+    document.title = "MAFUZ Imóveis de Luxo · Carteira completa";
+    if (mudou) renderLista();
+    if (voltando) requestAnimationFrame(() => scrollTo(0, rolagemLista));
+  };
+  addEventListener("hashchange", rota);
+  rota();
+})();
+</script>
+</body>
+</html>
