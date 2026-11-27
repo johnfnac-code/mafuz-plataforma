@@ -23,6 +23,15 @@
 - `trocar-projeto.mjs` troca também o banco das funções da Netlify (Gabi do site e sitemap); antes a Gabi do site continuaria lendo o projeto antigo.
 - WhatsApp das funções de e-mail corrigido para o oficial (31) 3157-8732.
 
+**Gabi IA do site**
+- Entende o pedido (OpenAI) e pontua a carteira INTEIRA, sem limite de consulta: os 5 mais compatíveis aparecem com o % de combinação, com crédito parcial (um pouco acima do valor, um quarto a menos, bairro da mesma cidade) e os motivos.
+- Busca semântica com pgvector (`20261127130000_mafuz_busca_semantica.sql`, função `indexar-imoveis` a cada 20 min): "cara de fazenda", "pé-direito alto", "pronto para morar" encontram o imóvel pelo significado da descrição.
+- 3 cartões de refino com respostas prontas (finalidade, região, valor, tipo, quartos, diferenciais...), sempre com opções que existem na carteira; clicar refaz a seleção. "Entendi" mostra o que a Gabi leu do pedido.
+- Testado com as 2.192 propriedades reais do Imoview e a OpenAI real (`src/test/gabiBusca.test.tsx` e `supabase/testes/busca-semantica.test.mjs`).
+
+**Carteira completa**
+- Rotina `mafuz-imoview-rotativo` (`20261127140000`): sincroniza 300 imóveis a cada 10 min em rodízio e cobre a carteira inteira em pouco mais de 1 hora. Antes, a rotina de 15 min relia só os 100 primeiros ("só sobem 100 imóveis").
+
 **Visual**
 - Tokens de estado (ok, atenção, informação) com contraste AA nos dois temas; 225 cores soltas do painel trocadas (as antigas ficavam entre 3,2:1 e 3,8:1).
 

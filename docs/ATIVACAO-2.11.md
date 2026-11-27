@@ -61,7 +61,7 @@ chat. Depois da troca, desative a chave que foi colada no chat.
 
 | Onde | Variável |
 |---|---|
-| Supabase › Edge Functions › Secrets | `IMOVIEW_API_KEY` (chave do passo 2), `CRON_SECRET`, `IMOVIEW_WEBHOOK_SECRET`, `OPENAI_API_KEY` |
+| Supabase › Edge Functions › Secrets | `IMOVIEW_API_KEY` (chave do passo 2), `CRON_SECRET`, `IMOVIEW_WEBHOOK_SECRET`, `OPENAI_API_KEY` (também cria o índice semântico da busca) |
 | Netlify › Environment variables | `OPENAI_API_KEY` (Gabi do site) |
 | Railway › Variables | `IMOVIEW_API_KEY`, `SITE_SUPABASE_URL` e `SITE_SUPABASE_ANON_KEY` do projeto novo, `PAINEL_EMAIL`/`PAINEL_SENHA` (conta da Gabi), e as do ManyChat (passo 7) |
 
@@ -87,6 +87,13 @@ chat. Depois da troca, desative a chave que foi colada no chat.
 
 Corretor que ainda não tem conta não recebe o aviso no sino até entrar a primeira vez. A administração recebe todos.
 
+## 6b. Busca da Gabi IA do site (5 min, depois da carga completa)
+
+- A Gabi do site pontua a carteira inteira (2.600+) a cada pergunta, mostra os 5 mais compatíveis com o **% de combinação** e 3 cartões para refinar (respostas prontas).
+- A parte semântica ("cara de fazenda", "pé-direito alto", "pronto para morar") usa o índice de vetores do banco. Ele se monta sozinho a cada 20 minutos (função `indexar-imoveis`); para não esperar, **[Claude]** roda a primeira vez logo depois da carga.
+- Conferir no SQL Editor: `select mafuz_busca_semantica_status();` deve mostrar `indexados` igual a `publicados`.
+- Sem o índice, a busca continua funcionando por palavras-chave.
+
 ## 7. Gabi no ManyChat (30 min) · [Você] no ManyChat, [Claude] na Railway
 
 Passo a passo em `mafuz-agente/ATUALIZACAO-2.11.md`. Resumo: plano Pro do ManyChat; número +55 31 3157-8732 conectado
@@ -102,7 +109,8 @@ Z-API (travada no código).
 - [ ] Integrações › Corretores do Imoview sem "Sem vínculo" pendente.
 - [ ] Lead de teste pelo site aparece no sino da administração.
 - [ ] WhatsApp: "casa no Vila da Serra até 5 milhões" volta com fotos e links do site.
-- [ ] Railway `/health` ok; Supabase › Cron Jobs com `mafuz-imoview-15min`.
+- [ ] Railway `/health` ok; Supabase › Cron Jobs com `mafuz-imoview-15min`, `mafuz-imoview-rotativo` e `mafuz-indexar-busca`.
+- [ ] Gabi IA do site: "casa no Alphaville até 5 milhões com piscina" volta com 5 imóveis, % de combinação e 3 cartões de refino.
 
 ## Próximas rodadas sugeridas
 

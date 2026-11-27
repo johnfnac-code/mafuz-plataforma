@@ -9,6 +9,7 @@ import { properties, type Property } from "@/data/properties";
 import { getRankedRecommendations, stripPropertyIds } from "@/lib/aiPropertyRecommendations";
 import { fetchDbProperty, isUuid } from "@/lib/dbProperty";
 import ResultadosGabi, { type ImovelGabi } from "@/components/ai/ResultadosGabi";
+import RefinosGabi, { type RefinoGabi } from "@/components/ai/RefinosGabi";
 import { stripBriefingTag } from "@/lib/searchBriefing";
 import { BRAND_NAME, BRAND_AI_NAME } from "@/lib/brand";
 import { ajustarAlturaDoCampo, CAMPO_MAX_PX } from "@/lib/textareaAutosize";
@@ -17,8 +18,12 @@ import { linkGabi, msgBusca } from "@/lib/mensagensGabi";
 interface Message {
   role: "user" | "assistant";
   content: string;
-  /** Imóveis da busca da Gabi (até 10, por compatibilidade). */
+  /** Imóveis da busca da Gabi (os 5 mais compatíveis, com o % de combinação). */
   imoveis?: ImovelGabi[];
+  /** Até 3 perguntas com respostas prontas para refinar a busca. */
+  refinos?: RefinoGabi[];
+  /** O que a Gabi entendeu do pedido, em etiquetas curtas. */
+  entendido?: string[];
 }
 
 // A IA do site responde SÓ pelo mesmo cérebro da Gabi do WhatsApp (servidor do
@@ -348,11 +353,13 @@ const MarketIntelligencePage = ({ embedded }: Props = {}) => {
         if (jsonStr === "[DONE]") { streamDone = true; break; }
         try {
           const parsed = JSON.parse(jsonStr);
-          const achados = parsed.gabi?.imoveis as ImovelGabi[] | undefined;
-          if (Array.isArray(achados)) {
+          if (parsed.gabi && typeof parsed.gabi === "object") {
+            const achados = Array.isArray(parsed.gabi.imoveis) ? (parsed.gabi.imoveis as ImovelGabi[]) : [];
+            const refinos = Array.isArray(parsed.gabi.refinos) ? (parsed.gabi.refinos as RefinoGabi[]) : [];
+            const entendido = Array.isArray(parsed.gabi.entendido) ? (parsed.gabi.entendido as string[]) : [];
             setMessages(prev => {
               const last = prev[prev.length - 1];
-              return last?.role === "assistant" ? prev.map((m, i) => (i === prev.length - 1 ? { ...m, imoveis: achados } : m)) : prev;
+              return last?.role === "assistant" ? prev.map((m, i) => (i === prev.length - 1 ? { ...m, imoveis: achados, refinos, entendido } : m)) : prev;
             });
             continue;
           }
@@ -543,7 +550,12 @@ const MarketIntelligencePage = ({ embedded }: Props = {}) => {
                           {/* Briefing: substitui o antigo card "24h" por um formulário
                               que já chega preenchido com o que a conversa entregou. */}
                           {/* Imóveis que a Gabi encontrou (top 10 por compatibilidade). */}
-                          {msg.imoveis && msg.imoveis.length > 0 && <ResultadosGabi imoveis={msg.imoveis} />}
+                          {msg.imoveis && msg.imoveis.length > 0 && <ResultadosGabi imoveis={msg.imoveis} entendido={msg.entendido} />}
+
+                          {/* Refino: só na resposta mais recente (as antigas já foram respondidas). */}
+                          {i === messages.length - 1 && msg.refinos && msg.refinos.length > 0 && (
+                            <RefinosGabi refinos={msg.refinos} onEscolher={(m) => handleSend(m)} desabilitado={isLoading} />
+                          )}
 
                           {/* Sem match: oferece a alternativa mais próxima do catálogo */}
                           {closest && (() => {

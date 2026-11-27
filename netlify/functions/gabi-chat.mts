@@ -4,11 +4,14 @@
  * POST /.netlify/functions/gabi-chat  { messages: [{ role, content }] }
  * Responde em SSE no mesmo formato que a página /mercado já entende:
  *   data: {"choices":[{"delta":{"content":"..."}}]}   (texto, aos poucos)
- *   data: {"gabi":{"imoveis":[{ codigo, match, motivo }]}}  (cartões dos imóveis)
+ *   data: {"gabi":{"imoveis":[{ codigo, match, motivo }],"refinos":[{ pergunta, opcoes }],"entendido":[...]}}
+ *     (os 5 mais compatíveis com o % de combinação, 3 perguntas de refino com
+ *      respostas prontas e o que a Gabi entendeu do pedido)
  *   data: [DONE]
  *
  * Passos: 1) a OpenAI lê a conversa e extrai o que o cliente procura;
- * 2) a carteira publicada no Supabase é consultada e ranqueada;
+ * 2) a carteira publicada INTEIRA é pontuada (netlify/shared/gabiBusca.ts), com a
+ *    semelhança semântica do pedido vinda do índice pgvector (mafuz_busca_semantica);
  * 3) a OpenAI escreve a resposta da Gabi com os imóveis encontrados.
  *
  * Variáveis de ambiente (Netlify › Site configuration › Environment variables):
@@ -16,6 +19,11 @@
  *   OPENAI_MODEL     opcional, padrão gpt-5.4-mini
  *   SUPABASE_URL / SUPABASE_ANON_KEY  opcionais (padrão: o projeto público do site)
  */
+
+import {
+  CRITERIOS_VAZIOS, DESEJOS, TIPOS, TIPO_PT, criteriosDados, entendido, lerCriterios, montarRefinos, normalizarSemantica, ranquear, textoSemantico,
+  type Achado, type Criterios, type Linha,
+} from "../shared/gabiBusca";
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || "https://gdkzyhvqyqucnbwtsryg.supabase.co").replace(/\/$/, "");
 const SUPABASE_ANON =
@@ -47,104 +55,106 @@ async function openai(body: Record<string, unknown>) {
   return r;
 }
 
-type Criterios = {
-  quer_imoveis: boolean;
-  finalidade: "venda" | "aluguel" | null;
-  tipos: string[];
-  locais: string[];
-  quartos_min: number | null;
-  suites_min: number | null;
-  preco_min: number | null;
-  preco_max: number | null;
-  area_min: number | null;
-};
-
-const TIPOS = ["house", "apartment", "cobertura", "penthouse", "mansao", "studio", "land", "lote_condominio", "commercial", "sala", "rural"];
+const PROMPT_CRITERIOS =
+  "Você extrai critérios de busca de imóveis de uma conversa em português (Belo Horizonte, Nova Lima, Lagoa Santa e região). " +
+  "Considere a conversa inteira; o pedido mais recente prevalece e pode desfazer um anterior (\"tanto faz a região\" zera locais). Responda só com JSON neste formato: " +
+  '{"quer_imoveis":bool,"finalidade":"venda"|"aluguel"|null,"tipos":[' + TIPOS.map((t) => `"${t}"`).join(",") + '],' +
+  '"locais":["bairros, condomínios ou cidades citados"],"quartos_min":int|null,"suites_min":int|null,"vagas_min":int|null,' +
+  '"preco_min":número em reais|null,"preco_max":número em reais|null,"area_min":número em m²|null,' +
+  '"desejos":[' + Object.keys(DESEJOS).map((d) => `"${d}"`).join(",") + '],"termos_livres":string}. ' +
+  '"5 milhões" = 5000000; "até 2 mi" = preco_max 2000000; "a partir de 3 mi" = preco_min 3000000; "comprar" = venda; valor acima de R$ 200 mil indica venda. ' +
+  "Casa em condomínio = house. Lote ou terreno em condomínio = lote_condominio. Cobertura = cobertura. " +
+  "locais é o lugar onde o imóvel deve ESTAR, inclusive perto de um bairro, condomínio ou lagoa (\u201cperto da Lagoa dos Ingleses\u201d = locais [\u201cLagoa dos Ingleses\u201d]). Perto de uma CIDADE não é local: \u201cperto de BH\u201d, \u201ca 30 minutos de BH\u201d ou \u201cregião metropolitana\u201d vão para termos_livres. " +
+  "desejos: piscina, vista (vista para a lagoa, mata ou montanha), gourmet (área gourmet, churrasqueira), pets, seguranca (portaria 24h), lazer (academia, quadra, salão), mobiliado. " +
+  '"termos_livres": texto curto com o que a pessoa quer e não cabe nos campos acima (estilo, sensação, entorno, acabamento), ex.: "cara de fazenda, perto da natureza", "pé-direito alto e muita luz"; "" se não houver. ' +
+  "quer_imoveis é true sempre que a pessoa descreve, pede ou refina um imóvel; false só quando cumprimenta ou pergunta algo que não é sobre imóveis.";
 
 async function extrairCriterios(conversa: { role: string; content: string }[]): Promise<Criterios> {
-  const r = await openai({
-    response_format: { type: "json_object" },
-    messages: [
-      {
-        role: "system",
-        content:
-          "Você extrai critérios de busca de imóveis de uma conversa em português (Belo Horizonte, Nova Lima, Lagoa Santa e região). " +
-          "Considere a conversa inteira; o pedido mais recente prevalece. Responda só com JSON neste formato: " +
-          '{"quer_imoveis":bool,"finalidade":"venda"|"aluguel"|null,"tipos":[' + TIPOS.map((t) => `"${t}"`).join(",") + '],' +
-          '"locais":["bairros, condomínios ou cidades citados"],"quartos_min":int|null,"suites_min":int|null,' +
-          '"preco_min":número em reais|null,"preco_max":número em reais|null,"area_min":número em m²|null}. ' +
-          '"5 milhões" = 5000000; "até 2 mi" = preco_max 2000000. Casa em condomínio = house. Lote ou terreno em condomínio = lote_condominio. ' +
-          "quer_imoveis é false quando a pessoa só cumprimenta ou pergunta algo que não pede imóveis.",
-      },
-      ...conversa,
-    ],
-  });
+  const r = await openai({ response_format: { type: "json_object" }, messages: [{ role: "system", content: PROMPT_CRITERIOS }, ...conversa] });
   const j = await r.json();
   try {
-    const c = JSON.parse(j.choices?.[0]?.message?.content || "{}");
-    return {
-      quer_imoveis: !!c.quer_imoveis,
-      finalidade: c.finalidade === "aluguel" || c.finalidade === "venda" ? c.finalidade : null,
-      tipos: Array.isArray(c.tipos) ? c.tipos.filter((t: string) => TIPOS.includes(t)).slice(0, 4) : [],
-      locais: Array.isArray(c.locais) ? c.locais.map((x: unknown) => String(x).trim()).filter(Boolean).slice(0, 5) : [],
-      quartos_min: Number(c.quartos_min) || null,
-      suites_min: Number(c.suites_min) || null,
-      preco_min: Number(c.preco_min) || null,
-      preco_max: Number(c.preco_max) || null,
-      area_min: Number(c.area_min) || null,
-    };
+    return lerCriterios(JSON.parse(j.choices?.[0]?.message?.content || "{}"));
   } catch {
-    return { quer_imoveis: false, finalidade: null, tipos: [], locais: [], quartos_min: null, suites_min: null, preco_min: null, preco_max: null, area_min: null };
+    return { ...CRITERIOS_VAZIOS };
   }
 }
 
 /* ----------------------------------------------------------- carteira --- */
-type Linha = {
-  id: string; external_id: string | null; title: string | null; property_type: string | null; listing_type: string | null;
-  neighborhood: string | null; city: string | null; price: number | null; bedrooms: number | null; suites: number | null; area_total: number | null;
-};
-const CAMPOS = "id,external_id,title,property_type,listing_type,neighborhood,city,price,bedrooms,suites,area_total";
+const CAMPOS = "id,external_id,title,property_type,listing_type,neighborhood,city,price,bedrooms,suites,parking_spots,area_total,area_built,amenities,condo_name";
+const CAMPOS_MINIMOS = "id,external_id,title,property_type,listing_type,neighborhood,city,price,bedrooms,suites,area_total";
 const limpa = (t: string) => t.replace(/[(),*%\\]/g, " ").trim();
+let camposEmUso = CAMPOS;
 
-async function consultar(c: Criterios, relaxar = 0): Promise<Linha[]> {
-  const q = new URLSearchParams({ select: CAMPOS, status: "eq.published", limit: "120" });
-  if (c.finalidade === "aluguel") q.append("listing_type", "in.(rent,season)");
-  else if (c.finalidade === "venda") q.append("listing_type", "in.(sale,launch)");
-  if (c.tipos.length) q.append("property_type", `in.(${c.tipos.join(",")})`);
-  if (c.quartos_min && relaxar < 2) q.append("bedrooms", `gte.${c.quartos_min}`);
-  if (c.preco_max) q.append("price", `lte.${Math.round(c.preco_max * (relaxar ? 1.2 : 1))}`);
-  if (c.preco_min && relaxar < 2) q.append("price", `gte.${Math.round(c.preco_min * 0.8)}`);
-  if (c.locais.length && relaxar < 2) {
-    const ors = c.locais.flatMap((l) => {
-      const t = limpa(l);
-      return t ? [`neighborhood.ilike.*${t}*`, `city.ilike.*${t}*`, `title.ilike.*${t}*`] : [];
+async function rest(q: URLSearchParams): Promise<Linha[]> {
+  const pedir = async () => {
+    q.set("select", camposEmUso);
+    return fetch(`${SUPABASE_URL}/rest/v1/properties?${q}`, {
+      headers: { apikey: SUPABASE_ANON, Authorization: `Bearer ${SUPABASE_ANON}` },
+      signal: AbortSignal.timeout(15_000),
     });
-    if (ors.length) q.append("or", `(${ors.join(",")})`);
+  };
+  let r = await pedir();
+  // Banco sem alguma coluna nova (vagas, condomínio): segue com as básicas.
+  if (r.status === 400 && camposEmUso !== CAMPOS_MINIMOS) {
+    camposEmUso = CAMPOS_MINIMOS;
+    r = await pedir();
   }
-  q.append("order", "price.desc.nullslast");
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/properties?${q}`, {
-    headers: { apikey: SUPABASE_ANON, Authorization: `Bearer ${SUPABASE_ANON}` },
-    signal: AbortSignal.timeout(15_000),
-  });
   if (!r.ok) throw new Error(`Supabase ${r.status}`);
   return (await r.json()) as Linha[];
 }
 
-function pontuar(l: Linha, c: Criterios) {
-  let pts = 0, max = 0;
-  const motivo: string[] = [];
-  const texto = `${l.neighborhood || ""} ${l.city || ""} ${l.title || ""}`.toLowerCase();
-  if (c.locais.length) { max += 35; const hit = c.locais.find((x) => texto.includes(x.toLowerCase())); if (hit) { pts += 35; motivo.push(hit); } }
-  if (c.tipos.length) { max += 15; if (l.property_type && c.tipos.includes(l.property_type)) pts += 15; }
-  if (c.quartos_min) { max += 15; if ((l.bedrooms || 0) >= c.quartos_min) { pts += 15; motivo.push(`${l.bedrooms} quartos`); } }
-  if (c.suites_min) { max += 10; if ((l.suites || 0) >= c.suites_min) { pts += 10; motivo.push(`${l.suites} suítes`); } }
-  if (c.preco_max) { max += 20; if (l.price && l.price <= c.preco_max) pts += 20; else if (l.price && l.price <= c.preco_max * 1.2) pts += 8; }
-  if (c.area_min) { max += 5; if ((l.area_total || 0) >= c.area_min) pts += 5; }
-  return { match: max ? Math.round((pts / max) * 100) : 70, motivo };
+/**
+ * Carteira publicada INTEIRA (as 2.600+), em páginas de 1.000 lidas em paralelo,
+ * guardada por 10 minutos na memória da função. Toda busca pontua todos os
+ * imóveis: nenhum fica de fora por limite de consulta.
+ */
+let cache: { ts: number; linhas: Linha[] } | null = null;
+async function carteira(): Promise<Linha[]> {
+  if (cache && Date.now() - cache.ts < 10 * 60_000) return cache.linhas;
+  const pagina = async (de: number) => {
+    const q = new URLSearchParams({ status: "eq.published", order: "id" });
+    q.set("offset", String(de));
+    q.set("limit", "1000");
+    return rest(q);
+  };
+  const primeiras = await Promise.all([0, 1000, 2000].map(pagina));
+  const linhas = primeiras.flat();
+  // Carteira maior que 3.000: continua até acabar.
+  for (let de = 3000; primeiras[2].length === 1000 && de < 20000; de += 1000) {
+    const mais = await pagina(de);
+    linhas.push(...mais);
+    if (mais.length < 1000) break;
+  }
+  cache = { ts: Date.now(), linhas };
+  return linhas;
+}
+
+/** Vetor do pedido (mesmo modelo e tamanho do índice) e os imóveis mais parecidos no banco. */
+async function semantica(conversa: { role: string; content: string }[], crit: Criterios): Promise<Map<string, number>> {
+  const pedido = textoSemantico(crit, conversa.filter((m) => m.role === "user").map((m) => m.content));
+  if (!pedido.trim()) return new Map();
+  const r = await fetch("https://api.openai.com/v1/embeddings", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "text-embedding-3-small", input: pedido, dimensions: 256 }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!r.ok) return new Map();
+  const vetor = (await r.json()).data?.[0]?.embedding as number[] | undefined;
+  if (!vetor) return new Map();
+  const rpc = await fetch(`${SUPABASE_URL}/rest/v1/rpc/mafuz_busca_semantica`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_ANON, Authorization: `Bearer ${SUPABASE_ANON}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ _embedding: `[${vetor.map((v) => v.toFixed(6)).join(",")}]`, _limite: 600 }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  // Banco ainda sem o índice semântico: segue sem ele (palavras-chave).
+  if (!rpc.ok) return new Map();
+  const linhas = (await rpc.json()) as { property_id: string; similaridade: number }[];
+  return new Map(linhas.map((x) => [x.property_id, Number(x.similaridade) || 0]));
 }
 
 const brl = (v: number | null) => (v ? v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }) : "sob consulta");
-const TIPO_PT: Record<string, string> = { house: "Casa", apartment: "Apartamento", cobertura: "Cobertura", penthouse: "Penthouse", mansao: "Mansão", studio: "Studio", land: "Terreno", lote_condominio: "Lote em condomínio", commercial: "Comercial", sala: "Sala comercial", rural: "Rural" };
 
 /* -------------------------------------------------------------- handler --- */
 export default async (req: Request) => {
@@ -174,35 +184,39 @@ export default async (req: Request) => {
       try {
         // 1) o que o cliente procura
         const crit = await extrairCriterios(conversa);
+        const dados = criteriosDados(crit);
 
-        // 2) carteira
-        let achados: { l: Linha; match: number; motivo: string[] }[] = [];
-        let alternativa = false;
-        if (crit.quer_imoveis) {
-          let linhas = await consultar(crit, 0);
-          if (!linhas.length) { linhas = await consultar(crit, 1); alternativa = true; }
-          if (!linhas.length) { linhas = await consultar(crit, 2); alternativa = true; }
-          achados = linhas
-            .map((l) => ({ l, ...pontuar(l, crit) }))
-            .sort((a, b) => b.match - a.match || (b.l.price || 0) - (a.l.price || 0))
-            .slice(0, 6);
-        }
+        // 2) carteira inteira, semântica do pedido, % de combinação e os 5 melhores
+        const [pool, brutos] = await Promise.all([
+          carteira(),
+          crit.quer_imoveis ? semantica(conversa, crit).catch(() => new Map<string, number>()) : Promise.resolve(new Map<string, number>()),
+        ]);
+        const achados: Achado[] = crit.quer_imoveis ? ranquear(pool, crit, 5, normalizarSemantica(brutos)) : [];
+        // Sem critério nenhum, não há % honesto para mostrar.
+        const semPercentual = dados === 0;
+        const alternativa = achados.length > 0 && !semPercentual && achados[0].match < 90;
+        const refinos = montarRefinos(crit, pool, 3);
+        const vago = dados < 3;
+
         const lista = achados.map(({ l, match }, i) =>
           `${i + 1}. ${TIPO_PT[l.property_type || ""] || "Imóvel"} em ${l.neighborhood || l.city || "região"}${l.city && l.neighborhood ? ` (${l.city})` : ""}, ` +
-          `${l.bedrooms ? `${l.bedrooms} quartos, ` : ""}${l.suites ? `${l.suites} suítes, ` : ""}${l.area_total ? `${l.area_total} m², ` : ""}${brl(l.price)}. Compatibilidade ${match}%.`).join("\n");
+          `${l.bedrooms ? `${l.bedrooms} quartos, ` : ""}${l.suites ? `${l.suites} suítes, ` : ""}${l.area_built || l.area_total ? `${Math.round((l.area_built || l.area_total) as number)} m², ` : ""}${brl(l.price)}.` +
+          (semPercentual ? "" : ` Combinação ${match}%.`)).join("\n");
 
         // 3) resposta da Gabi
         const sistema =
           "Você é a Gabi IA, assistente da MAFUZ Imóveis de Luxo (CRECI MG 7035), com unidades no Vila da Serra, no Alphaville Lagoa dos Ingleses (Nova Lima) e em Lagoa Santa. " +
-          "Escreva em português do Brasil, tom humano, elegante e direto, no máximo 90 palavras. Nunca use travessões nem emojis. " +
-          "Nunca invente imóveis, preços ou dados de mercado: use só a lista abaixo. Os cartões dos imóveis aparecem logo abaixo da sua mensagem, então não repita a lista inteira: destaque 1 ou 2 e diga por quê. " +
-          "Se faltar informação importante (finalidade, região ou faixa de valor), faça no máximo uma pergunta curta para refinar. " +
+          "Escreva em português do Brasil, tom humano, elegante e direto, no máximo 70 palavras. Nunca use travessões nem emojis. " +
+          "Nunca invente imóveis, preços ou dados de mercado: use só a lista abaixo. Os cartões dos imóveis, com a porcentagem de combinação, aparecem logo abaixo da sua mensagem: não repita a lista, destaque o primeiro em uma frase e diga por quê. " +
+          (refinos.length
+            ? `Abaixo dos imóveis aparecem botões para refinar a busca (${refinos.map((r) => r.pergunta).join(" / ")}). Não faça essas perguntas no texto; ${vago ? "diga em meia frase que, respondendo aos botões, a seleção fica mais precisa." : "pode só convidar a refinar pelos botões, se fizer sentido."} `
+            : "") +
           `Para visita ou negociação, indique o WhatsApp da Gabi, ${WHATSAPP}.\n\n` +
           (crit.quer_imoveis
             ? achados.length
-              ? `${alternativa ? "Não houve resultado exato; estes são os mais próximos, diga isso com naturalidade.\n" : ""}Imóveis encontrados na carteira:\n${lista}`
+              ? `${alternativa ? "Nada bate perfeitamente; estes são os mais próximos, diga isso com naturalidade.\n" : ""}Imóveis encontrados na carteira:\n${lista}`
               : "Nenhum imóvel publicado atende a esse pedido agora. Diga isso com naturalidade e ofereça que um corretor da MAFUZ procure fora do site pelo WhatsApp."
-            : "A pessoa não pediu imóveis nesta mensagem. Responda e, se fizer sentido, pergunte o que ela procura.");
+            : "A pessoa não pediu imóveis nesta mensagem. Responda em uma ou duas frases e convide a contar o que procura (os botões abaixo ajudam).");
 
         const r = await openai({ stream: true, messages: [{ role: "system", content: sistema }, ...conversa] });
         const leitor = r.body!.getReader();
@@ -225,25 +239,26 @@ export default async (req: Request) => {
             } catch { /* linha parcial */ }
           }
         }
-        if (achados.length) {
-          enviar({
-            gabi: {
-              imoveis: achados.map(({ l, match, motivo }) => ({
-                codigo: l.external_id || l.id,
-                tipo: TIPO_PT[l.property_type || ""] || undefined,
-                bairro: l.neighborhood || undefined,
-                cidade: l.city || undefined,
-                preco: brl(l.price),
-                dormitorios: l.bedrooms || undefined,
-                suites: l.suites || undefined,
-                area_m2: l.area_total,
-                match,
-                motivo,
-                alternativa,
-              })),
-            },
-          });
-        }
+        enviar({
+          gabi: {
+            entendido: entendido(crit),
+            refinos,
+            imoveis: achados.map(({ l, match, motivo }) => ({
+              codigo: l.external_id || l.id,
+              tipo: TIPO_PT[l.property_type || ""] || undefined,
+              bairro: l.neighborhood || undefined,
+              cidade: l.city || undefined,
+              preco: brl(l.price),
+              dormitorios: l.bedrooms || undefined,
+              suites: l.suites || undefined,
+              vagas: l.parking_spots || undefined,
+              area_m2: l.area_built || l.area_total,
+              match: semPercentual ? undefined : match,
+              motivo,
+              alternativa,
+            })),
+          },
+        });
         enviar("[DONE]");
       } catch (e) {
         console.error("[gabi-chat]", e instanceof Error ? e.message : e);

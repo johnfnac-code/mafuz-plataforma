@@ -17,7 +17,7 @@
     "backfill:geocoding": "node scripts/backfill-geocoding.mjs",
     "upload:media": "node scripts/upload-media.mjs",
     "sync:camadas": "node scripts/sync-camadas.mjs",
-    "test:banco": "node supabase/testes/atribuicao-leads.test.mjs && node supabase/testes/migrar-usuarios.test.mjs",
+    "test:banco": "node supabase/testes/atribuicao-leads.test.mjs && node supabase/testes/migrar-usuarios.test.mjs && node supabase/testes/busca-semantica.test.mjs && node supabase/testes/carteira-rotativa.test.mjs",
     "vitrine": "node scripts/gerar-vitrine-imoview.mjs"
   },
   "dependencies": {
@@ -93,6 +93,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.0",
+    "@electric-sql/pglite-pgvector": "^0.1.0",
     "@electric-sql/pglite-socket": "^0.3.0",
     "@eslint/js": "^9.32.0",
     "@gltf-transform/core": "^4.1.1",

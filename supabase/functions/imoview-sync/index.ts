@@ -219,12 +219,15 @@ Deno.serve(async (req) => {
     }
 
     const duration = Date.now() - t0;
-    await supabase.from("imoview_sync_logs").insert({
+    const log = {
       user_id: userId, triggered_by: triggeredBy,
       received: items.length, inserted, updated, image_rows: imageRows,
       errors: errors.slice(0, 20), endpoint: "/Imovel/RetornarImoveisDisponiveis",
       duration_ms: duration,
-    });
+    };
+    // `total` (tamanho da carteira no Imoview) guia o rodízio que percorre a carteira inteira.
+    const { error: logErr } = await supabase.from("imoview_sync_logs").insert({ ...log, total: totalReported || null });
+    if (logErr) await supabase.from("imoview_sync_logs").insert(log);
 
     return new Response(JSON.stringify({
       ok: true, endpoint: "/Imovel/RetornarImoveisDisponiveis",

@@ -39,6 +39,7 @@ FUNCOES=(
   market-ai qualify-lead recommend-properties recommend-by-region recommend-broker-matches
   search-request-worker calculate-wsi calculate-wsi-basic enhance-photo
   assign-role verify-creci verify-creci-j verify-broker-face export-report
+  indexar-imoveis
 )
 
 echo "› Publicando ${#FUNCOES[@]} funções"
