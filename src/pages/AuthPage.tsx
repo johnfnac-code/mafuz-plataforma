@@ -351,6 +351,11 @@ const AuthPage = () => {
           <h1 className="mt-10 font-display text-3xl font-extralight uppercase tracking-[0.06em]">
             {mode === "login" ? "Bem-vindo de volta." : searchParams.get("email") ? "Crie sua senha." : searchParams.get("redirect") ? "Crie sua conta." : "Solicite seu acesso."}
           </h1>
+          {searchParams.get("motivo") === "anuncio" && (
+            <p role="status" className="mt-4 border-l-2 border-foreground pl-4 text-sm leading-relaxed text-muted-foreground">
+              Seu anúncio está pronto e guardado neste navegador. {mode === "login" ? "Entre" : "Crie sua conta (ou entre, se já tiver)"} e ele é enviado na hora, com as fotos.
+            </p>
+          )}
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-6" noValidate>
             <AnimatePresence initial={false}>

@@ -39,7 +39,11 @@ import {
   MAX_PHOTOS,
 } from "@/lib/listingFields";
 import { conditionalRequirements, requiredMark } from "@/lib/listingRequired";
-import { saveListingDraft, loadListingDraft, clearListingDraft, draftHasContent } from "@/lib/listingDraft";
+import {
+  saveListingDraft, loadListingDraft, clearListingDraft, draftHasContent,
+  RASCUNHO_VISITANTE, marcarEnvioPendente, envioPendente, limparEnvioPendente,
+} from "@/lib/listingDraft";
+import { apagarFotosLocais, enviarFotos, limparFotosAntigas, ehFotoLocal } from "@/lib/fotosRascunho";
 import { linkGabi, msgAnuncio } from "@/lib/mensagensGabi";
 
 type Step = "personal" | "property" | "details" | "differentials" | "photos" | "review";
@@ -253,7 +257,7 @@ const firstIncompleteStep = (data: ListingFormData): Step => {
 };
 
 const ListPropertyPage = () => {
-  const { user, profile, roles, loading: authLoading } = useAuth();
+  const { user, profile, roles, loading: authLoading, rolesLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [currentStep, setCurrentStep] = useState<Step>("personal");
@@ -289,12 +293,19 @@ const ListPropertyPage = () => {
   const [draftRestored, setDraftRestored] = useState(false);
   /** Trava a gravação até a restauração acontecer, para não salvar em cima. */
   const draftReady = useRef(false);
+  /** Estado (e não só ref) para o envio automático rodar já com o formulário restaurado. */
+  const [rascunhoPronto, setRascunhoPronto] = useState(false);
+  /** Fotos que não subiram no envio (aviso na tela de sucesso). */
+  const [fotosFalharam, setFotosFalharam] = useState(0);
+  /** Quem ainda não entrou guarda o rascunho como visitante; depois do login ele passa para a conta. */
+  const donoRascunho = user?.id ?? RASCUNHO_VISITANTE;
 
   // A partir do primeiro clique/tecla do usuário paramos de mexer no passo atual.
   const userTouchedRef = useRef(false);
 
-  // Anunciar exige conta (as fotos e o imóvel ficam ligados ao proprietário).
-  // O visitante sem login vê a tela de entrada abaixo, com Entrar e Criar conta.
+  // Quem clica em Anunciar preenche todos os passos primeiro. O login só é pedido
+  // no envio, e só para quem ainda não entrou (corretor, administração ou
+  // proprietário logado enviam direto). As fotos ficam no navegador até lá.
 
   /**
    * Restaura o rascunho — uma vez, quando o usuário é conhecido.
@@ -304,12 +315,24 @@ const ListPropertyPage = () => {
    * imóvel debaixo da pessoa.
    */
   useEffect(() => {
-    if (!user || draftReady.current) return;
+    if (authLoading || draftReady.current) return;
     draftReady.current = true;
-    if (prefill) return;
+    void limparFotosAntigas();
+    if (prefill) { setRascunhoPronto(true); return; }
 
-    const draft = loadListingDraft<ListingFormData>(user.id);
-    if (!draft || !draftHasContent(draft.form as Record<string, unknown>, createEmptyForm())) return;
+    const vazio = createEmptyForm() as unknown as Record<string, unknown>;
+    const temConteudo = (r: { form: ListingFormData } | null) =>
+      !!r && draftHasContent(r.form as unknown as Record<string, unknown>, vazio);
+    let draft = loadListingDraft<ListingFormData>(donoRascunho);
+    // Acabou de entrar na conta: o que foi preenchido como visitante passa a ser dele.
+    if (user && !temConteudo(draft)) {
+      const doVisitante = loadListingDraft<ListingFormData>(RASCUNHO_VISITANTE);
+      if (temConteudo(doVisitante)) {
+        draft = doVisitante;
+        clearListingDraft(RASCUNHO_VISITANTE);
+      }
+    }
+    if (!draft || !temConteudo(draft)) { setRascunhoPronto(true); return; }
 
     setFormData(prev => ({
       ...prev,
@@ -320,7 +343,8 @@ const ListPropertyPage = () => {
     }));
     if (draft.step) setCurrentStep(draft.step as Step);
     setDraftRestored(true);
-  }, [user, prefill]);
+    setRascunhoPronto(true);
+  }, [authLoading, user, prefill, donoRascunho]);
 
   /**
    * Grava o rascunho a cada mudança. Sem debounce de propósito: é uma escrita
@@ -329,9 +353,9 @@ const ListPropertyPage = () => {
    * antes para dar tempo de um timer disparar.
    */
   useEffect(() => {
-    if (!user || !draftReady.current || isSubmitted) return;
-    saveListingDraft(user.id, currentStep, formData as unknown as Record<string, unknown>);
-  }, [user, currentStep, formData, isSubmitted]);
+    if (authLoading || !rascunhoPronto || isSubmitted) return;
+    saveListingDraft(donoRascunho, currentStep, formData as unknown as Record<string, unknown>);
+  }, [authLoading, rascunhoPronto, donoRascunho, currentStep, formData, isSubmitted]);
 
   // Contato: a calculadora não pergunta, mas o perfil já sabe. Só preenche
   // campo vazio — nunca sobrescreve o que a pessoa digitou.
@@ -494,12 +518,38 @@ const ListPropertyPage = () => {
     }
   };
 
+  /** Primeiro passo com campo obrigatório inválido (null = tudo certo). */
+  const passoComErro = (): Step | null => {
+    const checagens: Array<[Step, z.ZodTypeAny]> = [["personal", personalSchema], ["property", propertySchema], ["details", detailsSchema]];
+    for (const [passo, schema] of checagens) {
+      const r = schema.safeParse(formData);
+      if (!r.success) {
+        const fieldErrors: Record<string, string> = {};
+        r.error.errors.forEach((err) => { if (err.path[0]) fieldErrors[err.path[0] as string] = err.message; });
+        setErrors(fieldErrors);
+        return passo;
+      }
+    }
+    return null;
+  };
+
   const handleSubmit = async () => {
+    const pendente = passoComErro();
+    if (pendente) {
+      setCurrentStep(pendente);
+      return;
+    }
+    // Tudo preenchido e sem login: guarda o anúncio e pede a conta. Na volta, ele
+    // é enviado sozinho (efeito de envio automático, mais abaixo).
     if (!user) {
-      navigate("/login?redirect=/venda-seu-imovel");
+      saveListingDraft(RASCUNHO_VISITANTE, "review", formData as unknown as Record<string, unknown>);
+      marcarEnvioPendente();
+      navigate("/login?redirect=/venda-seu-imovel&modo=signup&motivo=anuncio");
       return;
     }
     setIsLoading(true);
+    // Fotos guardadas no navegador sobem depois que o imóvel existe (pasta do imóvel).
+    let fotos = formData.photos.filter((f) => !ehFotoLocal(f));
     // Equipe MAFUZ (corretor ou administração): o anúncio vai direto ao ar e conta
     // como captação de quem cadastrou. Proprietário continua passando pela aprovação.
     const equipe = roles.some((r) => ["broker", "agency", "super_admin"].includes(String(r)));
@@ -545,9 +595,21 @@ const ListPropertyPage = () => {
       }
       if (error) throw error;
 
+      // Fotos: sobem agora, na pasta do imóvel (é o que a regra do armazenamento
+      // aceita), e só depois viram as fotos do anúncio.
+      if (propData) {
+        const envio = await enviarFotos(formData.photos, async (caminho, arquivo) => {
+          const { error: upErr } = await supabase.storage.from("property-images").upload(caminho, arquivo, { contentType: arquivo.type || undefined });
+          if (upErr) return null;
+          return supabase.storage.from("property-images").getPublicUrl(caminho).data?.publicUrl ?? null;
+        }, propData.id);
+        fotos = envio.urls;
+        setFotosFalharam(envio.falhas);
+      }
+
       // Save uploaded photos to property_images
-      if (propData && formData.photos.length > 0) {
-        const imageRows = formData.photos.map((url, i) => ({
+      if (propData && fotos.length > 0) {
+        const imageRows = fotos.map((url, i) => ({
           property_id: propData.id,
           user_id: user.id,
           file_url: url,
@@ -611,7 +673,7 @@ const ListPropertyPage = () => {
           condominium_fee: parsePriceBRL(formData.condoFee) || null,
           iptu: parsePriceBRL(formData.iptu) || null,
           description: formData.description,
-          photos: formData.photos,
+          photos: fotos,
           amenities: formData.amenities,
           // Captação da equipe entra já aprovada (registro da captação); a do proprietário, pendente.
           status: foiParaAprovacao ? "pending" : "approved",
@@ -639,7 +701,7 @@ const ListPropertyPage = () => {
                 condominium_fee: parsePriceBRL(formData.condoFee) || null,
                 iptu: parsePriceBRL(formData.iptu) || null,
                 price: priceNum,
-                photos: formData.photos,
+                photos: fotos,
               },
             },
           }).catch(() => {});
@@ -656,7 +718,7 @@ const ListPropertyPage = () => {
         email: formData.email,
         finalidade: formData.purpose === "rent" ? "aluguel" : "venda",
         origem: !foiParaAprovacao ? "captação da equipe (publicada pelo painel)" : equipe ? "captação da equipe (aguardando aprovação no painel)" : "anuncie na mafuz",
-        imovel: `${effectivePropertyType(formData)} em ${formData.neighborhood}, ${formData.city} · ${formData.price || "valor a combinar"} · ${formData.photos.length} foto(s)`,
+        imovel: `${effectivePropertyType(formData)} em ${formData.neighborhood}, ${formData.city} · ${formData.price || "valor a combinar"} · ${fotos.length} foto(s)`,
       });
 
       // Anúncio criado: o rascunho da calculadora cumpriu o papel e sai da sessão
@@ -664,7 +726,10 @@ const ListPropertyPage = () => {
       clearListingPrefill();
       // Anúncio enviado: o rascunho perdeu a razão de existir. Sem isto, abrir
       // "Anunciar" de novo restauraria o imóvel que acabou de ser publicado.
-      if (user) clearListingDraft(user.id);
+      clearListingDraft(user.id);
+      clearListingDraft(RASCUNHO_VISITANTE);
+      limparEnvioPendente();
+      void apagarFotosLocais(formData.photos);
       setIsSubmitted(true);
     } catch (error) {
       if (import.meta.env.DEV) console.error("Error submitting:", error);
@@ -674,62 +739,33 @@ const ListPropertyPage = () => {
     }
   };
 
-  // Enquanto resolve a sessão (ou redireciona o anônimo), não pisca o formulário.
+  /**
+   * Voltou do login com o anúncio pronto: envia sozinho. Espera os papéis
+   * carregarem (o mesmo envio publica direto para a equipe e manda para aprovação
+   * o do proprietário), com folga, porque a leitura dos papéis começa logo
+   * depois de o usuário aparecer.
+   */
+  const envioAutomatico = useRef(false);
+  useEffect(() => {
+    if (!user || authLoading || rolesLoading || !rascunhoPronto || isSubmitted || isLoading || envioAutomatico.current) return;
+    if (!envioPendente()) return;
+    const t = setTimeout(() => {
+      if (envioAutomatico.current) return;
+      envioAutomatico.current = true;
+      limparEnvioPendente();
+      setCurrentStep("review");
+      void handleSubmit();
+    }, 1500);
+    return () => clearTimeout(t);
+    // handleSubmit muda a cada render; o que decide é o estado abaixo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, authLoading, rolesLoading, roles, rascunhoPronto, isSubmitted, isLoading]);
+
+  // Enquanto resolve a sessão, não pisca o formulário.
   if (authLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-
-  if (!user) {
-    const passos = ["Seus dados", "Localização", "Detalhes", "Diferenciais", "Fotos", "Revisão"];
-    return (
-      <div className="min-h-screen bg-background">
-        <Navbar />
-        <section className="mx-auto flex min-h-[100svh] max-w-3xl flex-col items-center justify-center px-6 pb-16 pt-32 text-center">
-          <span className="font-display text-[10px] uppercase tracking-[0.32em] text-muted-foreground">Para proprietários</span>
-          <motion.h1
-            initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ duration: 0.8 }}
-            className="mt-5 font-display text-4xl font-extralight uppercase tracking-[0.05em] md:text-6xl"
-          >
-            Anuncie na {BRAND_NAME}.
-          </motion.h1>
-          <ol className="mt-12 grid w-full grid-cols-2 border-t border-border sm:grid-cols-3 md:grid-cols-6">
-            {passos.map((p, i) => (
-              <motion.li
-                key={p}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 + i * 0.06 }}
-                className="border-b border-border px-2 py-5"
-              >
-                <span className="block font-display text-xs tabular-nums text-muted-foreground">0{i + 1}</span>
-                <span className="mt-1 block font-display text-[11px] uppercase tracking-[0.18em]">{p}</span>
-              </motion.li>
-            ))}
-          </ol>
-          <div className="mt-12 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Link
-              to="/login?redirect=/venda-seu-imovel&modo=signup"
-              className="inline-flex h-12 items-center justify-center gap-2 bg-foreground px-7 font-display text-[11px] uppercase tracking-[0.24em] text-background hover:bg-graphite"
-            >
-              Criar conta e anunciar <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              to="/login?redirect=/venda-seu-imovel"
-              className="inline-flex h-12 items-center justify-center border border-foreground/30 px-7 font-display text-[11px] uppercase tracking-[0.24em] hover:border-foreground"
-            >
-              Já tenho conta
-            </Link>
-          </div>
-          <Link to="/avaliacao" className="mt-8 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-            Prefere só pedir uma avaliação, sem cadastro?
-          </Link>
-        </section>
       </div>
     );
   }
@@ -772,6 +808,11 @@ const ListPropertyPage = () => {
                   ? "A equipe da MAFUZ está conferindo o seu anúncio e um corretor vai falar com você pelo WhatsApp para combinar os próximos passos."
                   : "Recebemos as informações e as fotos. O anúncio passa pela aprovação da equipe MAFUZ antes de ir ao ar, e um corretor fala com você pelo WhatsApp."}
             </p>
+            {fotosFalharam > 0 && (
+              <p role="status" className="mb-6 text-sm text-atencao">
+                {fotosFalharam === 1 ? "Uma foto não subiu." : `${fotosFalharam} fotos não subiram.`} Você pode incluir de novo pelo painel, em Imóveis.
+              </p>
+            )}
 
             <div className="flex flex-wrap justify-center gap-3">
               <Link to="/" className="inline-flex h-12 items-center gap-2 bg-foreground px-6 font-display text-[11px] uppercase tracking-[0.24em] text-background hover:bg-graphite">
@@ -1376,6 +1417,7 @@ const ListPropertyPage = () => {
                   </div>
 
                   <PhotoUpload
+                    adiarEnvio
                     photos={formData.photos}
                     onPhotosChange={(photos) => setFormData((prev) => ({ ...prev, photos }))}
                     maxPhotos={MAX_PHOTOS}
@@ -1544,6 +1586,7 @@ const ListPropertyPage = () => {
               </button>
 
               {currentStep === "review" ? (
+                <div className="flex flex-col items-end gap-2">
                 <motion.button
                   onClick={handleSubmit}
                   disabled={isLoading}
@@ -1551,8 +1594,14 @@ const ListPropertyPage = () => {
                   whileTap={{ scale: 0.98 }}
                   className="bg-foreground text-background hover:bg-graphite rounded-none px-8 disabled:opacity-50"
                 >
-                  {isLoading ? "Enviando..." : "Enviar Cadastro"}
+                  {isLoading ? "Enviando..." : user ? "Enviar anúncio" : "Entrar e enviar anúncio"}
                 </motion.button>
+                {!user && (
+                  <p className="max-w-xs text-right text-xs text-muted-foreground">
+                    Tudo pronto. Entre ou crie sua conta e o anúncio é enviado na hora, com as fotos.
+                  </p>
+                )}
+                </div>
               ) : (
                 <motion.button
                   onClick={nextStep}

@@ -135,3 +135,31 @@ export const draftHasContent = (
   }
   return false;
 };
+
+/** Dono do rascunho de quem ainda não entrou na conta. Vira do usuário depois do login. */
+export const RASCUNHO_VISITANTE = "visitante";
+
+const CHAVE_ENVIO = "mfz_anuncio_envio_pendente";
+const VALIDADE_ENVIO_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * O visitante terminou os passos e clicou em Enviar: falta só entrar na conta.
+ * Fica no localStorage (e não na sessão) porque a confirmação de e-mail do
+ * cadastro pode abrir outra aba.
+ */
+export const marcarEnvioPendente = (): void => {
+  try { localStorage.setItem(CHAVE_ENVIO, String(Date.now())); } catch { /* sem persistência */ }
+};
+
+export const envioPendente = (): boolean => {
+  try {
+    const t = Number(localStorage.getItem(CHAVE_ENVIO));
+    return Number.isFinite(t) && t > 0 && Date.now() - t < VALIDADE_ENVIO_MS;
+  } catch {
+    return false;
+  }
+};
+
+export const limparEnvioPendente = (): void => {
+  try { localStorage.removeItem(CHAVE_ENVIO); } catch { /* nada */ }
+};

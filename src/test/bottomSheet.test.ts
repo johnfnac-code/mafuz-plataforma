@@ -140,12 +140,12 @@ describe("o mapa termina onde a folha começa", () => {
   it("reserva exatamente a altura da folha em repouso", () => {
     /* Os botões de zoom, o Street View e o logo do Google ficam no pé do mapa.
        Com a folha por cima, sumiam — e o logo visível é exigência de uso. */
-    expect(mapHeightAboveSheet()).toBe(`calc(100% - ${Math.round(SHEET_FRACTION.peek * 100)}dvh)`);
+    expect(mapHeightAboveSheet()).toBe(`${Math.round((1 - SHEET_FRACTION.peek) * 100)}%`);
   });
 
-  it("usa dvh — acompanha a barra de endereço do celular, como a folha", () => {
-    expect(mapHeightAboveSheet()).toContain("dvh");
-    expect(mapHeightAboveSheet()).not.toMatch(/\d+vh/);
+  it("é proporção da área do mapa, a mesma base da folha (não da janela)", () => {
+    expect(mapHeightAboveSheet()).toMatch(/^\d+%$/);
+    expect(mapHeightAboveSheet()).not.toMatch(/vh/);
   });
 });
 

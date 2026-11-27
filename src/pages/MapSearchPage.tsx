@@ -478,7 +478,42 @@ const NativePlacePreview = ({
   );
 };
 
+/** Altura real da barra fixa do topo (muda com a área segura do celular e com a fonte). */
+function useAlturaTopo(padrao = 80) {
+  const [altura, setAltura] = useState(padrao);
+  useEffect(() => {
+    const topo = document.querySelector("header");
+    if (!topo) return;
+    const medir = () => setAltura(Math.round(topo.getBoundingClientRect().height) || padrao);
+    medir();
+    const obs = typeof ResizeObserver !== "undefined" ? new ResizeObserver(medir) : null;
+    obs?.observe(topo);
+    window.addEventListener("resize", medir);
+    return () => { obs?.disconnect(); window.removeEventListener("resize", medir); };
+  }, [padrao]);
+  return altura;
+}
+
+/** Enquanto o mapa está aberto, o documento não rola nem "estica" (efeito elástico do celular). */
+function useTravarRolagem() {
+  useEffect(() => {
+    const html = document.documentElement;
+    const antes = { overflow: html.style.overflow, overscroll: html.style.overscrollBehavior, bodyOverscroll: document.body.style.overscrollBehavior };
+    html.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    document.body.style.overscrollBehavior = "none";
+    window.scrollTo(0, 0);
+    return () => {
+      html.style.overflow = antes.overflow;
+      html.style.overscrollBehavior = antes.overscroll;
+      document.body.style.overscrollBehavior = antes.bodyOverscroll;
+    };
+  }, []);
+}
+
 const MapSearchPage = () => {
+  const alturaTopo = useAlturaTopo();
+  useTravarRolagem();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -881,7 +916,15 @@ const MapSearchPage = () => {
   ) : null;
 
   return (
-    <div className="min-h-screen bg-background">
+    /* Tela única e fixa, como um app de mapa: nada rola além do mapa e das
+       listas. Antes, a margem de topo da área do mapa vazava para este bloco
+       (colapso de margens) e sobravam 80px de rolagem: arrastar o mapa levava a
+       página junto. O topo reservado é a altura MEDIDA da barra (85px aqui),
+       não um número suposto. */
+    <div
+      className="fixed inset-0 flex flex-col overflow-hidden overscroll-none bg-background"
+      style={{ paddingTop: alturaTopo }}
+    >
       <Navbar />
       <AnimatePresence>
         {!geoAsked && (
@@ -889,7 +932,8 @@ const MapSearchPage = () => {
             initial={{ y: -50, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -50, opacity: 0 }}
-            className="fixed top-20 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-2rem)] sm:max-w-md w-full px-4"
+            style={{ top: alturaTopo + 12 }}
+            className="fixed left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-2rem)] sm:max-w-md w-full px-4"
           >
             <div className="rounded-2xl border border-border/60 bg-card/95 backdrop-blur-xl shadow-2xl p-4 flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
@@ -922,7 +966,7 @@ const MapSearchPage = () => {
           o botão flutuante do mapa) mas o layout ainda era coluna com a sidebar em
           w-full e h-full: o mapa ficava empurrado para fora do overflow-hidden e
           simplesmente não aparecia — tablet em retrato caía exatamente aí. */}
-      <div className="relative mt-20 flex flex-col md:flex-row h-[calc(100dvh-5rem)] overflow-hidden">
+      <div className="relative flex min-h-0 flex-1 flex-col md:flex-row overflow-hidden">
         {/* Painel de busca — o MESMO conteúdo nas duas larguras; só o
             recipiente muda. No desktop é esta coluna; no celular vai para a folha
             inferior dentro da área do mapa (item 87). */}

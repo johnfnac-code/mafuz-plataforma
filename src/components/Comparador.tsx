@@ -10,9 +10,10 @@ import {
 } from "@/components/icones/IconesMafuz";
 
 /**
- * Comparador lado a lado: até 3 imóveis em colunas com fio de 1 px.
- * Escolhe entre os destaques ou busca por código, bairro ou condomínio.
- * No fim, manda a comparação para a Gabi no WhatsApp.
+ * Comparador lado a lado num cartão flutuante que cabe numa tela só: até 3 imóveis
+ * em colunas enxutas, o melhor valor de cada linha marcado, e a escolha numa faixa
+ * horizontal dentro do próprio cartão (busca por código, bairro ou condomínio).
+ * No celular o cartão sobe de baixo. No fim, manda a comparação para a Gabi.
  */
 const LIMITE = 3;
 const CHAVE = "mfz-comparar";
@@ -56,6 +57,7 @@ const Comparador = ({ aberto, onFechar, sugestoes = [] }: { aberto: boolean; onF
   const [busca, setBusca] = useState("");
   const [resultados, setResultados] = useState<Property[]>([]);
   const [buscando, setBuscando] = useState(false);
+  const [escolhendo, setEscolhendo] = useState(false);
 
   // Recupera o que o visitante já tinha marcado para comparar.
   useEffect(() => {
@@ -119,74 +121,97 @@ const Comparador = ({ aberto, onFechar, sugestoes = [] }: { aberto: boolean; onF
     .map((p) => `• ${p.code ? `Código ${p.code}` : p.title} · ${(p.location || "").split(",")[0]} · ${p.price}`)
     .join("\n")}\nPode me ajudar a decidir?`;
 
-  const lista = busca.trim().length >= 2 ? resultados : sugestoes;
+  const lista = (busca.trim().length >= 2 ? resultados : sugestoes).filter((p) => !escolhidos.some((x) => x.id === p.id));
+  // A faixa de escolha aparece sozinha enquanto há menos de 2 imóveis; depois, só quando pedida.
+  const mostrarEscolha = escolhendo || escolhidos.length < 2;
 
   return (
     <AnimatePresence>
       {aberto && (
         <motion.div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Comparar imóveis"
+          key="fundo"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[80] overflow-y-auto bg-background"
+          onClick={onFechar}
+          className="fixed inset-0 z-[80] flex items-end justify-center bg-obsidian/45 backdrop-blur-[6px] sm:items-center sm:p-6"
           data-lenis-prevent
         >
-          <div className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur-sm">
-            <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 md:h-20 md:px-8 lg:px-12">
-              <div className="flex items-center gap-3">
-                <IconeComparar size={20} />
-                <span className="font-display text-[11px] uppercase tracking-[0.3em]">Comparar imóveis · {escolhidos.length}/{LIMITE}</span>
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="comparador-titulo"
+            onClick={(e) => e.stopPropagation()}
+            initial={{ opacity: 0, y: 28, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 28, scale: 0.98 }}
+            transition={{ type: "spring", damping: 30, stiffness: 320 }}
+            className="flex max-h-[92dvh] w-full max-w-[920px] flex-col overflow-hidden border border-border bg-background shadow-[0_40px_80px_-30px_hsla(60,3%,7%,0.45)] sm:max-h-[88dvh]"
+          >
+            {/* Cabeçalho */}
+            <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
+              <div className="flex items-center gap-2.5">
+                <IconeComparar size={17} />
+                <h2 id="comparador-titulo" className="font-display text-[11px] uppercase tracking-[0.26em]">Comparar imóveis</h2>
+                <span className="font-display text-[10px] tabular-nums text-muted-foreground">{escolhidos.length}/{LIMITE}</span>
               </div>
-              <button onClick={onFechar} aria-label="Fechar comparador" className="flex h-10 w-10 items-center justify-center border border-border hover:border-foreground">
-                <IconeFechar size={16} />
+              <button onClick={onFechar} aria-label="Fechar comparador" className="flex h-9 w-9 items-center justify-center border border-border hover:border-foreground">
+                <IconeFechar size={14} />
               </button>
             </div>
-          </div>
 
-          <div className="mx-auto max-w-[1440px] px-4 py-8 md:px-8 md:py-12 lg:px-12">
-            {/* Tabela */}
-            <div className="overflow-x-auto">
-              <div className="grid min-w-[680px] grid-cols-[150px_repeat(3,minmax(0,1fr))] border-t border-foreground">
-                <div className="border-b border-border py-4 pr-4 font-display text-[10px] uppercase tracking-[0.26em] text-muted-foreground">Imóvel</div>
+            {/* Tabela: rola por dentro só se a tela for baixa demais */}
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              <div className="grid grid-cols-[76px_repeat(3,minmax(0,1fr))] sm:grid-cols-[120px_repeat(3,minmax(0,1fr))]">
+                <div className="border-b border-border" />
                 {Array.from({ length: LIMITE }).map((_, i) => {
                   const p = escolhidos[i];
                   return (
-                    <div key={i} className="border-b border-l border-border p-3 md:p-4">
+                    <div key={i} className="border-b border-l border-border p-2 sm:p-3">
                       {p ? (
-                        <div>
-                          <div className="relative aspect-[4/3] overflow-hidden bg-stone">
+                        <div className="group">
+                          <div className="relative aspect-[16/10] overflow-hidden bg-stone">
                             <SmartImage src={p.image} alt={p.title} wrapperClassName="h-full w-full" className="h-full w-full object-cover" />
-                            <button onClick={() => alternar(p)} aria-label={`Tirar ${p.title} da comparação`} className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center bg-background/90 hover:bg-background">
-                              <IconeFechar size={13} />
+                            <button onClick={() => alternar(p)} aria-label={`Tirar ${p.title} da comparação`} className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center bg-background/90 hover:bg-background">
+                              <IconeFechar size={11} />
                             </button>
                           </div>
-                          <p className="mt-3 font-display text-[9px] uppercase tracking-[0.24em] text-muted-foreground">{p.code ? `Cód. ${p.code}` : ""}</p>
-                          <Link to={`/imovel/${p.id}`} onClick={onFechar} className="mt-1 line-clamp-2 block font-display text-sm uppercase leading-snug tracking-[0.06em] hover:underline">
-                            {p.title}
+                          <Link to={`/imovel/${p.id}`} onClick={onFechar} className="mt-2 block truncate text-[13px] font-medium leading-snug hover:underline" title={p.title}>
+                            {(p.location || "").split(",")[0] || p.title}
                           </Link>
+                          <p className="truncate font-display text-[9px] uppercase tracking-[0.2em] text-muted-foreground">{p.code ? `Cód. ${p.code}` : p.type || ""}</p>
                         </div>
                       ) : (
-                        <div className="flex aspect-[4/3] items-center justify-center border border-dashed border-border text-center text-xs text-muted-foreground">
-                          Escolha abaixo
-                        </div>
+                        <button
+                          onClick={() => setEscolhendo(true)}
+                          className="flex aspect-[16/10] w-full flex-col items-center justify-center gap-1 border border-dashed border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+                        >
+                          <span className="text-lg leading-none">+</span>
+                          <span className="font-display text-[9px] uppercase tracking-[0.2em]">Adicionar</span>
+                        </button>
                       )}
                     </div>
                   );
                 })}
                 {LINHAS.map((l) => (
                   <div key={l.rotulo} className="contents">
-                    <div className="flex items-center gap-2 border-b border-border py-3.5 pr-4 text-sm text-muted-foreground">
-                      {l.Icone && <l.Icone size={15} />} {l.rotulo}
+                    <div className="flex items-center gap-1.5 border-b border-border px-2 py-2 text-[11px] text-muted-foreground sm:px-3 sm:text-xs">
+                      {l.Icone && <l.Icone size={13} className="hidden sm:block" />} {l.rotulo}
                     </div>
                     {Array.from({ length: LIMITE }).map((_, i) => {
                       const p = escolhidos[i];
                       const destaque = p && melhor[l.rotulo] === p.id;
                       return (
-                        <div key={i} className={`border-b border-l border-border px-4 py-3.5 text-sm tabular-nums ${destaque ? "bg-foreground text-background" : ""}`}>
-                          {p ? l.valor(p) : ""}
+                        <div
+                          key={i}
+                          className={`flex items-center gap-1.5 border-b border-l border-border px-2 py-2 text-[12px] tabular-nums sm:px-3 sm:text-[13px] ${destaque ? "font-semibold text-foreground" : "text-foreground/85"}`}
+                        >
+                          {p ? <span className="truncate">{l.valor(p)}</span> : null}
+                          {destaque && (
+                            <span className="ml-auto shrink-0 bg-foreground px-1.5 py-0.5 font-display text-[8px] uppercase tracking-[0.16em] text-background" title="Melhor valor desta linha">
+                              Melhor
+                            </span>
+                          )}
                         </div>
                       );
                     })}
@@ -194,56 +219,77 @@ const Comparador = ({ aberto, onFechar, sugestoes = [] }: { aberto: boolean; onF
                 ))}
               </div>
             </div>
-            {escolhidos.length >= 2 && (
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                <p className="text-xs text-muted-foreground">Em destaque, o melhor valor de cada linha.</p>
-                <a href={linkGabi(mensagem)} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-3 bg-foreground px-6 font-display text-[11px] uppercase tracking-[0.22em] text-background">
-                  <IconeWhatsApp size={16} /> Enviar comparação para a Gabi
-                </a>
-              </div>
-            )}
 
-            {/* Escolha */}
-            <div className="mt-14">
-              <label htmlFor="comparar-busca" className="font-display text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-                Escolher imóveis
-              </label>
-              <div className="mt-3 flex items-center gap-3 border border-border px-4 focus-within:border-foreground">
-                <IconeBusca size={16} className="text-muted-foreground" />
-                <input
-                  id="comparar-busca"
-                  value={busca}
-                  onChange={(e) => setBusca(e.target.value)}
-                  placeholder="Código, bairro ou condomínio"
-                  className="h-12 flex-1 bg-transparent text-[15px] focus:outline-none"
-                />
-                {buscando && <span className="text-xs text-muted-foreground">buscando</span>}
-              </div>
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                {lista.map((p) => {
-                  const marcado = escolhidos.some((x) => x.id === p.id);
-                  return (
-                    <button
-                      key={p.id}
-                      onClick={() => alternar(p)}
-                      disabled={!marcado && escolhidos.length >= LIMITE}
-                      aria-pressed={marcado}
-                      className={`group text-left transition-opacity disabled:opacity-35 ${marcado ? "" : ""}`}
-                    >
-                      <span className={`relative block aspect-[4/5] overflow-hidden bg-stone ${marcado ? "outline outline-2 outline-offset-2 outline-foreground" : ""}`}>
-                        <SmartImage src={p.image} alt={p.title} wrapperClassName="h-full w-full" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                        <span className={`absolute right-2 top-2 flex h-7 w-7 items-center justify-center text-xs ${marcado ? "bg-foreground text-background" : "bg-background/90"}`}>
-                          {marcado ? escolhidos.findIndex((x) => x.id === p.id) + 1 : "+"}
-                        </span>
-                      </span>
-                      <span className="mt-2 block truncate text-xs text-muted-foreground">{(p.location || "").split(",")[0]}</span>
-                      <span className="block truncate text-sm">{p.price}</span>
-                    </button>
-                  );
-                })}
-              </div>
+            {/* Escolha: faixa horizontal, sempre dentro do cartão */}
+            <AnimatePresence initial={false}>
+              {mostrarEscolha && (
+                <motion.div
+                  key="escolha"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden border-t border-border bg-secondary/40"
+                >
+                  <div className="px-4 pb-3 pt-3 sm:px-5">
+                    <div className="flex items-center gap-2 border border-border bg-background px-3 focus-within:border-foreground">
+                      <IconeBusca size={14} className="text-muted-foreground" />
+                      <label htmlFor="comparar-busca" className="sr-only">Buscar imóvel para comparar</label>
+                      <input
+                        id="comparar-busca"
+                        value={busca}
+                        onChange={(e) => setBusca(e.target.value)}
+                        placeholder={escolhidos.length >= LIMITE ? "Tire um imóvel para trocar" : "Código, bairro ou condomínio"}
+                        disabled={escolhidos.length >= LIMITE}
+                        className="h-10 flex-1 bg-transparent text-sm focus:outline-none disabled:opacity-60"
+                      />
+                      {buscando && <span className="text-[11px] text-muted-foreground">buscando</span>}
+                    </div>
+                    <div className="mt-2.5 flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:thin]">
+                      {lista.length === 0 ? (
+                        <p className="py-3 text-xs text-muted-foreground">{busca.trim().length >= 2 && !buscando ? "Nenhum imóvel com essa busca." : "Busque por código, bairro ou condomínio."}</p>
+                      ) : (
+                        lista.slice(0, 12).map((p) => (
+                          <button
+                            key={p.id}
+                            onClick={() => alternar(p)}
+                            disabled={escolhidos.length >= LIMITE}
+                            className="group w-[118px] shrink-0 text-left disabled:opacity-35"
+                          >
+                            <span className="relative block aspect-[4/3] overflow-hidden bg-stone">
+                              <SmartImage src={p.image} alt={p.title} wrapperClassName="h-full w-full" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                              <span className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center bg-background/90 text-xs">+</span>
+                            </span>
+                            <span className="mt-1 block truncate text-[11px] text-muted-foreground">{(p.location || "").split(",")[0]}</span>
+                            <span className="block truncate text-xs font-medium">{p.price}</span>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Rodapé */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-5">
+              {escolhidos.length >= 2 ? (
+                <button onClick={() => setEscolhendo((v) => !v)} className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                  {mostrarEscolha ? "Esconder a escolha" : "Trocar imóveis"}
+                </button>
+              ) : (
+                <p className="text-xs text-muted-foreground">Escolha pelo menos 2 imóveis.</p>
+              )}
+              <a
+                href={escolhidos.length >= 2 ? linkGabi(mensagem) : undefined}
+                aria-disabled={escolhidos.length < 2}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex h-10 items-center gap-2.5 bg-foreground px-5 font-display text-[10px] uppercase tracking-[0.2em] text-background ${escolhidos.length < 2 ? "pointer-events-none opacity-40" : "hover:bg-graphite"}`}
+              >
+                <IconeWhatsApp size={14} /> Pedir ajuda à Gabi
+              </a>
             </div>
-          </div>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

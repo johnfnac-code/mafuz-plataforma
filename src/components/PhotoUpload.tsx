@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Camera, X, Upload, Image as ImageIcon, Loader2, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { compressImage } from "@/lib/imageCompression";
+import { guardarFotoLocal, lerFotoLocal, apagarFotoLocal, apagarFotosLocais, ehFotoLocal } from "@/lib/fotosRascunho";
 
 interface PhotoUploadProps {
   photos: string[];
@@ -12,9 +13,32 @@ interface PhotoUploadProps {
   bucket?: string;
   /** Pasta dentro do bucket. Default: "listings". */
   folder?: string;
+  /**
+   * Guarda as fotos no navegador ("local:<id>") em vez de subir na hora. O envio
+   * acontece junto com o anúncio, já na pasta do imóvel (ver lib/fotosRascunho).
+   */
+  adiarEnvio?: boolean;
 }
 
-const PhotoUpload = ({ photos, onPhotosChange, maxPhotos = 10, bucket = "property-images", folder = "listings" }: PhotoUploadProps) => {
+/** Prévia de uma foto: endereço público ou foto guardada no navegador. */
+export const FotoPrevia = ({ src, alt, className }: { src: string; alt: string; className?: string }) => {
+  const [url, setUrl] = useState<string | null>(ehFotoLocal(src) ? null : src);
+  useEffect(() => {
+    if (!ehFotoLocal(src)) { setUrl(src); return; }
+    let objeto: string | null = null;
+    let vivo = true;
+    lerFotoLocal(src).then((f) => {
+      if (!vivo || !f) return;
+      objeto = URL.createObjectURL(f);
+      setUrl(objeto);
+    });
+    return () => { vivo = false; if (objeto) URL.revokeObjectURL(objeto); };
+  }, [src]);
+  if (!url) return <div className={`${className ?? ""} bg-secondary/40 animate-pulse`} aria-label={alt} />;
+  return <img src={url} alt={alt} className={className} />;
+};
+
+const PhotoUpload = ({ photos, onPhotosChange, maxPhotos = 10, bucket = "property-images", folder = "listings", adiarEnvio = false }: PhotoUploadProps) => {
   const [isUploading, setIsUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [aiEnhance, setAiEnhance] = useState(false);
@@ -132,6 +156,18 @@ const PhotoUpload = ({ photos, onPhotosChange, maxPhotos = 10, bucket = "propert
       const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
       const filePath = `${folder}/${fileName}`;
 
+      if (adiarEnvio) {
+        try {
+          const ref = await guardarFotoLocal(file);
+          const next = [...photosRef.current, ref];
+          photosRef.current = next;
+          onPhotosChange(next);
+        } catch (error) {
+          if (import.meta.env.DEV) console.error("Erro ao guardar a foto no navegador:", error);
+        }
+        continue;
+      }
+
       try {
         const { error: uploadError } = await supabase.storage
           .from(bucket)
@@ -177,6 +213,7 @@ const PhotoUpload = ({ photos, onPhotosChange, maxPhotos = 10, bucket = "propert
   }, [photos]);
 
   const removePhoto = (index: number) => {
+    void apagarFotoLocal(photos[index]);
     const newPhotos = photos.filter((_, i) => i !== index);
     onPhotosChange(newPhotos);
   };
@@ -272,7 +309,7 @@ const PhotoUpload = ({ photos, onPhotosChange, maxPhotos = 10, bucket = "propert
         {isUploading ? (
           <div className="flex flex-col items-center gap-3">
             <Loader2 className="w-10 h-10 text-primary animate-spin" />
-            <p className="text-off-white">Enviando fotos...</p>
+            <p className="text-off-white">{adiarEnvio ? "Preparando fotos..." : "Enviando fotos..."}</p>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-3">
@@ -303,7 +340,7 @@ const PhotoUpload = ({ photos, onPhotosChange, maxPhotos = 10, bucket = "propert
         {photos.length > 0 && (
           <button
             type="button"
-            onClick={() => onPhotosChange([])}
+            onClick={() => { void apagarFotosLocais(photos); onPhotosChange([]); }}
             className="text-destructive hover:text-destructive/80 transition-colors"
           >
             Remover todas
@@ -328,14 +365,11 @@ const PhotoUpload = ({ photos, onPhotosChange, maxPhotos = 10, bucket = "propert
                 exit={{ opacity: 0, scale: 0.8 }}
                 className="relative aspect-square rounded-lg overflow-hidden group"
               >
-                <img
-                  src={photo}
-                  alt={`Foto ${index + 1}`}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-obsidian/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <FotoPrevia src={photo} alt={`Foto ${index + 1}`} className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-obsidian/60 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center justify-center">
                   <button
                     type="button"
+                    aria-label={`Remover foto ${index + 1}`}
                     onClick={() => removePhoto(index)}
                     className="w-10 h-10 rounded-full bg-destructive text-white flex items-center justify-center hover:bg-destructive/80 transition-colors"
                   >

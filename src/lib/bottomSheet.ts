@@ -147,8 +147,7 @@ export const nextSnapOnTap = (snap: SheetSnap): SheetSnap => {
  * `dvh` e não `vh`: a folha mede `innerHeight`, que acompanha a barra de
  * endereço do celular — e `100vh` no iOS não acompanha.
  */
-export const mapHeightAboveSheet = (): string =>
-  `calc(100% - ${Math.round(SHEET_FRACTION.peek * 100)}dvh)`;
+export const mapHeightAboveSheet = (): string => `${Math.round((1 - SHEET_FRACTION.peek) * 100)}%`;
 
 /**
  * A folha esconde o mapa por inteiro?

@@ -62,12 +62,25 @@ export const MapBottomSheet = ({ snap, onSnapChange, resumo, children, className
     moveu: boolean;
   } | null>(null);
 
-  /* O teclado virtual e a rotação mudam `innerHeight`. Sem reagir, a folha fica
-     numa altura calculada para uma tela que não existe mais. */
+  /* As paradas são frações da ÁREA do mapa (abaixo da barra do topo), não da
+     janela: medida pela janela, a folha cheia passava por baixo da barra. O
+     teclado virtual e a rotação mudam essa área; o observador acompanha. Sem
+     área medida (testes, primeiro quadro), vale a altura da janela. */
+  const raizRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    const onResize = () => setViewport(window.innerHeight);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    const area = raizRef.current?.parentElement;
+    const medir = () => {
+      const h = area?.getBoundingClientRect().height ?? 0;
+      setViewport(h > 0 ? h : window.innerHeight);
+    };
+    medir();
+    window.addEventListener("resize", medir);
+    const obs = typeof ResizeObserver !== "undefined" && area ? new ResizeObserver(medir) : null;
+    if (obs && area) obs.observe(area);
+    return () => {
+      window.removeEventListener("resize", medir);
+      obs?.disconnect();
+    };
   }, []);
 
   /* A altura acompanha a parada — inclusive quando ela muda de fora (um pin
@@ -103,7 +116,8 @@ export const MapBottomSheet = ({ snap, onSnapChange, resumo, children, className
     <motion.div
       /* `dvh` no máximo: o `100vh` do iOS inclui a barra de endereço e a folha
          cheia ficaria com o rodapé debaixo dela. */
-      style={{ height: altura, maxHeight: "92dvh" }}
+      ref={raizRef}
+      style={{ height: altura, maxHeight: "100%" }}
       animate={{ height: altura }}
       transition={arrastando ? { duration: 0 } : { type: "spring", damping: 30, stiffness: 320 }}
       className={cn(
