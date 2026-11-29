@@ -13,6 +13,10 @@
  * que você passar a mais. Vão junto o perfil e os papéis (corretor/administração), sem sobrescrever nada.
  * Só esses: as contas da White Stone ficam onde estão. No projeto atual o script apenas LÊ.
  * Rode antes do importador de dados (importar-banco-white-stone.mjs). Pode rodar de novo: quem já existe é pulado.
+ *
+ * Sem a senha do banco atual: rode a consulta supabase/mafuz-proprio/exportar-contas.sql no
+ * SQL Editor do projeto atual (só leitura), salve a célula "contas_mafuz" num arquivo e use
+ *   DATABASE_URL=... node supabase/mafuz-proprio/migrar-usuarios.mjs --arquivo <arquivo.json> [--simular]
  */
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -24,9 +28,11 @@ const args = process.argv.slice(2);
 const SIMULAR = args.includes("--simular");
 const extras = args.filter((a) => a.includes("@")).map((e) => e.toLowerCase());
 const ORIGEM = process.env.ORIGEM_DATABASE_URL || "";
+const iArq = args.indexOf("--arquivo");
+const ARQUIVO = iArq >= 0 ? args[iArq + 1] : "";
 const DESTINO = process.env.DATABASE_URL || "";
 
-if (!ORIGEM || !DESTINO) { console.error("Defina ORIGEM_DATABASE_URL (projeto atual) e DATABASE_URL (projeto novo)."); process.exit(1); }
+if ((!ORIGEM && !ARQUIVO) || !DESTINO) { console.error("Defina DATABASE_URL (projeto novo) e ORIGEM_DATABASE_URL (projeto atual) ou --arquivo <contas.json>."); process.exit(1); }
 if (DESTINO.includes("gdkzyhvqyqucnbwtsryg")) { console.error("PARE: o destino é o projeto da White Stone."); process.exit(1); }
 if (ORIGEM === DESTINO) { console.error("Origem e destino são o mesmo banco."); process.exit(1); }
 
@@ -41,11 +47,24 @@ for (const e of extras) EQUIPE.add(e);
 const emails = [...EQUIPE];
 
 const ssl = (u) => (/localhost|127\.0\.0\.1|host=\//.test(u) ? false : { rejectUnauthorized: false });
-const origem = new pg.Client({ connectionString: ORIGEM, ssl: ssl(ORIGEM) });
+const origem = ARQUIVO ? null : new pg.Client({ connectionString: ORIGEM, ssl: ssl(ORIGEM) });
 const destino = new pg.Client({ connectionString: DESTINO, ssl: ssl(DESTINO) });
-await origem.connect();
+if (origem) {
+  await origem.connect();
+  await origem.query("set default_transaction_read_only = on"); // garantia: nada é escrito no projeto atual
+}
 await destino.connect();
-await origem.query("set default_transaction_read_only = on"); // garantia: nada é escrito no projeto atual
+
+/** Lê o resultado da consulta exportar-contas.sql (aceita o JSON puro ou entre aspas, como alguns editores copiam). */
+function lerArquivoContas(caminho) {
+  let bruto = readFileSync(caminho, "utf8").replace(/^\uFEFF/, "").trim();
+  if (!bruto) throw new Error(`o arquivo ${caminho} está vazio: cole nele a célula contas_mafuz`);
+  let dado = JSON.parse(bruto);
+  if (typeof dado === "string") dado = JSON.parse(dado);
+  if (dado && dado.contas_mafuz) dado = typeof dado.contas_mafuz === "string" ? JSON.parse(dado.contas_mafuz) : dado.contas_mafuz;
+  if (!dado || !Array.isArray(dado.users)) throw new Error("arquivo sem a lista de contas (users)");
+  return dado;
+}
 
 const colunas = async (tabela) =>
   (await destino.query(
@@ -97,19 +116,31 @@ async function copiarPublico(tabela, linhas, conflito = "do nothing") {
 }
 
 try {
-  const ligados = await idsLigadosMafuz();
-  for (const e of ligados.emails) if (!emails.includes(e)) emails.push(e);
-  const usuarios = (await origem.query(
-    "select * from auth.users where (lower(email) = any($1) or id = any($2::uuid[])) and deleted_at is null",
-    [emails, ligados.ids],
-  )).rows;
+  let ligados, usuarios, identidades, perfis, papeis;
+  if (ARQUIVO) {
+    const d = lerArquivoContas(ARQUIVO);
+    ligados = { ag: d.agencia || null, ids: [], emails: [] };
+    usuarios = d.users.filter((u) => !u.deleted_at);
+    const doArquivo = new Set(usuarios.map((u) => u.id));
+    identidades = (d.identities || []).filter((i) => doArquivo.has(i.user_id));
+    perfis = (d.profiles || []).filter((p) => doArquivo.has(p.user_id));
+    papeis = (d.user_roles || []).filter((r) => doArquivo.has(r.user_id) && ["agency", "super_admin", "broker", "buyer"].includes(String(r.role)));
+  } else {
+    ligados = await idsLigadosMafuz();
+    for (const e of ligados.emails) if (!emails.includes(e)) emails.push(e);
+    usuarios = (await origem.query(
+      "select * from auth.users where (lower(email) = any($1) or id = any($2::uuid[])) and deleted_at is null",
+      [emails, ligados.ids],
+    )).rows;
+    const idsOrigem = usuarios.map((u) => u.id);
+    identidades = idsOrigem.length ? (await origem.query("select * from auth.identities where user_id = any($1)", [idsOrigem])).rows : [];
+    perfis = idsOrigem.length ? (await origem.query("select * from public.profiles where user_id = any($1)", [idsOrigem]).catch(() => ({ rows: [] }))).rows : [];
+    // Só os papéis da MAFUZ (nunca papéis de outra plataforma).
+    papeis = idsOrigem.length
+      ? (await origem.query("select * from public.user_roles where user_id = any($1) and role::text in ('agency','super_admin','broker','buyer')", [idsOrigem]).catch(() => ({ rows: [] }))).rows
+      : [];
+  }
   const ids = usuarios.map((u) => u.id);
-  const identidades = ids.length ? (await origem.query("select * from auth.identities where user_id = any($1)", [ids])).rows : [];
-  const perfis = ids.length ? (await origem.query("select * from public.profiles where user_id = any($1)", [ids]).catch(() => ({ rows: [] }))).rows : [];
-  // Só os papéis da MAFUZ (nunca papéis de outra plataforma).
-  const papeis = ids.length
-    ? (await origem.query("select * from public.user_roles where user_id = any($1) and role::text in ('agency','super_admin','broker','buyer')", [ids]).catch(() => ({ rows: [] }))).rows
-    : [];
 
   await destino.query("begin");
   const nU = await copiar("users", usuarios);
@@ -142,6 +173,6 @@ try {
   console.error("\nNada foi gravado. Erro:", e.message);
   process.exitCode = 1;
 } finally {
-  await origem.end();
+  if (origem) await origem.end();
   await destino.end();
 }

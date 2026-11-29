@@ -99,6 +99,38 @@ try {
   assert.equal(de_novo.status, 0, de_novo.stderr);
   assert.match(de_novo.stdout, /4 encontradas, 0 novas/, "rodar de novo não duplica");
   console.log("ok - senhas, ids, identidades, papéis e perfis preservados; White Stone fora; idempotente");
+
+  // Sem a senha do banco atual: consulta de exportação (SQL Editor) + importação por arquivo.
+  const { readFileSync, writeFileSync, mkdtempSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const sql = readFileSync(new URL("../mafuz-proprio/exportar-contas.sql", import.meta.url), "utf8");
+  const exportado = (await origem.db.query(sql)).rows[0].contas_mafuz;
+  const arq = join(mkdtempSync(join(tmpdir(), "mafuz-")), "contas-mafuz.json");
+  // Como o SQL Editor copia: o JSON da célula, às vezes entre aspas.
+  writeFileSync(arq, JSON.stringify(JSON.stringify(exportado)));
+  const limpo = await servidor(55434, `
+create function public.nova_conta() returns trigger language plpgsql as $$ begin insert into public.profiles(user_id, full_name, phone, email) values (new.id, '', '', new.email) on conflict do nothing; return new; end $$;
+create trigger nova_conta after insert on auth.users for each row execute function public.nova_conta();
+`);
+  try {
+    const porArquivo = await new Promise((ok) => {
+      const p = spawn(process.execPath, [SCRIPT, "--arquivo", arq], { env: { ...process.env, ORIGEM_DATABASE_URL: "", DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:55434/postgres" } });
+      let stdout = "", stderr = "";
+      p.stdout.on("data", (d) => (stdout += d)); p.stderr.on("data", (d) => (stderr += d));
+      p.on("close", (status) => ok({ status, stdout, stderr }));
+    });
+    assert.equal(porArquivo.status, 0, porArquivo.stderr + porArquivo.stdout);
+    const contas2 = (await limpo.db.query("select email, encrypted_password from auth.users order by email")).rows;
+    assert.deepEqual(contas2.map((c) => c.email), ["adm@mafuz.com.br", "corretor.novo@gmail.com", "fernando@mafuz.com.br", "pinho4934@gmail.com"]);
+    for (const c of contas2) assert.ok(bcrypt.compareSync(senhas[c.email], c.encrypted_password), `senha de ${c.email} (arquivo)`);
+    const papeis2 = (await limpo.db.query("select role from public.user_roles order by role")).rows.map((x) => x.role);
+    assert.deepEqual(papeis2, ["agency", "broker", "broker", "super_admin"]);
+    assert.equal((await limpo.db.query("select full_name from public.profiles where user_id = $1", [ids.marcella])).rows[0].full_name, "Marcella Pinho");
+    console.log("ok - exportação pelo SQL Editor + importação por arquivo: mesmas senhas, papéis e perfis");
+  } finally {
+    await limpo.srv.stop();
+  }
 } finally {
   await origem.srv.stop();
   await destino.srv.stop();
