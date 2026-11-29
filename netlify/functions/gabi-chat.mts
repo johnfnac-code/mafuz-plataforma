@@ -25,10 +25,10 @@ import {
   type Achado, type Criterios, type Linha,
 } from "../shared/gabiBusca";
 
-const SUPABASE_URL = (process.env.SUPABASE_URL || "https://gdkzyhvqyqucnbwtsryg.supabase.co").replace(/\/$/, "");
+const SUPABASE_URL = (process.env.SUPABASE_URL || "https://ejgoarzyolblepjgpvil.supabase.co").replace(/\/$/, "");
 const SUPABASE_ANON =
   process.env.SUPABASE_ANON_KEY ||
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdka3p5aHZxeXF1Y25id3RzcnlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTQ2MDIsImV4cCI6MjA5NDE5MDYwMn0.RzOavqQyG_oKKZHDX7VovXMxkPNuyNEjkB_5dAVpTQg";
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVqZ29hcnp5b2xibGVwamdwdmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDcyMzYsImV4cCI6MjExMTM4MzIzNn0.QPFsWx6r379XASo05EnE7HeY7KKW0Rrp3AJmY1cdMXw";
 const MODELO = process.env.OPENAI_MODEL || "gpt-5.4-mini";
 const WHATSAPP = "(31) 3157-8732";
 const ORIGENS = [/^https:\/\/(www\.)?mafuzimoveisdeluxo\.com$/, /^https:\/\/(www\.)?mafuz\.site$/, /^https:\/\/[a-z0-9-]+(--[a-z0-9-]+)?\.netlify\.app$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];

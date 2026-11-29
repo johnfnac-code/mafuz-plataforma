@@ -7,10 +7,10 @@
  * pública do site, e fica em cache por 1 hora na CDN da Netlify.
  */
 
-const SUPABASE_URL = (process.env.SUPABASE_URL || "https://gdkzyhvqyqucnbwtsryg.supabase.co").replace(/\/$/, "");
+const SUPABASE_URL = (process.env.SUPABASE_URL || "https://ejgoarzyolblepjgpvil.supabase.co").replace(/\/$/, "");
 const SUPABASE_ANON =
   process.env.SUPABASE_ANON_KEY ||
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdka3p5aHZxeXF1Y25id3RzcnlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTQ2MDIsImV4cCI6MjA5NDE5MDYwMn0.RzOavqQyG_oKKZHDX7VovXMxkPNuyNEjkB_5dAVpTQg";
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVqZ29hcnp5b2xibGVwamdwdmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDcyMzYsImV4cCI6MjExMTM4MzIzNn0.QPFsWx6r379XASo05EnE7HeY7KKW0Rrp3AJmY1cdMXw";
 const SITE = (process.env.SITE_URL || "https://mafuzimoveisdeluxo.com").replace(/\/$/, "");
 const MAX = 20000;
 const LOTE = 1000;

@@ -14,13 +14,14 @@
   node_bundler = "esbuild"
 
 [build.environment]
+  VITE_BACKEND_PROPRIO = "1"
   NODE_VERSION = "20"
   VITE_BRAND = "mafuz"
   # Valores PÚBLICOS do Supabase (a chave "anon" já vai dentro do site no navegador).
   # Nunca coloque aqui service_role, chave do Imoview, OpenAI, Stripe etc.
-  VITE_SUPABASE_URL = "https://gdkzyhvqyqucnbwtsryg.supabase.co"
-  VITE_SUPABASE_PROJECT_ID = "gdkzyhvqyqucnbwtsryg"
-  VITE_SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdka3p5aHZxeXF1Y25id3RzcnlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTQ2MDIsImV4cCI6MjA5NDE5MDYwMn0.RzOavqQyG_oKKZHDX7VovXMxkPNuyNEjkB_5dAVpTQg"
+  VITE_SUPABASE_URL = "https://ejgoarzyolblepjgpvil.supabase.co"
+  VITE_SUPABASE_PROJECT_ID = "ejgoarzyolblepjgpvil"
+  VITE_SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVqZ29hcnp5b2xibGVwamdwdmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDcyMzYsImV4cCI6MjExMTM4MzIzNn0.QPFsWx6r379XASo05EnE7HeY7KKW0Rrp3AJmY1cdMXw"
   # Google Maps (mapa da busca e fichas). Chave de navegador: ela vai
   # dentro do site de qualquer forma. PROTEJA no Google Cloud › Credenciais ›
   # Restrições de aplicativo › Referenciadores HTTP: mafuzimoveisdeluxo.com/*,
@@ -40,7 +41,7 @@
 # Fotos otimizadas (WebP na largura certa) pela CDN de imagens da Netlify.
 # Só os domínios abaixo passam por /.netlify/images (ver src/lib/imagemOtimizada.ts).
 [images]
-  remote_images = ["https://cdn\\.imoview\\.com\\.br/.*", "https://.*\\.imoview\\.com\\.br/.*", "https://gdkzyhvqyqucnbwtsryg\\.supabase\\.co/storage/.*", "https://.*\\.supabase\\.co/storage/.*"]
+  remote_images = ["https://cdn\\.imoview\\.com\\.br/.*", "https://.*\\.imoview\\.com\\.br/.*", "https://ejgoarzyolblepjgpvil\\.supabase\\.co/storage/.*", "https://.*\\.supabase\\.co/storage/.*"]
 
 # Domínio principal (301 de mafuz.site e www) e sitemap dos imóveis: ficam em
 # public/_redirects, que a Netlify lê ANTES deste arquivo (lá está o "pega-tudo"

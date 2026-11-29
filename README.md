@@ -10,7 +10,7 @@ corretores.
 |---|---|
 | Endereço | https://mafuz.site |
 | WhatsApp (Gabi) | **+55 31 97537-7934** · `src/lib/brand.ts` |
-| Carteira | Supabase `gdkzyhvqyqucnbwtsryg`, sincronizada com o Imoview |
+| Carteira | Supabase `ejgoarzyolblepjgpvil`, sincronizada com o Imoview |
 | Publicação | Netlify, automática a cada push na `main` |
 | Versão | 2.2 · home nova, modo escuro, Anuncie na Mafuz com fotos, Google Agenda |
 

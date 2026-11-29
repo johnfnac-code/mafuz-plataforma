@@ -12,9 +12,9 @@ jobs:
     env:
       VITE_BRAND: mafuz
       # Valores públicos do Supabase (os mesmos do netlify.toml)
-      VITE_SUPABASE_URL: https://gdkzyhvqyqucnbwtsryg.supabase.co
-      VITE_SUPABASE_PROJECT_ID: gdkzyhvqyqucnbwtsryg
-      VITE_SUPABASE_PUBLISHABLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdka3p5aHZxeXF1Y25id3RzcnlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTQ2MDIsImV4cCI6MjA5NDE5MDYwMn0.RzOavqQyG_oKKZHDX7VovXMxkPNuyNEjkB_5dAVpTQg
+      VITE_SUPABASE_URL: https://ejgoarzyolblepjgpvil.supabase.co
+      VITE_SUPABASE_PROJECT_ID: ejgoarzyolblepjgpvil
+      VITE_SUPABASE_PUBLISHABLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVqZ29hcnp5b2xibGVwamdwdmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDcyMzYsImV4cCI6MjExMTM4MzIzNn0.QPFsWx6r379XASo05EnE7HeY7KKW0Rrp3AJmY1cdMXw
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -59,6 +59,13 @@ await destino.connect();
 function lerArquivoContas(caminho) {
   let bruto = readFileSync(caminho, "utf8").replace(/^\uFEFF/, "").trim();
   if (!bruto) throw new Error(`o arquivo ${caminho} está vazio: cole nele a célula contas_mafuz`);
+  // CSV baixado do SQL Editor (Export › Download CSV): cabeçalho "contas_mafuz" + uma célula entre aspas.
+  if (/^"?contas_mafuz"?\s*\r?\n/.test(bruto)) {
+    let celula = bruto.replace(/^"?contas_mafuz"?\s*\r?\n/, "").trim();
+    if (celula.startsWith('"') && celula.endsWith('"')) celula = celula.slice(1, -1).replace(/""/g, '"');
+    bruto = celula;
+  }
+  if (!/^[\[{"]/.test(bruto)) throw new Error("o arquivo não tem o resultado da consulta (célula contas_mafuz)");
   let dado = JSON.parse(bruto);
   if (typeof dado === "string") dado = JSON.parse(dado);
   if (dado && dado.contas_mafuz) dado = typeof dado.contas_mafuz === "string" ? JSON.parse(dado.contas_mafuz) : dado.contas_mafuz;
