@@ -170,14 +170,14 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .pin-place.near .lbl, .pin-place:hover .lbl { opacity: 1; }
 .pin-place .cnt { position: absolute; left: 8px; top: -18px; background: #fff; color: var(--ink); font-size: 10px; font-weight: 700; border-radius: 999px; padding: 1px 5px; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
 .pin-imv { transform-origin: 50% 100%; }
-.pin-imv .stem { position: absolute; left: -1px; bottom: 0; width: 2px; height: 34px; background: linear-gradient(to top, rgba(255,255,255,0), #fff); }
-.pin-imv .foot { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.28), 0 0 18px 4px rgba(255,255,255,.45); }
+.pin-imv .stem { position: absolute; left: -1px; bottom: 0; width: 2px; height: 34px; background: linear-gradient(to top, rgba(34,224,122,0), #22e07a); }
+.pin-imv .foot { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #22e07a; box-shadow: 0 0 0 4px rgba(34,224,122,.3), 0 0 18px 4px rgba(34,224,122,.5); }
 .pin-imv .tag { position: absolute; bottom: 34px; left: 0; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; padding: 6px 11px 6px 7px;
-  border-radius: 999px; background: var(--ink); color: #fff; font-weight: 600; font-size: 12.5px; white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,.4);
+  border-radius: 999px; background: #0a9f4c; color: #fff; font-weight: 600; font-size: 12.5px; white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,.4);
   transition: transform .3s var(--ease), background .2s; }
 .pin-imv .tag .w { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; color: #fff; }
 .pin-imv .tag .approx { font-weight: 500; opacity: .7; font-size: 11px; }
-.pin-imv:hover .tag, .pin-imv.sel .tag { transform: translateX(-50%) scale(1.08); background: #000; }
+.pin-imv:hover .tag, .pin-imv.sel .tag { transform: translateX(-50%) scale(1.08); background: #07803d; }
 .pin-imv.sel .tag { outline: 2px solid #fff; }
 .pin-imv.far .tag { font-size: 11px; padding: 4px 9px 4px 5px; }
 .pin-bairro { pointer-events: none; }

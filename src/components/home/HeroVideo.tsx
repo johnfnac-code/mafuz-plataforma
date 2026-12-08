@@ -5,7 +5,7 @@ import poster from "@/assets/hero-mafuz.jpg";
 
 /**
  * Abertura da home: o filme em tela cheia e as três frases da casa, trocando
- * devagar com desfoque. Nada de botões nem textos de apoio: a busca vem logo
+ * com um fade curto, em serifada clássica. Nada de botões nem textos de apoio: a busca vem logo
  * abaixo, subindo sobre o vídeo.
  *
  * O vídeo tenta, em ordem: VITE_HERO_VIDEO_URL, /hero-mafuz.mp4 (servido pelo
@@ -59,11 +59,11 @@ const HeroVideo = () => {
           <AnimatePresence mode="wait">
             <motion.h1
               key={frase}
-              initial={{ opacity: 0, y: 14, filter: "blur(10px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -14, filter: "blur(10px)" }}
-              transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute max-w-[16ch] font-italico text-[2.6rem] font-light italic leading-[1.02] tracking-[0.005em] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.25)] [text-wrap:balance] sm:max-w-none sm:text-6xl lg:text-7xl xl:text-[5.2rem]"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute max-w-[18ch] font-elegante text-[2rem] font-normal leading-[1.08] tracking-[0.01em] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.3)] [text-wrap:balance] sm:max-w-none sm:text-[2.8rem] lg:text-[3.3rem]"
             >
               {FRASES[frase]}
             </motion.h1>

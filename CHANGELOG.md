@@ -21,6 +21,21 @@
 - **Gabi IA do site:** um card por imóvel (cadastros repetidos no Imoview saíam duas vezes), cobertura e lote pedidos casam com o tipo do banco, bairro e cidade escritos certo, nunca indica corretor.
 - **MAFUZ Earth:** logo na intro e no painel, busca de local fixa no topo e visível, entrada não trava mais esperando a permissão de localização.
 - Guia de publicação: `docs/PUBLICAR-2.12.md` (Netlify, variáveis, Railway e ManyChat).
+- **Primeiro acesso sem espera:** quem se cadastra e informa nome e WhatsApp entra no painel na hora, como corretor. Não existe mais "aguardando aprovação". Migração `20261208150000_mafuz_acesso_imediato.sql` aplicada.
+- **Gabi no servidor novo:** o site aponta para `mafuz-gabi-railway-production.up.railway.app`.
+- **Refino da Gabi IA:** fechado por padrão, numa linha "Refinar a busca" que abre e fecha; respostas em texto curto.
+- **Mapa:** pins e grupos em verde vivo; o filtro cinza do mapa vale só para o fundo, não para os pins. Nota MFI saiu do pin.
+- **Refino da Gabi IA:** só refaz a busca quando as 3 perguntas têm resposta (envio automático) ou no "Aplicar"; diferenciais aceitam várias opções.
+- **Login:** abre sempre em "Equipe MAFUZ"; o modo cliente entra com código enviado pela equipe.
+- **Navbar:** Imóveis · Anunciar · Calculadora · Mapa · logo · Gabi IA · Sobre nós · Minha conta · tema.
+- **Home:** chat da Gabi no hero limpo, sem ícone genérico; frases em serifada Cormorant Garamond; saíram a rolagem lenta e o cursor customizado.
+- **Imóveis:** filtros rápidos abaixo da busca (Comprar, Alugar, tipos, Valor, Quartos, Mais filtros).
+- **Página do imóvel:** galeria com setas, miniaturas e faixa de medidas; ficha técnica, valores e "Agendar visita" pelo WhatsApp.
+- **Agendamento só pelo WhatsApp:** saiu o seletor de data e hora em todos os pontos. Comparador restaura a seleção e sugere imóveis parecidos.
+- **Calculadora e Anunciar:** cabem numa tela, com etapas na lateral.
+- **Sobre nós:** narrativa com rolagem: a chave da MAFUZ gira com a história, entra na fechadura e a porta abre para o filme da casa.
+- **MAFUZ Earth:** aba privada da equipe (admin, imobiliária e corretor); cliente e visitante não abrem /earth. Pins dos imóveis em verde.
+- **Studio:** camada de passeio (tour 360 e tour 3D) desativada temporariamente; imagem e vídeo seguem.
 
 ## 2.11.0 · 27/11/2026 · Leads do Imoview com corretor, domínio principal e banco próprio pronto
 

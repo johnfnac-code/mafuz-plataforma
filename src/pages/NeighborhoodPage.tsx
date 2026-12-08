@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { linkGabi as linkGabiVisita, msgVisita } from "@/lib/mensagensGabi";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, MapPin, TrendingUp, Home, Sparkles, Eye, Calendar, MessageCircle } from "lucide-react";
@@ -68,7 +69,7 @@ const NeighborhoodPage = () => {
 
   const handleScheduleClick = () => {
     trackNeighborhoodEvent(neighborhood.slug, "schedule_visit");
-    navigate("/contato");
+    window.open(linkGabiVisita(msgVisita(null)), "_blank", "noopener,noreferrer");
   };
   const handleWhatsAppClick = () => {
     trackNeighborhoodEvent(neighborhood.slug, "lead", { channel: "whatsapp" });

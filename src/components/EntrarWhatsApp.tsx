@@ -59,7 +59,7 @@ const EntrarWhatsApp = ({ salvar, onEntrou }: { salvar?: string | null; onEntrou
   return (
     <div>
       <p className="text-sm leading-relaxed text-muted-foreground">
-        Favoritos, alerta de imóveis novos e visitas marcadas com a Gabi. Sem senha: você recebe um código no seu WhatsApp.
+        Acesso exclusivo para clientes da MAFUZ. Sem senha: a equipe envia um código de acesso para o seu WhatsApp.
       </p>
       {salvar && <p className="mt-4 border-l-2 border-foreground pl-3 text-sm">Entre para salvar o imóvel que você escolheu.</p>}
       {etapa === "fone" ? (
@@ -89,7 +89,7 @@ const EntrarWhatsApp = ({ salvar, onEntrou }: { salvar?: string | null; onEntrou
             className="group flex h-14 w-full items-center justify-center gap-3 bg-foreground font-display text-[11px] uppercase tracking-[0.26em] text-background transition-colors hover:bg-graphite disabled:opacity-60"
           >
             {enviando ? <Loader2 className="h-4 w-4 animate-spin" /> : <IconeWhatsApp size={16} />}
-            {enviando ? "Enviando" : "Receber código no WhatsApp"}
+            {enviando ? "Enviando" : "Receber código da equipe"}
           </button>
         </form>
       ) : (

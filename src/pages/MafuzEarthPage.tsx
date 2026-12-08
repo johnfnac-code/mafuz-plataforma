@@ -7,7 +7,8 @@ import { chaveDoEarth, montarConfigEarth } from "@/lib/earthConfig";
 /**
  * MAFUZ Earth (acesso demo). O simulador 3D do mundo real da Windoor, adaptado
  * à MAFUZ e ligado ao estoque real: cada imóvel publicado com coordenadas vira
- * um pin. Só abre para quem está logado; o app em /earth/ não inicia sozinho
+ * um pin. Aba privada da equipe: só abre para administradores, imobiliária e
+ * corretores logados (nunca para clientes nem visitantes); o app em /earth/ não inicia sozinho
  * (a chave do Google, o catálogo e a sessão vêm desta página).
  *
  * É uma demonstração: a versão completa (passeio pelos imóveis, agenda e
@@ -18,23 +19,25 @@ declare global {
 }
 
 export default function MafuzEarthPage() {
-  const { user, loading } = useAuth();
+  const { user, loading, roles, rolesLoading } = useAuth();
+  const equipe = ["super_admin", "agency", "broker"].some((r) => roles.includes(r as never));
   const { pathname } = useLocation();
   const token = useRef<string>("");
   const [pronto, setPronto] = useState(false);
   const chave = chaveDoEarth();
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || !equipe) return;
     let vivo = true;
     supabase.auth.getSession().then(({ data }) => { token.current = data.session?.access_token || ""; if (vivo) setPronto(true); });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { token.current = s?.access_token || ""; });
     window.__MAFUZ_EARTH__ = montarConfigEarth(() => token.current);
     return () => { vivo = false; sub.subscription.unsubscribe(); delete window.__MAFUZ_EARTH__; };
-  }, [user, chave]);
+  }, [user, equipe, chave]);
 
-  if (loading) return <div className="grid h-screen place-items-center bg-black text-xs uppercase tracking-[0.3em] text-white/60">Carregando</div>;
+  if (loading || (user && rolesLoading && roles.length === 0)) return <div className="grid h-screen place-items-center bg-black text-xs uppercase tracking-[0.3em] text-white/60">Carregando</div>;
   if (!user) return <Navigate to={`/login?redirect=${encodeURIComponent(pathname)}`} replace />;
+  if (!equipe) return <Navigate to="/painel" replace />;
 
   return (
     <div className="fixed inset-0 bg-black">

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400;1,6..96,500&family=Jost:wght@200;300;400;500&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400;1,6..96,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@200;300;400;500&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -663,8 +663,8 @@ html.lenis, html.lenis body { height: auto; }
 .cerebro-md th[align="right"], .cerebro-md td[align="right"] { text-align: right; }
 
 /* Mapas na paleta MAFUZ: monocromático no claro, grafite no escuro. */
-.mapa-mafuz .gm-style > div:first-child { filter: grayscale(1) contrast(1.06) brightness(1.03) sepia(0.05); }
-html.dark .mapa-mafuz .gm-style > div:first-child { filter: grayscale(1) invert(0.9) contrast(0.92) brightness(0.95); }
+.mapa-mafuz .gm-style > div:first-child > div:first-child { filter: grayscale(1) contrast(1.06) brightness(1.03) sepia(0.05); }
+html.dark .mapa-mafuz .gm-style > div:first-child > div:first-child { filter: grayscale(1) invert(0.9) contrast(0.92) brightness(0.95); }
 
 /* Card que vira ficha: a foto do card atravessa para a capa do imóvel. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }

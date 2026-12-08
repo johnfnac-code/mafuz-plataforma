@@ -40,6 +40,9 @@ const MODES: { id: Mode; short: string; label: string; desc: string; cost: numbe
   { id: "tour360", short: "Panorâmicas por ambiente", label: "Tour 360", desc: "Panorâmicas por ambiente, ligadas em um passeio.", cost: 6, Icon: Orbit, img: DEMO_IMG.heroApartment },
   { id: "tour3d", short: "Navegável, com planta", label: "Tour 3D", desc: "O imóvel navegável em 3D — por fotos, câmera guiada e planta.", cost: 12, Icon: Box, img: DEMO_IMG.villa },
 ];
+/** Camada de passeio (tour 360 e tour 3D) desativada temporariamente. */
+const PAUSADOS = new Set<Mode>(["tour360", "tour3d"]);
+const AVISO_PAUSA = { title: "Passeio 3D temporariamente desativado", description: "A camada de walkthrough volta em uma próxima etapa. Imagem e vídeo seguem disponíveis." };
 const STEPS: { id: Step; label: string }[] = [
   { id: "origem", label: "Origem" }, { id: "fotos", label: "Fotos" }, { id: "ajustes", label: "Ajustes" }, { id: "resultado", label: "Resultado" },
 ];
@@ -291,7 +294,7 @@ const MafuzStudio = () => {
   }, [enh]);
 
   const reset = () => { setPreview(false); setPublicado(false); setSalvo(false); setMode(null); setStep("origem"); setProp(null); setUploads([]); setSelected([]); setPlan(null); setResult(null); setGenError(null); };
-  const pick = (id: Mode) => { reset(); setMode(id); setView("criar"); };
+  const pick = (id: Mode) => { if (PAUSADOS.has(id)) { toast(AVISO_PAUSA); return; } reset(); setMode(id); setView("criar"); };
   const onFiles = (files: FileList | null, target: "photos" | "plan") => {
     if (!files?.length) return;
     const urls = Array.from(files).map((f) => URL.createObjectURL(f));
@@ -302,7 +305,9 @@ const MafuzStudio = () => {
     const t = text.trim();
     if (!t && !attach.length) return;
     const lower = t.toLowerCase();
-    const md: Mode = /360|panor[aâ]m/.test(lower) ? "tour360" : /\b3d\b|maquete|dollhouse|tour/.test(lower) ? "tour3d" : /v[ií]deo|reels|filme|clipe|stories/.test(lower) ? "video" : "image";
+    const md0: Mode = /360|panor[aâ]m/.test(lower) ? "tour360" : /\b3d\b|maquete|dollhouse|tour/.test(lower) ? "tour3d" : /v[ií]deo|reels|filme|clipe|stories/.test(lower) ? "video" : "image";
+    if (PAUSADOS.has(md0)) { toast(AVISO_PAUSA); return; }
+    const md: Mode = md0;
     const found = catalog.find((p) => { const bairro = p.location.split(",")[0].toLowerCase(); return bairro.length > 3 && lower.includes(bairro); }) ?? null;
     const ratio = /vertical|reels|stories|9:16/.test(lower) ? "9:16" : /quadrad|feed|1:1/.test(lower) ? "1:1" : "16:9";
     const dur = Number(/(15|30|60)\s*(s|seg)/.exec(lower)?.[1] ?? 30);
@@ -470,7 +475,7 @@ const MafuzStudio = () => {
                   tags={[]}
                   title={<span className="font-editorial block text-center text-[22px] font-normal tracking-normal md:text-[24px]">Gere uma experiência</span>}
                   icons={opts.slice(0, 6).map((o, i) => ({
-                    label: `${o.l} · ${o.k === "image" ? "cota diária" : o.k === "planta" ? "esboço no navegador" : "em breve"}`,
+                    label: `${o.l} · ${o.k === "image" ? "cota diária" : o.k === "planta" ? "esboço no navegador" : PAUSADOS.has(o.k as Mode) ? "desativado temporariamente" : "em breve"}`,
                     onSelect: o.go,
                     node: (
                       <span className="relative block h-full w-full">
@@ -496,7 +501,7 @@ const MafuzStudio = () => {
                       <div className="flex h-8 items-center gap-1">
                         <label className="grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/60 hover:bg-foreground/[0.06]" aria-label="Anexar fotos" title="Anexar fotos"><Plus className="h-4 w-4" /><input type="file" accept="image/*" multiple className="hidden" onChange={(e) => { const f = e.target.files; if (f?.length) setAttach((x) => [...x, ...Array.from(f).map((y) => URL.createObjectURL(y))]); e.target.value = ""; }} /></label>
                         <input value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Descreva o que você quer criar" placeholder="Tour 3D do apartamento no Sion, mobília clara" className="h-full min-w-0 flex-1 border-0 bg-transparent text-[12.5px] md:!text-[12.5px] text-foreground shadow-none outline-none ring-0 placeholder:text-muted-foreground focus:outline-none focus-visible:ring-0" />
-                        <button type="button" onClick={() => { setMode("tour3d"); setCamera(true); }} className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-foreground/60 hover:bg-foreground/[0.06]" title="Capturar com a câmera" aria-label="Capturar com a câmera"><Camera className="h-3.5 w-3.5" /></button>
+                        <button type="button" onClick={() => toast(AVISO_PAUSA)} className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-foreground/60 hover:bg-foreground/[0.06]" title="Capturar com a câmera" aria-label="Capturar com a câmera"><Camera className="h-3.5 w-3.5" /></button>
                         <button type="submit" disabled={!draft.trim() && !attach.length} className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-foreground px-3 text-[11.5px] font-semibold text-background transition-opacity disabled:opacity-40"><Sparkles className="h-3.5 w-3.5" />Criar</button>
                       </div>
                     </form>

@@ -25,6 +25,8 @@ export default {
         serif: ["Jost", "Futura", "Century Gothic", "system-ui", "sans-serif"],
         // Itálico de acento (frases da abertura, assinaturas): Bodoni Moda, alto contraste de moda e joalheria.
         italico: ["\"Bodoni Moda\"", "\"Didot\"", "\"Bodoni 72\"", "Georgia", "serif"],
+        // Serifada clássica (estilo Times), para frases e títulos editoriais.
+        elegante: ["\"Cormorant Garamond\"", "\"Times New Roman\"", "Times", "serif"],
       },
       colors: {
         // Estados do painel (src/index.css): text-ok, bg-atencao/10, border-info/30...

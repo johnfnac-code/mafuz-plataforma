@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Menu, UserRound, X } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
 import FocusModeToggle from "@/components/FocusModeToggle";
-import ScheduleVisitModal from "@/components/ScheduleVisitModal";
+import { linkGabi, msgVisita } from "@/lib/mensagensGabi";
 import { useAuth } from "@/contexts/AuthContext";
 import { BRAND_AI_NAME, MAFUZ_FACTS } from "@/lib/brand";
 
@@ -12,20 +12,21 @@ import { BRAND_AI_NAME, MAFUZ_FACTS } from "@/lib/brand";
  * Navegação da MAFUZ.
  *
  * O monograma com MAFUZ embaixo fica no centro e é o botão de início.
- * Esquerda: Minha conta, Gabi IA, Mapa e Calculadora. Direita: Anuncie, Imóveis, Sobre nós e o tema.
+ * Esquerda: Imóveis, Anunciar, Calculadora e Mapa. Direita: Gabi IA, Sobre nós, Minha conta e o tema.
+ * Agendar visita (menu do celular) abre direto o WhatsApp.
  * Sobre o vídeo da home a barra nasce transparente; ao rolar, ganha fundo e fio.
  */
 
-type Item = { label: string; to?: string; acao?: "agendar" };
+type Item = { label: string; to?: string; href?: string };
 
-const ESQUERDA_FIXA: Item[] = [
-  { label: BRAND_AI_NAME, to: "/mercado" },
-  { label: "Mapa", to: "/buscar" },
-  { label: "Calculadora", to: "/calculadora" },
-];
-const DIREITA: Item[] = [
-  { label: "Anuncie", to: "/venda-seu-imovel" },
+const ESQUERDA: Item[] = [
   { label: "Imóveis", to: "/imoveis" },
+  { label: "Anunciar", to: "/venda-seu-imovel" },
+  { label: "Calculadora", to: "/calculadora" },
+  { label: "Mapa", to: "/buscar" },
+];
+const DIREITA_FIXA: Item[] = [
+  { label: BRAND_AI_NAME, to: "/mercado" },
   { label: "Sobre nós", to: "/sobre" },
 ];
 
@@ -34,7 +35,6 @@ const Navbar = () => {
   const { user } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [showSchedule, setShowSchedule] = useState(false);
 
   const overHero = location.pathname === "/" && !scrolled && !open;
 
@@ -58,7 +58,7 @@ const Navbar = () => {
   // Visitante: tela de entrada com a escolha entre cliente (WhatsApp) e equipe (administração ou corretor).
   const contaLink = user ? "/painel" : "/login";
   const contaRotulo = "Minha conta";
-  const ESQUERDA: Item[] = [{ label: contaRotulo, to: contaLink }, ...ESQUERDA_FIXA];
+  const DIREITA: Item[] = [...DIREITA_FIXA, { label: contaRotulo, to: contaLink }];
 
   const linkClasse = (ativo = false) =>
     `nav-link relative inline-flex h-10 items-center whitespace-nowrap font-display text-[11px] uppercase tracking-[0.22em] transition-opacity ${tone} ${
@@ -66,11 +66,7 @@ const Navbar = () => {
     }`;
 
   const renderItem = (i: Item) =>
-    i.acao === "agendar" ? (
-      <button key={i.label} type="button" onClick={() => setShowSchedule(true)} className={linkClasse()}>
-        {i.label}
-      </button>
-    ) : (
+    (
       <NavLink key={i.label} to={i.to!} className={({ isActive }) => linkClasse(isActive)}>
         {i.label}
       </NavLink>
@@ -137,20 +133,19 @@ const Navbar = () => {
             className="fixed inset-0 z-40 overflow-y-auto bg-ink px-6 pb-10 pt-24 text-paper lg:hidden"
           >
             <nav className="flex flex-col" aria-label="Menu">
-              {[{ label: "Início", to: "/" }, ...ESQUERDA_FIXA, ...DIREITA, { label: "Agendar visita", acao: "agendar" as const }, { label: contaRotulo, to: contaLink }].map((l, i) => (
+              {([{ label: "Início", to: "/" }, ...ESQUERDA, ...DIREITA_FIXA, { label: "Agendar visita", href: linkGabi(msgVisita(null)) }, { label: contaRotulo, to: contaLink }] as Item[]).map((l, i) => (
                 <motion.div key={l.label} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + 0.05 * i }}>
-                  {l.acao === "agendar" ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOpen(false);
-                        setShowSchedule(true);
-                      }}
+                  {l.href ? (
+                    <a
+                      href={l.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setOpen(false)}
                       className="flex w-full items-baseline justify-between border-b border-white/10 py-5 text-left font-display text-2xl font-extralight uppercase tracking-[0.14em]"
                     >
                       {l.label}
                       <ArrowUpRight className="h-4 w-4 opacity-40" />
-                    </button>
+                    </a>
                   ) : (
                     <Link
                       to={l.to!}
@@ -171,7 +166,6 @@ const Navbar = () => {
         )}
       </AnimatePresence>
 
-      <ScheduleVisitModal isOpen={showSchedule} onClose={() => setShowSchedule(false)} />
     </>
   );
 };

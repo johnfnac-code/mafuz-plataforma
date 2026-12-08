@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { fetchPublishedProperties } from "@/lib/dbProperty";
+import { fetchDbProperty, fetchPublishedProperties, isUuid } from "@/lib/dbProperty";
 import type { Property } from "@/data/properties";
 import { linkGabi } from "@/lib/mensagensGabi";
 import SmartImage from "@/components/SmartImage";
@@ -58,14 +58,36 @@ const Comparador = ({ aberto, onFechar, sugestoes = [] }: { aberto: boolean; onF
   const [resultados, setResultados] = useState<Property[]>([]);
   const [buscando, setBuscando] = useState(false);
   const [escolhendo, setEscolhendo] = useState(false);
+  const [parecidos, setParecidos] = useState<Property[]>([]);
 
   // Recupera o que o visitante já tinha marcado para comparar.
   useEffect(() => {
     if (!aberto) return;
     const ids = lerComparacao();
     const conhecidos = sugestoes.filter((p) => ids.includes(p.id));
-    setEscolhidos((atual) => (atual.length ? atual : conhecidos.slice(0, LIMITE)));
+    // Os que o visitante marcou em outras fichas vêm do banco.
+    const faltam = ids.filter((id) => !conhecidos.some((p) => p.id === id) && isUuid(id)).slice(0, LIMITE);
+    Promise.all(faltam.map((id) => fetchDbProperty(id).catch(() => null))).then((extras) => {
+      const todos = ids.map((id) => [...conhecidos, ...(extras.filter(Boolean) as Property[])].find((p) => p.id === id)).filter(Boolean) as Property[];
+      setEscolhidos((atual) => (atual.length > 1 ? atual : todos.slice(0, LIMITE)));
+    });
   }, [aberto, sugestoes]);
+
+  // Sem busca, a faixa já mostra imóveis parecidos: mesmo bairro e, se faltar, a mesma cidade.
+  useEffect(() => {
+    if (!aberto) return;
+    const base = escolhidos[0] || sugestoes[0];
+    const bairro = (base?.location || "").split(",")[0]?.trim();
+    const termo = bairro || base?.city || "";
+    fetchPublishedProperties({ from: 0, to: 15, filters: termo ? { search: termo } : {} })
+      .then(async ({ items }) => {
+        if (items.length >= 6 || !base?.city) return items;
+        const mais = await fetchPublishedProperties({ from: 0, to: 15, filters: { search: base.city } }).then((r) => r.items).catch(() => []);
+        return [...items, ...mais.filter((m) => !items.some((i) => i.id === m.id))];
+      })
+      .then((items) => setParecidos(items.filter((p) => p.id !== base?.id)))
+      .catch(() => setParecidos([]));
+  }, [aberto, escolhidos[0]?.id, sugestoes]);
 
   useEffect(() => {
     document.documentElement.style.overflow = aberto ? "hidden" : "";
@@ -121,7 +143,7 @@ const Comparador = ({ aberto, onFechar, sugestoes = [] }: { aberto: boolean; onF
     .map((p) => `• ${p.code ? `Código ${p.code}` : p.title} · ${(p.location || "").split(",")[0]} · ${p.price}`)
     .join("\n")}\nPode me ajudar a decidir?`;
 
-  const lista = (busca.trim().length >= 2 ? resultados : sugestoes).filter((p) => !escolhidos.some((x) => x.id === p.id));
+  const lista = (busca.trim().length >= 2 ? resultados : [...sugestoes, ...parecidos]).filter((p) => !escolhidos.some((x) => x.id === p.id));
   // A faixa de escolha aparece sozinha enquanto há menos de 2 imóveis; depois, só quando pedida.
   const mostrarEscolha = escolhendo || escolhidos.length < 2;
 
@@ -146,7 +168,7 @@ const Comparador = ({ aberto, onFechar, sugestoes = [] }: { aberto: boolean; onF
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 28, scale: 0.98 }}
             transition={{ type: "spring", damping: 30, stiffness: 320 }}
-            className="flex max-h-[92dvh] w-full max-w-[920px] flex-col overflow-hidden border border-border bg-background shadow-[0_40px_80px_-30px_hsla(60,3%,7%,0.45)] sm:max-h-[88dvh]"
+            className="flex max-h-[92dvh] w-full max-w-[980px] flex-col overflow-hidden rounded-t-[22px] border border-border bg-background sm:rounded-[22px] shadow-[0_40px_80px_-30px_hsla(60,3%,7%,0.45)] sm:max-h-[88dvh]"
           >
             {/* Cabeçalho */}
             <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
@@ -170,7 +192,7 @@ const Comparador = ({ aberto, onFechar, sugestoes = [] }: { aberto: boolean; onF
                     <div key={i} className="border-b border-l border-border p-2 sm:p-3">
                       {p ? (
                         <div className="group">
-                          <div className="relative aspect-[16/10] overflow-hidden bg-stone">
+                          <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-stone">
                             <SmartImage src={p.image} alt={p.title} wrapperClassName="h-full w-full" className="h-full w-full object-cover" />
                             <button onClick={() => alternar(p)} aria-label={`Tirar ${p.title} da comparação`} className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center bg-background/90 hover:bg-background">
                               <IconeFechar size={11} />
@@ -184,7 +206,7 @@ const Comparador = ({ aberto, onFechar, sugestoes = [] }: { aberto: boolean; onF
                       ) : (
                         <button
                           onClick={() => setEscolhendo(true)}
-                          className="flex aspect-[16/10] w-full flex-col items-center justify-center gap-1 border border-dashed border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+                          className="flex aspect-[16/10] w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
                         >
                           <span className="text-lg leading-none">+</span>
                           <span className="font-display text-[9px] uppercase tracking-[0.2em]">Adicionar</span>
@@ -246,7 +268,7 @@ const Comparador = ({ aberto, onFechar, sugestoes = [] }: { aberto: boolean; onF
                     </div>
                     <div className="mt-2.5 flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:thin]">
                       {lista.length === 0 ? (
-                        <p className="py-3 text-xs text-muted-foreground">{busca.trim().length >= 2 && !buscando ? "Nenhum imóvel com essa busca." : "Busque por código, bairro ou condomínio."}</p>
+                        <p className="py-3 text-xs text-muted-foreground">{busca.trim().length >= 2 && !buscando ? "Nenhum imóvel com essa busca." : "Carregando sugestões parecidas."}</p>
                       ) : (
                         lista.slice(0, 12).map((p) => (
                           <button
@@ -255,7 +277,7 @@ const Comparador = ({ aberto, onFechar, sugestoes = [] }: { aberto: boolean; onF
                             disabled={escolhidos.length >= LIMITE}
                             className="group w-[118px] shrink-0 text-left disabled:opacity-35"
                           >
-                            <span className="relative block aspect-[4/3] overflow-hidden bg-stone">
+                            <span className="relative block aspect-[4/3] overflow-hidden rounded-lg bg-stone">
                               <SmartImage src={p.image} alt={p.title} wrapperClassName="h-full w-full" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                               <span className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center bg-background/90 text-xs">+</span>
                             </span>
@@ -277,14 +299,14 @@ const Comparador = ({ aberto, onFechar, sugestoes = [] }: { aberto: boolean; onF
                   {mostrarEscolha ? "Esconder a escolha" : "Trocar imóveis"}
                 </button>
               ) : (
-                <p className="text-xs text-muted-foreground">Escolha pelo menos 2 imóveis.</p>
+                <p className="text-xs text-muted-foreground">Escolha mais {2 - escolhidos.length} {escolhidos.length === 1 ? "imóvel" : "imóveis"} na faixa acima.</p>
               )}
               <a
                 href={escolhidos.length >= 2 ? linkGabi(mensagem) : undefined}
                 aria-disabled={escolhidos.length < 2}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`inline-flex h-10 items-center gap-2.5 bg-foreground px-5 font-display text-[10px] uppercase tracking-[0.2em] text-background ${escolhidos.length < 2 ? "pointer-events-none opacity-40" : "hover:bg-graphite"}`}
+                className={`inline-flex h-10 items-center gap-2.5 rounded-full bg-foreground px-5 font-display text-[10px] uppercase tracking-[0.2em] text-background ${escolhidos.length < 2 ? "pointer-events-none opacity-40" : "hover:bg-graphite"}`}
               >
                 <IconeWhatsApp size={14} /> Pedir ajuda à Gabi
               </a>

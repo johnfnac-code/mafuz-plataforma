@@ -72,9 +72,9 @@ const AuthPage = () => {
   const [mode, setMode] = useState<"login" | "signup">(searchParamsInit.get("modo") === "signup" ? "signup" : "login");
   // Quem está entrando: cliente (código no WhatsApp) ou equipe (administração ou corretor, com e-mail e senha).
   // O login abre na Equipe: é o caminho de quem usa o painel todos os dias.
-  // Cliente só quando pedido (?perfil=cliente) ou quando veio salvar um imóvel.
+  // Cliente só quando o link pede (?perfil=cliente).
   const [perfil, setPerfil] = useState<"cliente" | "equipe">(
-    searchParamsInit.get("perfil") === "cliente" || searchParamsInit.get("salvar") ? "cliente" : "equipe",
+    searchParamsInit.get("perfil") === "cliente" ? "cliente" : "equipe",
   );
   const [email, setEmail] = useState((searchParamsInit.get("email") || "").trim().toLowerCase());
   const [password, setPassword] = useState("");
@@ -301,9 +301,9 @@ const AuthPage = () => {
             <BrandLogo layout="stacked" className="h-[64px] w-28" />
           </a>
 
-          {/* Cliente | Equipe */}
+          {/* Equipe | Cliente */}
           <div className="grid grid-cols-2 gap-px border border-border bg-border" role="radiogroup" aria-label="Como você quer entrar">
-            {([["cliente", "Sou cliente"], ["equipe", "Equipe MAFUZ"]] as const).map(([k, r]) => (
+            {([["equipe", "Equipe MAFUZ"], ["cliente", "Sou cliente"]] as const).map(([k, r]) => (
               <button
                 key={k}
                 type="button"
@@ -359,7 +359,7 @@ const AuthPage = () => {
           </div>
 
           <h1 className="mt-10 font-display text-3xl font-extralight uppercase tracking-[0.06em]">
-            {mode === "login" ? "Bem-vindo de volta." : searchParams.get("email") ? "Crie sua senha." : searchParams.get("redirect") ? "Crie sua conta." : "Solicite seu acesso."}
+            {mode === "login" ? "Bem-vindo de volta." : searchParams.get("email") ? "Crie sua senha." : "Crie sua conta."}
           </h1>
           {searchParams.get("motivo") === "anuncio" && (
             <p role="status" className="mt-4 border-l-2 border-foreground pl-4 text-sm leading-relaxed text-muted-foreground">
@@ -511,7 +511,7 @@ const AuthPage = () => {
               searchParams.get("redirect") ? (
               <>Já tem conta?{" "}<button type="button" onClick={() => trocarModo("login")} className="text-foreground underline-offset-4 hover:underline">Entrar</button></>
             ) : (
-              <>Se a administração já cadastrou o seu e-mail, o acesso entra na hora. Caso contrário, o pedido vai para a aprovação.</>
+              <>Já tem conta?{" "}<button type="button" onClick={() => trocarModo("login")} className="text-foreground underline-offset-4 hover:underline">Entrar</button></>
             )
             )}
           </p>

@@ -41,13 +41,6 @@ const formatPrice = (v: number) => {
   return `R$ ${(v / 1000).toFixed(0)}K`;
 };
 
-const wsiColor = (score: number) => {
-  if (score >= 85) return "hsl(142, 71%, 45%)";
-  if (score >= 70) return "hsl(40, 5%, 55%)";
-  if (score >= 55) return "hsl(40, 5%, 60%)";
-  return "hsl(0, 70%, 60%)";
-};
-
 // FNV-1a hash p/ jitter determinístico nos imóveis com geocoding APPROXIMATE
 // (centroide do bairro). Sem isso, dezenas de pins compartilham o MESMO
 // pixel e o MarkerClusterer não consegue desempilhar nem no zoom máximo —
@@ -114,6 +107,9 @@ type AdvancedMarkerEl = google.maps.marker.AdvancedMarkerElement;
 // callback ref era inline (`ref={(m) => setMarkerRef(m, p.id)}`). Cada render
 // criava uma nova função → React chamava a antiga com null e a nova com o marker,
 // disparando setMarkers em cascata.
+const PIN_VERDE = "#22e07a";
+const PIN_VERDE_FORTE = "#0a9f4c";
+
 const PriceMarkerItem = ({
   p,
   isActive,
@@ -131,9 +127,10 @@ const PriceMarkerItem = ({
     (m: AdvancedMarkerEl | null) => setMarkerRef(m, p.id),
     [p.id, setMarkerRef],
   );
-  const color = p.wsiScore != null ? wsiColor(p.wsiScore) : "hsl(40,5%,55%)";
-  const bg = isActive ? color : "white";
-  const fg = isActive ? "white" : "#1a1a1a";
+  // Verde vivo: contrasta com o mapa em preto, cinza e branco. Selecionado fica mais escuro.
+  const color = isActive ? PIN_VERDE_FORTE : PIN_VERDE;
+  const bg = color;
+  const fg = isActive ? "#ffffff" : "#04210f";
   return (
     <AdvancedMarker
       position={getMarkerPosition(p)}
@@ -152,7 +149,7 @@ const PriceMarkerItem = ({
           fontWeight: 700,
           whiteSpace: "nowrap",
           boxShadow: "0 2px 10px rgba(0,0,0,0.18)",
-          border: `2px solid ${color}`,
+          border: "2px solid #ffffff",
           cursor: "pointer",
           display: "inline-flex",
           alignItems: "center",
@@ -166,16 +163,10 @@ const PriceMarkerItem = ({
             width: 8,
             height: 8,
             borderRadius: "50%",
-            background: color,
-            boxShadow: `0 0 0 2px ${isActive ? "rgba(255,255,255,.8)" : "#fff"}`,
+            background: isActive ? "#ffffff" : "#04210f",
           }}
         />
         {formatPrice(p.priceValue)}
-        {p.wsiScore != null && (
-          <span style={{ opacity: 0.7, fontWeight: 600, fontSize: 10, marginLeft: 2 }}>
-            ·{p.wsiScore}
-          </span>
-        )}
       </div>
     </AdvancedMarker>
   );
@@ -208,8 +199,8 @@ const PriceMarkers = ({
           const div = document.createElement("div");
           div.innerHTML = `<div style="
             width:${size}px;height:${size}px;border-radius:50%;
-            background: radial-gradient(circle at 30% 30%, hsl(40,5%,68%), hsl(40,5%,48%));
-            color:#1a1a1a;display:flex;align-items:center;justify-content:center;
+            background: radial-gradient(circle at 30% 30%, #4ff59a, ${PIN_VERDE_FORTE});
+            color:#04210f;display:flex;align-items:center;justify-content:center;
             font-weight:700;font-size:${count < 100 ? 13 : 12}px;
             border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.25);
             animation:wsPulse 2.4s ease-in-out infinite;

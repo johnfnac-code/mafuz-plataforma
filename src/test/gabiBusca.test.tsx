@@ -2,7 +2,7 @@
  * Busca da Gabi IA do site: % de combinação, semântica, refinos e a tela.
  */
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import {
   lerCriterios, pontuar, ranquear, montarRefinos, entendido, normalizarSemantica, semCidadeDeReferencia, textoSemantico,
@@ -144,11 +144,34 @@ describe("refinos", () => {
 });
 
 describe("tela", () => {
-  it("cartões de refino mandam a resposta pronta", () => {
+  const REFINOS = [
+    { id: "regiao", pergunta: "Qual região?", opcoes: [{ rotulo: "Sion", mensagem: "Prefiro no Sion" }, { rotulo: "Tanto faz", mensagem: "Tanto faz a região" }] },
+    { id: "desejos", pergunta: "Diferencial?", opcoes: [{ rotulo: "Piscina", mensagem: "Com piscina" }, { rotulo: "Vista", mensagem: "Com vista" }] },
+  ];
+
+  it("refino fecha por padrão e não envia a cada clique", () => {
     const escolher = vi.fn();
-    render(<RefinosGabi refinos={[{ id: "regiao", pergunta: "Qual região?", opcoes: [{ rotulo: "Sion", mensagem: "Prefiro no Sion" }, { rotulo: "Tanto faz", mensagem: "Tanto faz a região" }] }]} onEscolher={escolher} />);
+    render(<RefinosGabi refinos={REFINOS} onEscolher={escolher} pausa={0} />);
+    expect(screen.queryByRole("button", { name: "Sion" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Refinar a busca/ }));
     fireEvent.click(screen.getByRole("button", { name: "Sion" }));
+    expect(escolher).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /Aplicar/ }));
     expect(escolher).toHaveBeenCalledWith("Prefiro no Sion");
+  });
+
+  it("diferenciais aceitam várias opções e tudo respondido envia sozinho", () => {
+    vi.useFakeTimers();
+    const escolher = vi.fn();
+    render(<RefinosGabi refinos={REFINOS} onEscolher={escolher} aberto pausa={500} />);
+    fireEvent.click(screen.getByRole("button", { name: "Sion" }));
+    fireEvent.click(screen.getByRole("button", { name: "Piscina" }));
+    fireEvent.click(screen.getByRole("button", { name: "Vista" }));
+    expect(escolher).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(600); });
+    expect(escolher).toHaveBeenCalledTimes(1);
+    expect(escolher).toHaveBeenCalledWith("Prefiro no Sion. Com piscina e com vista");
+    vi.useRealTimers();
   });
 
   it("resultados mostram o % e o que a Gabi entendeu", () => {

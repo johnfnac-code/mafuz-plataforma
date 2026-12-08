@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
-import { ArrowRight, ArrowUp, Building2, ChevronDown, Home, LandPlot, MapPin, Search, Sparkles, Store, Warehouse, X } from "lucide-react";
-import { MafuzMonogram } from "@/components/BrandLogo";
+import { ArrowRight, Building2, ChevronDown, Home, LandPlot, LayoutGrid, MapPin, Search, Store, Warehouse, X } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { fetchPublishedNeighborhoods, fetchPublishedProperties } from "@/lib/dbProperty";
 import { publicarFiltros } from "@/lib/filtrosHome";
@@ -29,7 +28,7 @@ import {
  */
 
 const TIPOS = [
-  { value: "all", label: "Todos", icon: Sparkles },
+  { value: "all", label: "Todos", icon: LayoutGrid },
   { value: "house", label: "Casa", icon: Home },
   { value: "apartment", label: "Apartamento", icon: Building2 },
   { value: "penthouse", label: "Cobertura", icon: Warehouse },
@@ -477,31 +476,19 @@ const AdvancedSearch = () => {
         ref={console_}
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
         className="mx-auto max-w-[1180px] border border-border bg-card shadow-[var(--shadow-elegant)]"
       >
-        {/* ── Conversa com a Gabi ── */}
-        <form onSubmit={perguntarGabi} className="border-b border-border px-5 pb-5 pt-6 md:px-8 md:pb-7 md:pt-8">
-          <div className="flex items-start gap-4">
-            <span className="relative mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center bg-ink text-paper">
-              <MafuzMonogram className="h-4 w-4" strokeWidth={6} />
-              <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-emerald-500" aria-hidden />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="font-display text-[10px] uppercase tracking-[0.28em] text-muted-foreground">{BRAND_AI_NAME} · online</p>
-              <p className="mt-1.5 min-h-[1.5em] text-[15px] leading-relaxed md:text-base" aria-label={SAUDACAO}>
-                {saudacao}
-                {saudacao.length < SAUDACAO.length && <span className="ml-0.5 inline-block h-4 w-px translate-y-0.5 animate-pulse bg-foreground" />}
-              </p>
-            </div>
-          </div>
-
+        {/* ── Conversa com a Gabi: uma linha só, de ponta a ponta ── */}
+        <form onSubmit={perguntarGabi} className="border-b border-border px-5 pb-5 pt-5 md:px-8 md:pb-6 md:pt-6">
+          <label htmlFor="busca-gabi" className="block text-[15px] leading-relaxed md:text-[17px]" aria-label={SAUDACAO}>
+            <span className="mr-2 font-display text-[10px] uppercase tracking-[0.28em] text-muted-foreground">{BRAND_AI_NAME}</span>
+            {saudacao}
+            {saudacao.length < SAUDACAO.length && <span className="ml-0.5 inline-block h-4 w-px translate-y-0.5 animate-pulse bg-foreground" />}
+          </label>
           <div
-            className={`mt-5 flex items-center gap-3 border bg-background px-4 transition-colors md:ml-14 md:px-5 ${
-              focoGabi ? "border-foreground" : "border-border"
-            }`}
+            className={`mt-4 flex items-center gap-3 border-b transition-colors ${focoGabi ? "border-foreground" : "border-border"}`}
           >
-            <Sparkles className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
             <input
               id="busca-gabi"
               value={pergunta}
@@ -510,21 +497,19 @@ const AdvancedSearch = () => {
               onBlur={() => setFocoGabi(false)}
               placeholder={focoGabi ? "Escreva e aperte Enter" : `${placeholder}${placeholder ? "|" : ""}`}
               aria-label={`Pergunte à ${BRAND_AI_NAME}`}
-              className="h-14 min-w-0 flex-1 bg-transparent text-[15px] placeholder:text-muted-foreground/75 focus:outline-none md:h-16 md:text-base"
+              className="h-14 min-w-0 flex-1 bg-transparent text-[16px] placeholder:text-muted-foreground/70 focus:outline-none md:h-16 md:text-[18px]"
               autoComplete="off"
               enterKeyHint="send"
             />
-            <AnimatePresence>
-              <motion.button
-                type="submit"
-                aria-label={`Enviar para a ${BRAND_AI_NAME}`}
-                disabled={!pergunta.trim()}
-                whileTap={{ scale: 0.92 }}
-                className="flex h-10 w-10 shrink-0 items-center justify-center bg-foreground text-background transition-opacity disabled:opacity-25"
-              >
-                <ArrowUp className="h-4 w-4" />
-              </motion.button>
-            </AnimatePresence>
+            <button
+              type="submit"
+              aria-label={`Enviar para a ${BRAND_AI_NAME}`}
+              disabled={!pergunta.trim()}
+              className="group inline-flex h-10 shrink-0 items-center gap-2 font-display text-[10px] uppercase tracking-[0.24em] text-foreground transition-opacity disabled:opacity-30"
+            >
+              <span className="hidden sm:inline">Perguntar</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-enabled:group-hover:translate-x-1" strokeWidth={1.6} />
+            </button>
           </div>
         </form>
 

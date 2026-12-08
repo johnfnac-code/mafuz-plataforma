@@ -43,7 +43,7 @@ const SolicitarAcessoPage = () => {
     setEnviando(true);
     const { data, error } = await db.rpc("mafuz_solicitar_acesso", { _nome: nome.trim(), _telefone: telefone.replace(/\D/g, ""), _creci: creci.trim() || null });
     setEnviando(false);
-    if (error) return setErro("Não foi possível enviar o pedido. Tente de novo.");
+    if (error) return setErro("Não foi possível liberar o acesso agora. Tente de novo.");
     if (data === "liberado") {
       await refreshRoles();
       navigate("/painel", { replace: true });
@@ -59,7 +59,7 @@ const SolicitarAcessoPage = () => {
           <BrandLogo layout="stacked" className="h-[72px] w-32" />
           <h1 className="mt-6 font-italico text-3xl italic">{aguardando ? "Pedido enviado." : "Acesso da equipe."}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {aguardando ? "A administração da MAFUZ libera o seu acesso. Você recebe um aviso e entra com o mesmo e-mail e senha." : "Só o essencial. Leva menos de um minuto."}
+            {aguardando ? "A administração da MAFUZ libera o seu acesso. Você recebe um aviso e entra com o mesmo e-mail e senha." : "Só o essencial: o painel abre na hora."}
           </p>
         </div>
 
@@ -87,7 +87,7 @@ const SolicitarAcessoPage = () => {
             </label>
             {erro && <p className="border border-red-500/40 bg-red-500/5 px-3 py-2 text-sm">{erro}</p>}
             <button type="submit" disabled={enviando} className="h-12 w-full bg-foreground font-display text-[10px] uppercase tracking-[0.26em] text-background disabled:opacity-40">
-              {enviando ? "Enviando" : "Pedir acesso"}
+              {enviando ? "Entrando" : "Entrar no painel"}
             </button>
           </form>
         )}

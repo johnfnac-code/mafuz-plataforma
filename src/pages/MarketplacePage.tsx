@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Search, SlidersHorizontal, X, Map as MapIcon, Grid3x3, ArrowUpDown, Loader2 } from "lucide-react";
+import { Search, X, Map as MapIcon, ArrowUpDown, Loader2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import PropertyCard from "@/components/PropertyCard";
@@ -9,8 +9,7 @@ import PaginationBar from "@/components/PaginationBar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Badge } from "@/components/ui/badge";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { Property } from "@/data/properties";
 import { fetchPublishedProperties, fetchPublishedNeighborhoods } from "@/lib/dbProperty";
 import SemelhantesBusca from "@/components/SemelhantesBusca";
@@ -22,6 +21,7 @@ import {
   type UnifiedFilters,
 } from "@/lib/propertyFilters";
 import { UnifiedFiltersVertical } from "@/components/filters/UnifiedPropertyFilters";
+import FiltrosRapidos from "@/components/filters/FiltrosRapidos";
 
 const PAGE_SIZE = 24;
 
@@ -35,6 +35,7 @@ const MarketplacePage = () => {
   const [currentPage, setCurrentPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [fetching, setFetching] = useState(false);
+  const [painel, setPainel] = useState(false);
 
   // Distinct neighborhoods (uma vez)
   useEffect(() => {
@@ -87,27 +88,32 @@ const MarketplacePage = () => {
       <Navbar />
 
       {/* Hero / Header */}
-      <section className="pt-24 pb-8 border-b border-border/40 bg-gradient-to-b from-secondary/20 to-background">
+      <section className="pt-24 pb-6 md:pt-28 border-b border-border/40">
         <div className="container px-6 lg:px-12">
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="text-center">
-            <h1 className="font-display text-3xl md:text-5xl text-foreground">Imóveis</h1>
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="flex items-baseline justify-between gap-4">
+            <h1 className="font-display text-3xl font-extralight uppercase tracking-[0.08em] text-foreground md:text-4xl">Imóveis</h1>
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span className="font-semibold tabular-nums text-foreground">{totalCount.toLocaleString("pt-BR")}</span>
+              {totalCount === 1 ? "imóvel" : "imóveis"}
+              {fetching && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground/60" />}
+            </p>
           </motion.div>
 
           {/* Search bar */}
-          <div className="mt-7 flex flex-col md:flex-row gap-3 items-stretch">
+          <div className="mt-6 flex flex-col md:flex-row gap-3 items-stretch">
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 value={filters.search}
                 onChange={(e) => setFilters({ ...filters, search: e.target.value })}
                 placeholder="Buscar por bairro, endereço, código, condomínio…"
-                className="pl-11 h-12 rounded-xl text-base"
+                className="pl-11 h-12 rounded-full text-base"
               />
             </div>
 
             <div className="flex gap-2">
               <Select value={filters.sort} onValueChange={(v) => setFilters({ ...filters, sort: v as UnifiedFilters["sort"] })}>
-                <SelectTrigger className="h-12 rounded-xl w-full sm:w-auto sm:min-w-[180px]">
+                <SelectTrigger className="h-12 rounded-full w-full sm:w-auto sm:min-w-[180px]">
                   <ArrowUpDown className="w-4 h-4 mr-2 text-muted-foreground" />
                   <SelectValue />
                 </SelectTrigger>
@@ -117,28 +123,29 @@ const MarketplacePage = () => {
               </Select>
 
               <Link to="/buscar" className="hidden sm:inline-flex">
-                <Button variant="outline" className="h-12 rounded-xl gap-2">
+                <Button variant="outline" className="h-12 rounded-full gap-2 px-5">
                   <MapIcon className="w-4 h-4" /> Mapa
                 </Button>
               </Link>
             </div>
           </div>
+          <div className="mt-4">
+            <FiltrosRapidos
+              value={filters}
+              onChange={setFilters}
+              onMais={() => setPainel(true)}
+              ativosExtras={[filters.neighborhood !== "all", filters.bathrooms > 0, filters.areaRange[0] > DEFAULT_FILTERS.areaRange[0] || filters.areaRange[1] < DEFAULT_FILTERS.areaRange[1]].filter(Boolean).length}
+            />
+          </div>
         </div>
       </section>
 
       {/* Body: filters + grid */}
-      <section className="container px-6 lg:px-12 py-10">
-        <div className="space-y-6">
-          {/* Filters trigger */}
-          <div className="flex items-center justify-between">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="outline" className="h-10 rounded-none gap-2 text-xs">
-                  <SlidersHorizontal className="w-3.5 h-3.5" />
-                  Filtros
-                  {activeFilterCount > 0 && <Badge className="ml-1">{activeFilterCount}</Badge>}
-                </Button>
-              </SheetTrigger>
+      <section className="container px-6 lg:px-12 py-6">
+        <div className="space-y-4">
+          {/* Painel completo de filtros (aberto por "Mais filtros") */}
+          <div className="flex items-center justify-end">
+            <Sheet open={painel} onOpenChange={setPainel}>
               <SheetContent side="right" className="w-full sm:max-w-md overflow-y-auto">
                 <SheetHeader className="mb-6"><SheetTitle className="font-display text-xl">Filtros</SheetTitle></SheetHeader>
                 <UnifiedFiltersVertical
@@ -150,7 +157,7 @@ const MarketplacePage = () => {
               </SheetContent>
             </Sheet>
             {activeFilterCount > 0 && (
-              <button onClick={reset} className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
+              <button onClick={reset} aria-label="Limpar filtros" className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
                 <X className="w-3 h-3" /> Limpar
               </button>
             )}
@@ -158,17 +165,6 @@ const MarketplacePage = () => {
 
           {/* Results */}
           <div>
-            <div className="flex items-center justify-between mb-6">
-              <p className="text-sm text-muted-foreground flex items-center gap-2">
-                <span className="text-foreground font-semibold">{totalCount}</span>{" "}
-                {totalCount === 1 ? "imóvel encontrado" : "imóveis encontrados"}
-                {fetching && <Loader2 className="w-3.5 h-3.5 animate-spin text-muted-foreground/60" />}
-              </p>
-              <div className="hidden md:flex items-center gap-2 text-muted-foreground">
-                <Grid3x3 className="w-4 h-4" />
-                <span className="text-xs uppercase tracking-wider">Grade</span>
-              </div>
-            </div>
 
             {loading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

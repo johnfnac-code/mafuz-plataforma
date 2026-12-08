@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import PropertyLocationMap from "@/components/PropertyLocationMap";
-import ScheduleVisitModal from "@/components/ScheduleVisitModal";
 import SimilarProperties from "@/components/SimilarProperties";
 import PropertyJsonLd from "@/components/PropertyJsonLd";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
@@ -20,7 +19,7 @@ import { getPropertyById, type Property } from "@/data/properties";
 import { fetchDbProperty, fetchDbPropertyByCodigo, isCodigoImoview, isUuid } from "@/lib/dbProperty";
 import { CONTACT } from "@/lib/contact";
 import { MAFUZ_FACTS } from "@/lib/brand";
-import { linkGabi, msgImovel } from "@/lib/mensagensGabi";
+import { linkGabi, msgImovel, msgVisita } from "@/lib/mensagensGabi";
 import { usePrecoReduzido, useVideoGabi, brl as brlGabi } from "@/lib/gabiPublico";
 import { imagemCdn } from "@/lib/imagemOtimizada";
 import {
@@ -90,7 +89,8 @@ const PropertyDetail = () => {
   const [galeria, setGaleria] = useState<{ aberta: boolean; i: number }>({ aberta: false, i: 0 });
   const [apresentando, setApresentando] = useState(false);
   const [comparando, setComparando] = useState(false);
-  const [agendar, setAgendar] = useState(false);
+  const [foto, setFoto] = useState(0);
+  const [toque, setToque] = useState<number | null>(null);
   const [textoAberto, setTextoAberto] = useState(false);
   const [copiado, setCopiado] = useState(false);
 
@@ -192,7 +192,7 @@ const PropertyDetail = () => {
   const cidade = p.city || "Nova Lima";
   const aluguel = p.listingType === "rent" || p.listingType === "season";
   const medidas = [
-    p.area ? { Icone: IconeArea, valor: `${n(p.area)} m²`, rotulo: "área" } : null,
+    p.area ? { Icone: IconeArea, valor: `${n(p.area)} m²`, rotulo: "área" } : p.landArea ? { Icone: IconeArea, valor: `${n(p.landArea)} m²`, rotulo: "terreno" } : null,
     p.bedrooms ? { Icone: IconeQuartos, valor: String(p.bedrooms), rotulo: p.bedrooms === 1 ? "quarto" : "quartos" } : null,
     p.suites ? { Icone: IconeSuites, valor: String(p.suites), rotulo: p.suites === 1 ? "suíte" : "suítes" } : null,
     p.bathrooms ? { Icone: IconeBanheiros, valor: String(p.bathrooms), rotulo: p.bathrooms === 1 ? "banheiro" : "banheiros" } : null,
@@ -221,7 +221,6 @@ const PropertyDetail = () => {
   ].filter(([, v]) => v) as [string, string][];
 
   const paragrafos = (p.description || "").split(/\n{2,}|\r\n\r\n/).map((t) => t.trim()).filter(Boolean);
-  const textoCurto = paragrafos.length > 2 && !textoAberto ? paragrafos.slice(0, 2) : paragrafos;
 
   const compartilhar = async () => {
     const url = window.location.href;
@@ -238,9 +237,15 @@ const PropertyDetail = () => {
   };
 
   const abrir = (i: number) => setGaleria({ aberta: true, i });
-  const mosaico = fotos.slice(0, 5);
-  const restantes = fotos.length - mosaico.length;
-  const acoes = "flex h-10 items-center gap-2 border border-border px-3.5 font-display text-[10px] uppercase tracking-[0.2em] transition-colors hover:border-foreground";
+  const total = fotos.length;
+  const ir = (d: number) => total > 1 && setFoto((i) => (i + d + total) % total);
+  const nomeUsuario = (user?.user_metadata as { full_name?: string } | undefined)?.full_name;
+  const linkVisita = linkGabi(msgVisita(imovelMsg(p), { nome: nomeUsuario }));
+  const linkConversa = linkGabi(msgImovel(imovelMsg(p), nomeUsuario));
+  const porM2 = p.area && p.priceValue && !aluguel ? brl(p.priceValue / p.area) : "";
+  const vidro = "grid h-10 w-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/55";
+  const rotulo = "font-display text-[10px] uppercase tracking-[0.28em] text-muted-foreground";
+  const descricao = (p.description || "").replace(/\s+/g, " ").trim();
 
   return (
     <div className="min-h-screen bg-background">
@@ -259,283 +264,283 @@ const PropertyDetail = () => {
       />
       <Navbar />
 
-      <main className="mx-auto max-w-[1440px] px-4 pt-24 md:px-8 md:pt-28 lg:px-12">
+      <main className="mx-auto max-w-[1360px] space-y-5 px-3 pb-16 pt-20 sm:px-4 md:px-8 md:pt-[100px]">
         {p.status && p.status !== "published" && (
-          <p className="mb-5 border border-amber-600/30 bg-amber-500/[0.07] px-4 py-3 text-sm">
+          <p className="border border-amber-600/30 bg-amber-500/[0.07] px-4 py-3 text-sm">
             {p.status === "rejected" ? "Anúncio não aprovado: visível só para você." : "Prévia: este anúncio aguarda a aprovação da MAFUZ e ainda não está no ar."}
           </p>
         )}
 
-        {/* Barra de ações */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav aria-label="Caminho" className="flex min-w-0 items-center gap-2 font-display text-[10px] uppercase tracking-[0.26em] text-muted-foreground">
-            <button onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/imoveis"))} className="flex items-center gap-2 hover:text-foreground">
-              <IconeSeta size={13} className="rotate-180" /> Voltar
+        <nav aria-label="Caminho" className="flex min-w-0 items-center gap-2 font-display text-[10px] uppercase tracking-[0.26em] text-muted-foreground">
+          <button onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/imoveis"))} className="flex items-center gap-2 hover:text-foreground">
+            <IconeSeta size={13} className="rotate-180" /> Voltar
+          </button>
+          <span aria-hidden>/</span>
+          <Link to={`/imoveis?q=${encodeURIComponent(bairro)}`} className="truncate hover:text-foreground">{bairro}</Link>
+          {p.code && (
+            <>
+              <span aria-hidden>/</span>
+              <span>Cód. {p.code}</span>
+            </>
+          )}
+        </nav>
+
+        {/* Capa: carrossel com ações no topo e a faixa do essencial na base */}
+        <section
+          className="relative h-[min(68vh,700px)] min-h-[420px] overflow-hidden rounded-[22px] bg-stone"
+          aria-label="Fotos do imóvel"
+          onTouchStart={(e) => setToque(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (toque === null) return;
+            const dx = e.changedTouches[0].clientX - toque;
+            if (Math.abs(dx) > 40) ir(dx < 0 ? 1 : -1);
+            setToque(null);
+          }}
+        >
+          <AnimatePresence initial={false} mode="popLayout">
+            {fotos[foto] && (
+              <motion.img
+                key={fotos[foto]}
+                src={imagemCdn(fotos[foto], 1800)}
+                onError={(e) => {
+                  if (e.currentTarget.src !== fotos[foto]) e.currentTarget.src = fotos[foto];
+                }}
+                alt={`${p.title}, foto ${foto + 1} de ${total}`}
+                loading={foto === 0 ? "eager" : "lazy"}
+                fetchPriority={foto === 0 ? "high" : "auto"}
+                onClick={() => abrir(foto)}
+                {...(foto === 0 ? { "data-capa-imovel": true, style: { viewTransitionName: "foto-imovel" } } : {})}
+                initial={{ opacity: 0, scale: 1.02 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 h-full w-full cursor-zoom-in object-cover"
+              />
+            )}
+          </AnimatePresence>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/25" />
+
+          <div className="absolute left-4 top-4 flex items-center gap-2">
+            <span className="rounded-full bg-black/35 px-3 py-1.5 font-display text-[10px] uppercase tracking-[0.24em] text-white backdrop-blur-md">
+              {aluguel ? "Locação" : "Venda"}
+            </span>
+            {p.tag && !/^(venda|loca[çc][ãa]o|aluguel)$/i.test(p.tag.trim()) && <span className="rounded-full bg-white/90 px-3 py-1.5 font-display text-[10px] uppercase tracking-[0.24em] text-ink">{p.tag}</span>}
+          </div>
+
+          <div className="absolute right-4 top-4 flex items-center gap-1.5">
+            <button onClick={() => { adicionarAComparacao(p.id); setComparando(true); }} className={vidro} aria-label="Comparar" title="Comparar">
+              <IconeComparar size={17} />
             </button>
-            <span aria-hidden>/</span>
-            <Link to={`/imoveis?q=${encodeURIComponent(bairro)}`} className="truncate hover:text-foreground">{bairro}</Link>
-          </nav>
-          <div className="flex flex-wrap items-center gap-2">
-            <button onClick={() => toggleFavorite(p.id, p.code)} className={acoes} aria-pressed={isFavorite(p.id, p.code)}>
-              <IconeFavorito size={15} className={isFavorite(p.id, p.code) ? "fill-current" : ""} /> {isFavorite(p.id, p.code) ? "Salvo" : "Salvar"}
+            <button onClick={compartilhar} className={vidro} aria-label={copiado ? "Link copiado" : "Compartilhar"} title={copiado ? "Link copiado" : "Compartilhar"}>
+              <IconeCompartilhar size={17} />
             </button>
-            <button onClick={compartilhar} className={acoes}>
-              <IconeCompartilhar size={15} /> {copiado ? "Link copiado" : "Compartilhar"}
+            <button onClick={() => toggleFavorite(p.id, p.code)} className={vidro} aria-pressed={isFavorite(p.id, p.code)} aria-label={isFavorite(p.id, p.code) ? "Salvo" : "Salvar"} title="Salvar">
+              <IconeFavorito size={17} className={isFavorite(p.id, p.code) ? "fill-current" : ""} />
             </button>
-            <button
-              onClick={() => {
-                adicionarAComparacao(p.id);
-                setComparando(true);
-              }}
-              className={`${acoes} hidden sm:flex`}
-            >
-              <IconeComparar size={15} /> Comparar
-            </button>
-            {fotos.length > 1 && (
-              <button onClick={() => setApresentando(true)} className={acoes} title="Tela cheia para mostrar ao cliente">
-                <IconeApresentar size={15} /> Apresentar
+            {total > 1 && (
+              <button onClick={() => setApresentando(true)} className={vidro} aria-label="Apresentar" title="Tela cheia para mostrar ao cliente">
+                <IconeApresentar size={17} />
               </button>
             )}
           </div>
-        </div>
 
-        {/* Mosaico de fotos */}
-        <section className="mt-5" aria-label="Fotos do imóvel">
-          <div className="hidden h-[min(72vh,640px)] grid-cols-4 grid-rows-2 gap-2 md:grid">
-            {mosaico.map((f, i) => (
-              <button
-                key={f + i}
-                onClick={() => abrir(i)}
-                data-cursor="ver"
-                className={`group relative overflow-hidden bg-stone ${i === 0 ? "col-span-2 row-span-2" : ""} ${mosaico.length < 5 && i === mosaico.length - 1 && i > 0 ? "col-span-2" : ""}`}
-                aria-label={`Abrir foto ${i + 1}`}
-              >
-                <img
-                  src={imagemCdn(f, i === 0 ? 1600 : 900)}
-                  onError={(e) => {
-                    if (e.currentTarget.src !== f) e.currentTarget.src = f;
-                  }}
-                  alt={`${p.title}, foto ${i + 1}`}
-                  loading={i === 0 ? "eager" : "lazy"}
-                  fetchPriority={i === 0 ? "high" : "auto"}
-                  {...(i === 0 ? { "data-capa-imovel": true, style: { viewTransitionName: "foto-imovel" } } : {})}
-                  className="h-full w-full object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-                />
-                {i === mosaico.length - 1 && restantes > 0 && (
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/45 font-display text-sm uppercase tracking-[0.22em] text-white">
-                    + {restantes} fotos
+          {total > 1 && (
+            <>
+              <button onClick={() => ir(-1)} aria-label="Foto anterior" className={`${vidro} absolute left-4 top-1/2 h-11 w-11 -translate-y-1/2`}>
+                <IconeSeta size={16} className="rotate-180" />
+              </button>
+              <button onClick={() => ir(1)} aria-label="Próxima foto" className={`${vidro} absolute right-4 top-1/2 h-11 w-11 -translate-y-1/2`}>
+                <IconeSeta size={16} />
+              </button>
+              <div className="absolute left-1/2 top-5 hidden -translate-x-1/2 gap-1.5 sm:flex">
+                {fotos.slice(0, 14).map((_, i) => (
+                  <button key={i} onClick={() => setFoto(i)} aria-label={`Foto ${i + 1}`} className={`h-1.5 rounded-full transition-all ${i === foto ? "w-6 bg-white" : "w-1.5 bg-white/55"}`} />
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* Faixa de ponta a ponta */}
+          <div className="absolute inset-x-3 bottom-3 md:inset-x-4 md:bottom-4">
+            <div className="flex w-full items-center justify-between gap-2 overflow-x-auto rounded-2xl border border-white/10 bg-black/45 px-2 py-1.5 text-white backdrop-blur-xl scrollbar-hide">
+              <div className="flex shrink-0 items-center">
+                {!medidas.length && (
+                  <span className="inline-flex h-10 items-center gap-2 px-3 text-[13px]">
+                    <IconeLocal size={16} /> {bairro}, {cidade}
                   </span>
                 )}
-              </button>
-            ))}
+                {medidas.map(({ Icone, valor, rotulo: r }) => (
+                  <span key={r} className="inline-flex h-10 shrink-0 items-center gap-2 px-3 text-[13px]" title={`${valor} ${r}`}>
+                    <Icone size={17} traco={1.3} /> <span className="font-semibold tabular-nums">{valor}</span>
+                    <span className="hidden text-white/70 xl:inline">{r}</span>
+                  </span>
+                ))}
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                {total > 1 && (
+                  <button onClick={() => abrir(foto)} className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-[13px] text-white/85 hover:bg-white/10">
+                    <IconeGaleria size={16} /> <span className="tabular-nums">{foto + 1}/{total}</span>
+                  </button>
+                )}
+                <a href={linkVisita} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-[13px] font-semibold text-ink hover:bg-white/90">
+                  <IconeWhatsApp size={16} /> Agendar visita
+                </a>
+              </div>
+            </div>
           </div>
-          {/* Celular: carrossel com encaixe */}
-          <div className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 scrollbar-hide md:hidden">
-            {fotos.map((f, i) => (
-              <button key={f + i} onClick={() => abrir(i)} className="relative aspect-[4/5] w-[86vw] shrink-0 snap-center overflow-hidden bg-stone" aria-label={`Abrir foto ${i + 1}`}>
-                <img
-                  src={imagemCdn(f, 960)}
-                  onError={(e) => {
-                    if (e.currentTarget.src !== f) e.currentTarget.src = f;
-                  }}
-                  alt={`${p.title}, foto ${i + 1}`}
-                  loading={i === 0 ? "eager" : "lazy"}
-                  {...(i === 0 ? { "data-capa-imovel": true } : {})}
-                  className="h-full w-full object-cover"
-                />
-                <span className="absolute bottom-3 right-3 bg-black/50 px-2 py-1 font-display text-[10px] tabular-nums text-white">
-                  {i + 1}/{fotos.length}
-                </span>
-              </button>
-            ))}
-          </div>
-          {fotos.length > 1 && (
-            <button onClick={() => abrir(0)} className="mt-3 flex items-center gap-2 font-display text-[10px] uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground">
-              <IconeGaleria size={14} /> Ver as {fotos.length} fotos
-            </button>
-          )}
         </section>
 
-        {/* Cabeçalho e corpo */}
-        <div className="grid gap-12 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-20">
-          <div className="min-w-0">
-            <motion.header initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-[10px] uppercase tracking-[0.3em] text-muted-foreground md:text-[11px]">
-                {p.code && <span>Cód. {p.code}</span>}
-                {p.code && <span aria-hidden>·</span>}
-                <span className="flex items-center gap-1.5">
-                  <IconeLocal size={13} /> {bairro}, {cidade}
-                </span>
-                {p.tag && <span className="border border-foreground/30 px-2 py-0.5">{p.tag}</span>}
-              </p>
-              <h1 className="mt-4 max-w-3xl font-display text-xl font-light uppercase leading-snug tracking-[0.04em] md:text-2xl [text-wrap:balance]">{limparTitulo(p.title)}</h1>
-              <p className="mt-3 font-italico text-2xl italic md:text-3xl">
-                {p.price}
-                {aluguel && <span className="ml-1.5 font-sans text-sm not-italic text-muted-foreground">{" "}por mês</span>}
-              </p>
-              {reduzido && (
-                <p className="mt-3 inline-flex flex-wrap items-center gap-x-3 gap-y-1 border border-foreground/25 px-3 py-1.5 font-display text-[10px] uppercase tracking-[0.22em]" data-selo-reduzido>
-                  <span>Preço reduzido em {reduzido.pct}%</span>
-                  <span className="normal-case tracking-normal text-muted-foreground line-through tabular-nums">{brlGabi(reduzido.anterior)}</span>
-                </p>
-              )}
-            </motion.header>
+        {/* Miniaturas */}
+        {total > 1 && (
+          <div className="hidden gap-2 overflow-x-auto pb-1 scrollbar-hide md:flex" aria-label="Miniaturas">
+            {fotos.slice(0, 18).map((f, i) => (
+              <button
+                key={f + i}
+                onClick={() => setFoto(i)}
+                aria-label={`Ver foto ${i + 1}`}
+                className={`h-16 w-24 shrink-0 overflow-hidden rounded-xl transition-opacity ${i === foto ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : "opacity-60 hover:opacity-100"}`}
+              >
+                <img src={imagemCdn(f, 240)} alt="" loading="lazy" className="h-full w-full object-cover" />
+              </button>
+            ))}
+          </div>
+        )}
 
-            {medidas.length > 0 && (
-              <ul className="mt-10 grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-3 lg:grid-cols-5">
-                {medidas.map(({ Icone, valor, rotulo }) => (
-                  <li key={rotulo} className="flex flex-col gap-5 bg-background p-5">
-                    <Icone size={24} traco={1} />
-                    <span>
-                      <span className="block font-display text-2xl font-extralight tabular-nums">{valor}</span>
-                      <span className="text-xs text-muted-foreground">{rotulo}</span>
-                    </span>
+        {/* Um cartão, três partes: o imóvel · destaques · valor */}
+        <article className="grid overflow-hidden rounded-[22px] border border-border bg-card lg:grid-cols-[1.3fr_1fr_0.9fr]">
+          <div className="relative p-6 md:p-8">
+            <p className={rotulo}>
+              {[tipoPt(p.type), aluguel ? "Locação" : "Venda", bairro].filter(Boolean).join(" · ")}
+            </p>
+            <h1 className="mt-3 font-elegante text-[26px] leading-[1.15] md:text-[30px] [text-wrap:balance]">{limparTitulo(p.title)}</h1>
+            <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+              <IconeLocal size={14} /> {bairro}, {cidade}
+            </p>
+            {descricao && (
+              <>
+                <p className="mt-5 line-clamp-4 text-[15px] leading-relaxed text-foreground/80">{descricao}</p>
+                <button onClick={() => setTextoAberto(true)} className="mt-2 text-[13px] font-medium underline-offset-4 hover:underline">
+                  Ler descrição completa
+                </button>
+              </>
+            )}
+            <AnimatePresence>
+              {textoAberto && (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-10 overflow-y-auto bg-card/97 p-6 backdrop-blur-xl md:p-8">
+                  <p className={rotulo}>Sobre o imóvel</p>
+                  <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-foreground/85">
+                    {paragrafos.map((t, i) => <p key={i}>{t}</p>)}
+                  </div>
+                  <button onClick={() => setTextoAberto(false)} className="mt-5 inline-flex h-9 items-center rounded-full border border-border px-4 text-[13px] hover:border-foreground">
+                    Recolher
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          <div className="border-t border-border p-6 md:p-8 lg:border-l lg:border-t-0">
+            <p className={rotulo}>Destaques</p>
+            {destaques.length ? (
+              <ul className="mt-4 grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                {destaques.slice(0, 10).map((d) => {
+                  const Icone = iconeDoDestaque(d);
+                  return (
+                    <li key={d} className="flex items-center gap-2.5 text-[14px]">
+                      <Icone size={17} traco={1.2} className="shrink-0 text-muted-foreground" />
+                      <span className="first-letter:uppercase">{d}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <ul className="mt-4 space-y-3">
+                {medidas.map(({ Icone, valor, rotulo: r }) => (
+                  <li key={r} className="flex items-center gap-2.5 text-[14px]">
+                    <Icone size={17} traco={1.2} className="text-muted-foreground" /> {valor} {r}
                   </li>
                 ))}
               </ul>
             )}
-
-            {paragrafos.length > 0 && (
-              <section className="mt-16">
-                <h2 className="font-display text-[11px] uppercase tracking-[0.3em] text-muted-foreground">A casa</h2>
-                <div className="mt-6 max-w-[68ch] space-y-5 text-[17px] leading-[1.75] text-foreground/85">
-                  {textoCurto.map((t, i) => (
-                    <p key={i}>
-                      {t}
-                    </p>
-                  ))}
-                </div>
-                {paragrafos.length > 2 && (
-                  <button onClick={() => setTextoAberto((v) => !v)} className="mt-5 font-display text-[10px] uppercase tracking-[0.24em] underline-offset-4 hover:underline">
-                    {textoAberto ? "Mostrar menos" : "Continuar lendo"}
-                  </button>
-                )}
-              </section>
-            )}
-
-            {video && (
-              <section className="mt-16" data-video-gabi>
-                <h2 className="font-display text-[11px] uppercase tracking-[0.3em] text-muted-foreground">O imóvel em vídeo</h2>
-                <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end">
-                  <video
-                    src={video}
-                    poster={fotos[0] ? imagemCdn(fotos[0], 720) : undefined}
-                    controls
-                    playsInline
-                    muted
-                    preload="metadata"
-                    className="aspect-[9/16] w-full max-w-[300px] bg-ink object-cover"
-                  />
-                  <p className="max-w-[36ch] text-sm leading-relaxed text-muted-foreground">
-                    Vídeo vertical de 15 segundos preparado pela Gabi com as fotos deste imóvel. Pode compartilhar à vontade.
-                  </p>
-                </div>
-              </section>
-            )}
-
-            {destaques.length > 0 && (
-              <section className="mt-16">
-                <h2 className="font-display text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Destaques</h2>
-                <ul className="mt-6 grid gap-x-10 border-t border-border sm:grid-cols-2">
-                  {destaques.map((d) => {
-                    const Icone = iconeDoDestaque(d);
-                    return (
-                      <li key={d} className="flex items-center gap-4 border-b border-border py-4 text-[15px]">
-                        <Icone size={20} traco={1.1} className="shrink-0 text-muted-foreground" />
-                        <span className="first-letter:uppercase">{d}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            )}
-
-            {ficha.length > 0 && (
-              <section className="mt-16">
-                <h2 className="font-display text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Ficha</h2>
-                <dl className="mt-6 grid border-t border-border sm:grid-cols-2 sm:gap-x-10">
-                  {ficha.map(([k, v]) => (
-                    <div key={k} className="flex items-baseline justify-between gap-6 border-b border-border py-3.5 text-[15px]">
-                      <dt className="text-muted-foreground">{k}</dt>
-                      <dd className="text-right tabular-nums">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            )}
-
-            {p.coordinates && (
-              <section className="mt-16">
-                <h2 className="font-display text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Localização</h2>
-                <p className="mt-3 text-sm text-muted-foreground">
-                  {bairro}, {cidade}. O endereço exato é informado pelo corretor na confirmação da visita.
-                </p>
-                <div className="mt-6">
-                  <PropertyLocationMap propertyId={p.id} coordinates={p.coordinates} address={p.address} propertyTitle={p.title} price={p.price} />
-                </div>
-              </section>
-            )}
           </div>
 
-          {/* Cartão fixo */}
-          <aside className="lg:sticky lg:top-28 lg:self-start">
-            <div className="border border-foreground/80">
-              <div className="border-b border-border p-6">
-                <p className="font-display text-[10px] uppercase tracking-[0.3em] text-muted-foreground">{aluguel ? "Locação" : "Venda"}</p>
-                <p className="mt-2 font-display text-3xl font-extralight tabular-nums">{p.price}</p>
-                {(p.condominiumFee || p.iptu) && (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    {[p.condominiumFee && `Condomínio ${brl(p.condominiumFee)}`, p.iptu && `IPTU ${brl(p.iptu)}`].filter(Boolean).join(" · ")}
-                  </p>
-                )}
-              </div>
-              <div className="space-y-2 p-6">
-                <button
-                  onClick={() => setAgendar(true)}
-                  className="flex h-14 w-full items-center justify-center gap-3 bg-foreground font-display text-[11px] uppercase tracking-[0.24em] text-background transition-colors hover:bg-graphite"
-                >
-                  <IconeCalendario size={17} /> Agendar visita
-                </button>
-                <a
-                  href={linkGabi(msgImovel(imovelMsg(p), (user?.user_metadata as { full_name?: string } | undefined)?.full_name))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-14 w-full items-center justify-center gap-3 border border-foreground/30 font-display text-[11px] uppercase tracking-[0.24em] transition-colors hover:border-foreground"
-                >
-                  <IconeWhatsApp size={17} /> Falar com a Gabi
-                </a>
-              </div>
-              <div className="flex items-center gap-4 border-t border-border p-6">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center bg-ink text-paper">
-                  <MafuzMonogram className="h-4 w-4" strokeWidth={6} />
-                </span>
-                <div className="min-w-0 text-sm">
-                  <p>Mafuz Imóveis de Luxo</p>
-                  <p className="text-xs text-muted-foreground">
-                    {MAFUZ_FACTS.creci} · {CONTACT.whatsappDisplay}
-                  </p>
-                </div>
-              </div>
-            </div>
-            {CONTACT.social.instagram && (
-              <a
-                href={CONTACT.social.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 flex items-center justify-between gap-3 border border-border px-5 py-4 text-sm transition-colors hover:border-foreground"
-              >
-                <span className="flex items-center gap-3">
-                  <IconeInstagram size={17} /> Casas em vídeo no Instagram
-                </span>
-                <IconeSeta size={14} />
-              </a>
+          <div className="flex flex-col border-t border-border p-6 md:p-8 lg:border-l lg:border-t-0">
+            <p className={rotulo}>{aluguel ? "Aluguel" : "Valor"}</p>
+            <p className="mt-2 font-display text-[32px] font-extralight leading-none tabular-nums">
+              {p.price}
+              {aluguel && <span className="ml-1 text-sm text-muted-foreground">/mês</span>}
+            </p>
+            {reduzido && (
+              <p className="mt-3 inline-flex w-fit flex-wrap items-center gap-x-3 gap-y-1 border border-foreground/25 px-3 py-1.5 font-display text-[10px] uppercase tracking-[0.22em]" data-selo-reduzido>
+                <span>Preço reduzido em {reduzido.pct}%</span>
+                <span className="normal-case tracking-normal text-muted-foreground line-through tabular-nums">{brlGabi(reduzido.anterior)}</span>
+              </p>
             )}
-          </aside>
-        </div>
+            <dl className="mt-5 space-y-2 border-t border-border pt-4 text-[13.5px]">
+              {p.condominiumFee ? <div className="flex justify-between"><dt className="text-muted-foreground">Condomínio</dt><dd className="tabular-nums">{brl(p.condominiumFee)}/mês</dd></div> : null}
+              {p.iptu ? <div className="flex justify-between"><dt className="text-muted-foreground">IPTU</dt><dd className="tabular-nums">{brl(p.iptu)}/ano</dd></div> : null}
+              {porM2 ? <div className="flex justify-between"><dt className="text-muted-foreground">Valor por m²</dt><dd className="tabular-nums">{porM2}</dd></div> : null}
+            </dl>
+            <div className="mt-auto space-y-2 pt-6">
+              <a href={linkVisita} target="_blank" rel="noopener noreferrer" className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-foreground font-display text-[11px] uppercase tracking-[0.22em] text-background transition-opacity hover:opacity-90">
+                <IconeCalendario size={16} /> Agendar visita
+              </a>
+              <a href={linkConversa} target="_blank" rel="noopener noreferrer" className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-foreground/30 font-display text-[11px] uppercase tracking-[0.22em] transition-colors hover:border-foreground">
+                <IconeWhatsApp size={16} /> Falar com a Gabi
+              </a>
+              <p className="pt-2 text-center text-[11px] text-muted-foreground">Mafuz Imóveis de Luxo · {MAFUZ_FACTS.creci}</p>
+            </div>
+          </div>
+        </article>
+
+        {/* Ficha técnica */}
+        {ficha.length > 0 && (
+          <article className="rounded-[22px] border border-border bg-card p-6 md:p-8">
+            <p className={rotulo}>Todas as informações</p>
+            <h2 className="mt-1 font-elegante text-[22px]">Ficha técnica</h2>
+            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-4">
+              {ficha.map(([k, v]) => (
+                <div key={k} className="border-b border-border/70 pb-3">
+                  <dt className="text-[11.5px] text-muted-foreground">{k}</dt>
+                  <dd className="truncate text-[14.5px] font-medium tabular-nums">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-5 text-[11px] text-muted-foreground">Dados do cadastro do imóvel. Confirme metragens e documentos com a MAFUZ antes da proposta.</p>
+          </article>
+        )}
+
+        {(video || p.coordinates) && (
+          <div className={`grid gap-5 ${video && p.coordinates ? "lg:grid-cols-[minmax(0,1fr)_340px]" : ""}`}>
+            {p.coordinates && (
+              <article className="overflow-hidden rounded-[22px] border border-border bg-card p-6 md:p-8">
+                <p className={rotulo}>Localização</p>
+                <p className="mt-2 text-sm text-muted-foreground">{bairro}, {cidade}. O endereço exato é informado na confirmação da visita.</p>
+                <div className="mt-5 overflow-hidden rounded-2xl">
+                  <PropertyLocationMap propertyId={p.id} coordinates={p.coordinates} address={p.address} propertyTitle={p.title} price={p.price} />
+                </div>
+              </article>
+            )}
+            {video && (
+              <article className="rounded-[22px] border border-border bg-card p-6" data-video-gabi>
+                <p className={rotulo}>O imóvel em vídeo</p>
+                <video
+                  src={video}
+                  poster={fotos[0] ? imagemCdn(fotos[0], 720) : undefined}
+                  controls
+                  playsInline
+                  muted
+                  preload="metadata"
+                  className="mt-4 aspect-[9/16] w-full rounded-2xl bg-ink object-cover"
+                />
+              </article>
+            )}
+          </div>
+        )}
       </main>
 
       <section className="border-t border-border">
-        <div className="mx-auto max-w-[1440px] px-4 py-16 md:px-8 md:py-20 lg:px-12">
+        <div className="mx-auto max-w-[1360px] px-4 py-16 md:px-8 md:py-20">
           <SimilarProperties property={p} limit={6} />
         </div>
       </section>
@@ -555,7 +560,6 @@ const PropertyDetail = () => {
         codigo={p.code}
       />
       <Comparador aberto={comparando} onFechar={() => setComparando(false)} sugestoes={[p]} />
-      <ScheduleVisitModal isOpen={agendar} onClose={() => setAgendar(false)} propertyId={p.id} propertyTitle={p.title} />
     </div>
   );
 };

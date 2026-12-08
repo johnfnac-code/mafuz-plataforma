@@ -829,33 +829,17 @@ const ListPropertyPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-background">
       <Navbar />
 
-      <section className="min-h-screen pt-28 pb-16 relative z-10">
-        <div className="container px-6 lg:px-12 max-w-3xl mx-auto">
-          {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center mb-12"
-          >
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-6 group"
-            >
-              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-              <span className="text-sm">Voltar</span>
-            </Link>
-            
-            <span className="mb-4 block font-display text-[10px] uppercase tracking-[0.32em] text-muted-foreground">
-              Para proprietários
-            </span>
-            <h1 className="font-display text-4xl font-extralight uppercase tracking-[0.05em] text-foreground md:text-5xl">
+      {/* Tela única: etapas à esquerda, a etapa atual à direita (rola por dentro só se a tela for baixa). */}
+      <section className="relative z-10 flex min-h-0 flex-1 pt-16 md:pt-[84px]">
+        <div className="mx-auto grid h-full min-h-0 w-full max-w-[1240px] grid-rows-[auto_minmax(0,1fr)] gap-5 px-4 py-4 md:px-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:grid-rows-1 lg:gap-12 lg:py-8">
+          <aside className="flex min-h-0 flex-col">
+            <span className="block font-display text-[10px] uppercase tracking-[0.32em] text-muted-foreground">Para proprietários</span>
+            <h1 className="mt-2 font-display text-2xl font-extralight uppercase leading-tight tracking-[0.05em] text-foreground lg:text-[2rem]">
               Anuncie na {BRAND_NAME}.
             </h1>
-          </motion.div>
 
           {/* Veio da calculadora: diz o que já foi aproveitado e dá a saída para
               quem quer anunciar outro imóvel a partir daqui. */}
@@ -863,12 +847,9 @@ const ListPropertyPage = () => {
             <motion.div
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-8 rounded-none border border-[hsl(var(--foreground))]/30 bg-[hsl(var(--foreground))]/[0.05] px-4 py-3.5 flex flex-wrap items-center gap-3"
+              className="mt-4 hidden rounded-none border border-[hsl(var(--foreground))]/30 bg-[hsl(var(--foreground))]/[0.05] px-3 py-3 lg:flex flex-wrap items-center gap-2"
             >
-              <div className="w-10 h-10 rounded-none bg-[hsl(var(--foreground))]/15 flex items-center justify-center shrink-0">
-                <Calculator className="w-5 h-5 text-[hsl(var(--foreground))]" />
-              </div>
-              <div className="flex-1 min-w-[200px]">
+              <div className="flex-1 min-w-0">
                 <p className="text-sm text-foreground">Dados da calculadora aplicados</p>
                 <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
                   Localização, características e diferenciais já vieram preenchidos
@@ -890,7 +871,7 @@ const ListPropertyPage = () => {
               os campos já estão preenchidos — restaurar em silêncio faria ela
               desconfiar do que está vendo. E dá a saída de começar limpo. */}
           {draftRestored && (
-            <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-none border border-border/50 bg-secondary/30 px-5 py-4">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-none border border-border/50 bg-secondary/30 px-3 py-3">
               <p className="text-sm text-muted-foreground">
                 Recuperamos o preenchimento que você tinha começado.
               </p>
@@ -909,53 +890,29 @@ const ListPropertyPage = () => {
             </div>
           )}
 
-          {/* Progress bar */}
-          <div className="mb-12">
-            <div className="flex items-center justify-between mb-4">
-              {steps.map((step, index) => {
-                const Icon = step.icon;
-                const isActive = currentStepIndex >= index;
-                const isCurrent = currentStep === step.id;
-
-                return (
-                  <motion.div
-                    key={step.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    className="flex flex-col items-center flex-1"
+          <ol className="mt-4 flex gap-1 lg:mt-8 lg:flex-col lg:gap-0">
+            {steps.map((step, index) => {
+              const Icon = step.icon;
+              const feito = index < currentStepIndex;
+              const atual = currentStep === step.id;
+              return (
+                <li key={step.id} className="flex-1 lg:flex-none">
+                  <div
+                    className={`flex w-full items-center gap-3 border-b-2 py-2 text-left transition-colors lg:border-b lg:border-l-2 lg:py-3 lg:pl-4 ${
+                      atual ? "border-foreground text-foreground" : feito ? "border-foreground/40 text-foreground/80" : "border-border text-muted-foreground"
+                    }`}
                   >
-                    <motion.div
-                      animate={{
-                        scale: isCurrent ? 1.1 : 1,
-                        backgroundColor: isActive ? "hsl(var(--primary))" : "hsl(var(--muted))",
-                      }}
-                      className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 transition-colors ${
-                        isActive ? "text-primary-foreground" : "text-muted-foreground"
-                      }`}
-                    >
-                      {index < currentStepIndex ? (
-                        <Check className="w-5 h-5" />
-                      ) : (
-                        <Icon className="w-5 h-5" />
-                      )}
-                    </motion.div>
-                    <span className={`text-xs hidden sm:block ${isCurrent ? "text-primary font-medium" : "text-muted-foreground"}`}>
-                      {step.label}
-                    </span>
-                  </motion.div>
-                );
-              })}
-            </div>
-            <div className="h-1 bg-muted rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-primary rounded-full"
-                initial={{ width: 0 }}
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.3 }}
-              />
-            </div>
-          </div>
+                    {feito ? <Check className="h-4 w-4 shrink-0" /> : <Icon className="h-4 w-4 shrink-0" />}
+                    <span className="hidden text-[13px] lg:inline">{step.label}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          <Link to="/" className="mt-auto hidden items-center gap-2 pt-6 text-xs text-muted-foreground hover:text-foreground lg:inline-flex">
+            <ArrowLeft className="h-3.5 w-3.5" /> Voltar ao site
+          </Link>
+          </aside>
 
           {/* Form Steps */}
           <motion.div
@@ -963,8 +920,9 @@ const ListPropertyPage = () => {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
-            className="glass-dark rounded-none p-5 md:p-8"
+            className="glass-dark flex min-h-0 flex-col rounded-none p-5 md:p-7"
           >
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1" data-lenis-prevent>
             <AnimatePresence mode="wait">
               {/* Step 1: Personal Info */}
               {currentStep === "personal" && (
@@ -1573,9 +1531,10 @@ const ListPropertyPage = () => {
                 </motion.div>
               )}
             </AnimatePresence>
+            </div>
 
             {/* Navigation Buttons */}
-            <div className="flex items-center justify-between mt-8 pt-6 border-t border-border/30">
+            <div className="flex shrink-0 items-center justify-between mt-4 pt-4 border-t border-border/30">
               <button
                 onClick={prevStep}
                 disabled={currentStepIndex === 0}
@@ -1592,7 +1551,7 @@ const ListPropertyPage = () => {
                   disabled={isLoading}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="bg-foreground text-background hover:bg-graphite rounded-none px-8 disabled:opacity-50"
+                  className="h-12 bg-foreground text-background hover:bg-graphite rounded-none px-8 font-display text-[11px] uppercase tracking-[0.22em] disabled:opacity-50"
                 >
                   {isLoading ? "Enviando..." : user ? "Enviar anúncio" : "Entrar e enviar anúncio"}
                 </motion.button>
@@ -1607,7 +1566,7 @@ const ListPropertyPage = () => {
                   onClick={nextStep}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="bg-foreground text-background hover:bg-graphite rounded-none px-8 flex items-center gap-2"
+                  className="h-12 bg-foreground text-background hover:bg-graphite rounded-none px-8 flex items-center gap-2 font-display text-[11px] uppercase tracking-[0.22em]"
                 >
                   <span>Continuar</span>
                   <ArrowRight className="w-4 h-4" />

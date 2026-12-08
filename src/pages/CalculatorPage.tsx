@@ -6,7 +6,6 @@ import {
   TrendingUp, Building2, Home, ChevronDown, Check, Layers, Loader2, Store, LandPlot,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
-import SiteFooter from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
@@ -197,63 +196,46 @@ const CalculatorPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-background">
       <Navbar />
 
-      <section className="pt-28 md:pt-36 pb-12 md:pb-20">
-        <div className="max-w-3xl mx-auto px-4 md:px-6">
-          {/* Hero */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-10 md:mb-12"
-          >
-            <div className="mb-4 font-display text-[10px] uppercase tracking-[0.32em] text-muted-foreground">
-              Avaliação instantânea
-            </div>
-            <h1 className="font-display text-4xl font-extralight uppercase tracking-[0.05em] text-foreground md:text-5xl">
+      {/* Tela única: etapas à esquerda, a etapa atual à direita. Só a etapa rola por dentro, se a tela for baixa. */}
+      <section className="flex min-h-0 flex-1 pt-16 md:pt-[84px]">
+        <div className="mx-auto grid h-full min-h-0 w-full max-w-[1240px] grid-rows-[auto_minmax(0,1fr)] gap-5 px-4 py-4 md:px-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:grid-rows-1 lg:gap-12 lg:py-8">
+          <aside className="flex flex-col">
+            <p className="font-display text-[10px] uppercase tracking-[0.32em] text-muted-foreground">Avaliação instantânea</p>
+            <h1 className="mt-2 font-display text-2xl font-extralight uppercase leading-tight tracking-[0.05em] text-foreground lg:text-[2rem]">
               Quanto vale o seu imóvel?
             </h1>
-          </motion.div>
-
-          {/* Progress */}
-          <div className="mb-8">
-            <div className="flex items-center justify-between mb-3">
+            <ol className="mt-4 flex gap-1 lg:mt-10 lg:flex-col lg:gap-0">
               {stepsMeta.map((s, i) => {
                 const Icon = s.icon;
-                const active = currentIdx >= i;
-                const current = step === s.id;
+                const feito = i < currentIdx;
+                const atual = step === s.id;
                 return (
-                  <div key={s.id} className="flex flex-col items-center flex-1">
-                    <motion.div
-                      animate={{
-                        scale: current ? 1.1 : 1,
-                        backgroundColor: active ? "hsl(var(--primary))" : "hsl(var(--muted))",
-                      }}
-                      className={`w-9 h-9 flex items-center justify-center mb-1.5 transition-colors ${
-                        active ? "text-primary-foreground" : "text-muted-foreground"
+                  <li key={s.id} className="flex-1 lg:flex-none">
+                    <button
+                      type="button"
+                      onClick={() => (i <= currentIdx ? setStep(s.id) : undefined)}
+                      disabled={i > currentIdx}
+                      className={`flex w-full items-center gap-3 border-b-2 py-2 text-left transition-colors lg:border-b lg:border-l-2 lg:py-3 lg:pl-4 ${
+                        atual ? "border-foreground text-foreground" : feito ? "border-foreground/40 text-foreground/80 hover:text-foreground" : "border-border text-muted-foreground"
                       }`}
                     >
-                      {i < currentIdx ? <Check className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
-                    </motion.div>
-                    <span className={`text-[10px] hidden sm:block ${current ? "text-primary font-medium" : "text-muted-foreground"}`}>
-                      {s.label}
-                    </span>
-                  </div>
+                      {feito ? <Check className="h-4 w-4 shrink-0" /> : <Icon className="h-4 w-4 shrink-0" />}
+                      <span className="hidden text-[13px] lg:inline">{s.label}</span>
+                    </button>
+                  </li>
                 );
               })}
-            </div>
-            <div className="h-1 bg-muted rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-primary rounded-full"
-                initial={{ width: 0 }}
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.3 }}
-              />
-            </div>
-          </div>
+            </ol>
+            <p className="mt-auto hidden pt-6 text-[11px] leading-relaxed text-muted-foreground/80 lg:block">
+              Estimativa baseada em comparáveis reais e ajustes ponderados. Não substitui laudo de avaliação.
+            </p>
+          </aside>
 
+          <div className="flex min-h-0 flex-col">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1" data-lenis-prevent>
           <AnimatePresence mode="wait">
             {step === "tipo" && (
               <motion.div
@@ -261,13 +243,13 @@ const CalculatorPage = () => {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
-                className="rounded-none border border-border/40 bg-card/60 backdrop-blur-xl p-6 md:p-10 space-y-7"
+                className="rounded-none border border-border/40 bg-card/60 p-5 md:p-7 space-y-5"
               >
                 <div>
                   <label className="text-xs uppercase tracking-widest text-muted-foreground font-medium mb-3 block">
                     Tipo de imóvel
                   </label>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                  <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
                     {TYPES.map((t) => {
                       const Icon = t.icon;
                       const active = form.propertyType === t.id;
@@ -382,7 +364,7 @@ const CalculatorPage = () => {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
-                className="rounded-none border border-border/40 bg-card/60 backdrop-blur-xl p-6 md:p-10 space-y-7"
+                className="rounded-none border border-border/40 bg-card/60 p-5 md:p-7 space-y-5"
               >
                 <div>
                   <div className="flex items-center justify-between gap-4 mb-2">
@@ -703,10 +685,11 @@ const CalculatorPage = () => {
               </motion.div>
             )}
           </AnimatePresence>
+            </div>
 
           {/* Navigation */}
           {step !== "result" && (
-            <div className="flex items-center justify-between mt-8">
+            <div className="flex shrink-0 items-center justify-between border-t border-border pt-4 mt-4">
               <button
                 onClick={prev}
                 disabled={currentIdx === 0}
@@ -732,14 +715,9 @@ const CalculatorPage = () => {
             </div>
           )}
 
-          {step !== "result" && (
-            <p className="text-[10px] text-muted-foreground/70 text-center mt-4">
-              Estimativa baseada em comparáveis reais e ajustes ponderados. Não substitui laudo de avaliação.
-            </p>
-          )}
+          </div>
         </div>
       </section>
-      <SiteFooter />
     </div>
   );
 };

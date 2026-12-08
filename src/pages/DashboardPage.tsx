@@ -102,7 +102,7 @@ const menuAdministracao = (corretores: TabKey): Aba[] => [
   { key: "captacao", label: "Captações", icon: IconeCaptacao, group: "Carteira" },
   { key: "internal_ai", label: "Mafuz GPT", icon: IconeCerebro, group: "Inteligência", hint: "2º Cérebro" },
   { key: "studio", label: "Studio", icon: IconeStudio, group: "Inteligência" },
-  { key: "earth", label: "Earth", icon: IconeEarth, group: "Inteligência", hint: "Acesso demo" },
+  { key: "earth", label: "Earth", icon: IconeEarth, group: "Inteligência", hint: "Privado · demo" },
   { key: "access_audit", label: "Auditoria", icon: IconeAuditoria, group: "Inteligência" },
   { key: "integrations", label: "Integrações", icon: IconeIntegracao, group: "Inteligência" },
   { key: "settings", label: "Minha conta", icon: IconeConta, group: "Configurações" },
@@ -121,7 +121,7 @@ const brokerTabs: Aba[] = [
   { key: "lead_registry", label: "Leads", icon: IconeLeads, group: "Carteira" },
   { key: "properties", label: "Imóveis", icon: IconeCarteira, group: "Carteira" },
   { key: "internal_ai", label: "Mafuz GPT", icon: IconeCerebro, group: "Inteligência", hint: "2º Cérebro" },
-  { key: "earth", label: "Earth", icon: IconeEarth, group: "Inteligência", hint: "Acesso demo" },
+  { key: "earth", label: "Earth", icon: IconeEarth, group: "Inteligência", hint: "Privado · demo" },
   { key: "settings", label: "Minha conta", icon: IconeConta, group: "Configurações" },
 ];
 
@@ -397,14 +397,13 @@ const DashboardPage = () => {
         <Navbar />
         <main className="mx-auto flex min-h-[80vh] max-w-xl flex-col justify-center px-6 pt-24">
           <p className="font-display text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Área da equipe</p>
-          <h1 className="mt-4 font-display text-4xl font-extralight uppercase tracking-[0.04em]">Acesso restrito.</h1>
+          <h1 className="mt-4 font-display text-4xl font-extralight uppercase tracking-[0.04em]">Bem-vindo.</h1>
           <p className="mt-4 text-muted-foreground">
-            O painel é exclusivo para administradores e corretores da Mafuz. Se você faz parte da equipe, peça ao
-            administrador para liberar o seu acesso ou envie sua solicitação de corretor.
+            O painel é da equipe da Mafuz. Se você é corretor, informe nome e WhatsApp e o painel abre na hora.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <button onClick={() => navigate("/acesso-corretor")} className="h-12 bg-foreground px-6 font-display text-[11px] uppercase tracking-[0.24em] text-background">
-              Solicitar acesso de corretor
+              Entrar como corretor
             </button>
             <button onClick={async () => { await signOut(); navigate("/"); }} className="h-12 border border-border px-6 font-display text-[11px] uppercase tracking-[0.24em]">
               Sair
