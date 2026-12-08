@@ -90,7 +90,7 @@ const MarketplacePage = () => {
       {/* Hero / Header */}
       <section className="pt-24 pb-6 md:pt-28 border-b border-border/40">
         <div className="container px-6 lg:px-12">
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="flex items-baseline justify-between gap-4">
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="flex flex-col items-center gap-1 text-center">
             <h1 className="font-display text-3xl font-extralight uppercase tracking-[0.08em] text-foreground md:text-4xl">Imóveis</h1>
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <span className="font-semibold tabular-nums text-foreground">{totalCount.toLocaleString("pt-BR")}</span>

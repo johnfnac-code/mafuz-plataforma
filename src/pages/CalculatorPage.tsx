@@ -200,14 +200,14 @@ const CalculatorPage = () => {
       <Navbar />
 
       {/* Tela única: etapas à esquerda, a etapa atual à direita. Só a etapa rola por dentro, se a tela for baixa. */}
-      <section className="flex min-h-0 flex-1 pt-16 md:pt-[84px]">
-        <div className="mx-auto grid h-full min-h-0 w-full max-w-[1240px] grid-rows-[auto_minmax(0,1fr)] gap-5 px-4 py-4 md:px-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:grid-rows-1 lg:gap-12 lg:py-8">
+      <section className="flex min-h-0 flex-1 flex-col pt-16 md:pt-[84px]">
+        <header className="shrink-0 px-4 pt-4 text-center lg:pt-6">
+          <h1 className="font-display text-2xl font-extralight uppercase tracking-[0.08em] text-foreground md:text-3xl">Calculadora</h1>
+        </header>
+        <div className="mx-auto grid min-h-0 flex-1 w-full max-w-[1240px] grid-rows-[auto_minmax(0,1fr)] gap-5 px-4 py-4 md:px-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:grid-rows-1 lg:gap-12 lg:py-8">
           <aside className="flex flex-col">
-            <p className="font-display text-[10px] uppercase tracking-[0.32em] text-muted-foreground">Avaliação instantânea</p>
-            <h1 className="mt-2 font-display text-2xl font-extralight uppercase leading-tight tracking-[0.05em] text-foreground lg:text-[2rem]">
-              Quanto vale o seu imóvel?
-            </h1>
-            <ol className="mt-4 flex gap-1 lg:mt-10 lg:flex-col lg:gap-0">
+            <p className="hidden text-sm text-muted-foreground lg:block">Quanto vale o seu imóvel? Uma estimativa em poucas etapas.</p>
+            <ol className="flex gap-1 lg:mt-6 lg:flex-col lg:gap-0">
               {stepsMeta.map((s, i) => {
                 const Icon = s.icon;
                 const feito = i < currentIdx;

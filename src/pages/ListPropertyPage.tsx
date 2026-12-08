@@ -833,13 +833,13 @@ const ListPropertyPage = () => {
       <Navbar />
 
       {/* Tela única: etapas à esquerda, a etapa atual à direita (rola por dentro só se a tela for baixa). */}
-      <section className="relative z-10 flex min-h-0 flex-1 pt-16 md:pt-[84px]">
-        <div className="mx-auto grid h-full min-h-0 w-full max-w-[1240px] grid-rows-[auto_minmax(0,1fr)] gap-5 px-4 py-4 md:px-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:grid-rows-1 lg:gap-12 lg:py-8">
+      <section className="relative z-10 flex min-h-0 flex-1 flex-col pt-16 md:pt-[84px]">
+        <header className="shrink-0 px-4 pt-4 text-center lg:pt-6">
+          <h1 className="font-display text-2xl font-extralight uppercase tracking-[0.08em] text-foreground md:text-3xl">Anunciar</h1>
+        </header>
+        <div className="mx-auto grid min-h-0 flex-1 w-full max-w-[1240px] grid-rows-[auto_minmax(0,1fr)] gap-5 px-4 py-4 md:px-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:grid-rows-1 lg:gap-12 lg:py-8">
           <aside className="flex min-h-0 flex-col">
-            <span className="block font-display text-[10px] uppercase tracking-[0.32em] text-muted-foreground">Para proprietários</span>
-            <h1 className="mt-2 font-display text-2xl font-extralight uppercase leading-tight tracking-[0.05em] text-foreground lg:text-[2rem]">
-              Anuncie na {BRAND_NAME}.
-            </h1>
+            <p className="hidden text-sm text-muted-foreground lg:block">Para proprietários: anuncie na {BRAND_NAME} em poucas etapas.</p>
 
           {/* Veio da calculadora: diz o que já foi aproveitado e dá a saída para
               quem quer anunciar outro imóvel a partir daqui. */}

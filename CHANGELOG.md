@@ -29,11 +29,12 @@
 - **Login:** abre sempre em "Equipe MAFUZ"; o modo cliente entra com código enviado pela equipe.
 - **Navbar:** Imóveis · Anunciar · Calculadora · Mapa · logo · Gabi IA · Sobre nós · Minha conta · tema.
 - **Home:** chat da Gabi no hero limpo, sem ícone genérico; frases em serifada Cormorant Garamond; saíram a rolagem lenta e o cursor customizado.
+- **Títulos:** Imóveis centralizado; Calculadora e Anunciar com título curto em uma linha no topo.
 - **Imóveis:** filtros rápidos abaixo da busca (Comprar, Alugar, tipos, Valor, Quartos, Mais filtros).
 - **Página do imóvel:** galeria com setas, miniaturas e faixa de medidas; ficha técnica, valores e "Agendar visita" pelo WhatsApp.
 - **Agendamento só pelo WhatsApp:** saiu o seletor de data e hora em todos os pontos. Comparador restaura a seleção e sugere imóveis parecidos.
 - **Calculadora e Anunciar:** cabem numa tela, com etapas na lateral.
-- **Sobre nós:** narrativa com rolagem: a chave da MAFUZ gira com a história, entra na fechadura e a porta abre para o filme da casa.
+- **Sobre nós:** página estática e limpa (trajetória, atendimento, missão, visão e valores), sem animações.
 - **MAFUZ Earth:** aba privada da equipe (admin, imobiliária e corretor); cliente e visitante não abrem /earth. Pins dos imóveis em verde.
 - **Studio:** camada de passeio (tour 360 e tour 3D) desativada temporariamente; imagem e vídeo seguem.
 
