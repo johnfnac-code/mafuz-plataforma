@@ -209,8 +209,11 @@ const DashboardMyProperties = () => {
       if (filterParking !== "any") query = query.gte("parking_spots", parseInt(filterParking));
       const minA = parseFloat(filterMinArea);
       const maxA = parseFloat(filterMaxArea);
-      if (!isNaN(minA)) query = query.gte("area_total", minA);
-      if (!isNaN(maxA)) query = query.lte("area_total", maxA);
+      // Área construída (a do card); sem ela, a total.
+      if (!isNaN(minA) || !isNaN(maxA)) {
+        const faixa = (c: string) => [!isNaN(minA) ? `${c}.gte.${minA}` : null, !isNaN(maxA) ? `${c}.lte.${maxA}` : null].filter(Boolean).join(",");
+        query = query.or(`and(${faixa("area_built")}),and(area_built.is.null,${faixa("area_total")})`);
+      }
 
       const from = currentPage * PAGE_SIZE;
       const to = from + PAGE_SIZE - 1;

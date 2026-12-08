@@ -3,6 +3,7 @@
 // Base: imóveis publicados (Supabase) + portfólio curado estático + dados de mercado.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { BRAND_NAME } from "../_shared/brand.ts";
+import { limitarTaxa } from "../_shared/limite.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -450,6 +451,9 @@ Regras do JSON:
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  const bloqueio = await limitarTaxa(req, "market-ai", 20, corsHeaders);
+  if (bloqueio) return bloqueio;
 
   try {
     const { messages } = await req.json();

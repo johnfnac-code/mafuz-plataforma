@@ -18,6 +18,8 @@ import {
   filtersToSearchParams,
   searchParamsToFilters,
   type UnifiedFilters,
+  PRICE_MAX,
+  AREA_MAX,
 } from "@/lib/propertyFilters";
 import {
   GoogleMap,
@@ -67,8 +69,10 @@ const hashUnit = (s: string): number => (fnv1a(s) / 0xffffffff) * 2 - 1;
 // ~60px de distância na tela).
 const APPROX_JITTER_DEG = 0.0008;
 
+const ehAproximada = (p: Property) => p.geocodingPrecision === "APPROXIMATE" || p.geocodingPrecision === "GEOMETRIC_CENTER";
+
 const getMarkerPosition = (p: Property): { lat: number; lng: number } => {
-  if (p.geocodingPrecision !== "APPROXIMATE") return p.coordinates;
+  if (!ehAproximada(p)) return p.coordinates;
   return {
     lat: p.coordinates.lat + hashUnit(`${p.id}|lat`) * APPROX_JITTER_DEG,
     lng: p.coordinates.lng + hashUnit(`${p.id}|lng`) * APPROX_JITTER_DEG,
@@ -78,12 +82,13 @@ const getMarkerPosition = (p: Property): { lat: number; lng: number } => {
 // Predicado client-side: aplica os filtros unificados sobre uma lista de Property.
 const matchesUnified = (p: Property, f: UnifiedFilters): boolean => {
   if (f.search) {
-    const q = f.search.toLowerCase();
+    const sem = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const q = sem(f.search.trim());
     if (
       !combinaCodigo(f.search, p.code) &&
-      !p.title.toLowerCase().includes(q) &&
-      !p.location.toLowerCase().includes(q) &&
-      !(p.code ?? "").toLowerCase().includes(q)
+      !sem(p.title).includes(q) &&
+      !sem(p.location).includes(q) &&
+      !sem(p.code ?? "").includes(q)
     ) return false;
   }
   if (f.purpose === "sale" && p.listingType && !["sale", "launch"].includes(p.listingType)) return false;
@@ -92,8 +97,9 @@ const matchesUnified = (p: Property, f: UnifiedFilters): boolean => {
   if (f.neighborhood !== "all" && !p.location.includes(f.neighborhood)) return false;
   if (f.bedrooms > 0 && p.bedrooms < f.bedrooms) return false;
   if (f.bathrooms > 0 && p.bathrooms < f.bathrooms) return false;
-  if (p.priceValue < f.priceRange[0] || p.priceValue > f.priceRange[1]) return false;
-  if (p.area < f.areaRange[0] || p.area > f.areaRange[1]) return false;
+  // O topo da régua (R$ 15 mi, 3.000 m²) quer dizer "sem limite", como na lista de imóveis.
+  if (p.priceValue < f.priceRange[0] || (f.priceRange[1] < PRICE_MAX && p.priceValue > f.priceRange[1])) return false;
+  if (p.area < f.areaRange[0] || (f.areaRange[1] < AREA_MAX && p.area > f.areaRange[1])) return false;
   return true;
 };
 
@@ -861,7 +867,7 @@ const MapSearchPage = () => {
         </div>
       </div>
       <div className="p-5 space-y-5">
-        {selectedProperty.geocodingPrecision === "APPROXIMATE" && (
+        {ehAproximada(selectedProperty) && (
           <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30">
             <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
             <p className="text-[11px] leading-snug text-amber-700 dark:text-amber-300">

@@ -63,6 +63,8 @@ export const CRITERIOS_VAZIOS: Criterios = {
 
 export const TIPOS = ["house", "apartment", "cobertura", "penthouse", "mansao", "studio", "land", "lote_condominio", "commercial", "sala", "rural"];
 
+const TIPO_NO_BANCO: Record<string, string> = { cobertura: "penthouse", mansao: "house", studio: "apartment", lote_condominio: "land", sala: "commercial" };
+
 export const TIPO_PT: Record<string, string> = {
   house: "Casa", apartment: "Apartamento", cobertura: "Cobertura", penthouse: "Cobertura", mansao: "Mansão", studio: "Studio",
   land: "Lote", lote_condominio: "Lote em condomínio", commercial: "Comercial", sala: "Sala comercial", rural: "Rural",
@@ -405,7 +407,9 @@ export function lerCriterios(c: Record<string, unknown> | null | undefined): Cri
   return {
     quer_imoveis: !!c.quer_imoveis,
     finalidade: finalidadeDita ?? (valorCitado >= 200000 ? "venda" : null),
-    tipos: arr(c.tipos).filter((t) => TIPOS.includes(t)).slice(0, 4),
+    // O banco só tem house, apartment, penthouse, land, commercial e rural: os
+    // sinônimos viram o valor real (cobertura pedida = penthouse na carteira).
+    tipos: [...new Set(arr(c.tipos).filter((t) => TIPOS.includes(t)).map((t) => TIPO_NO_BANCO[t] ?? t))].slice(0, 4),
     locais: arr(c.locais).filter((l) => !/^(tanto faz|qualquer|indiferente)/i.test(l)).slice(0, 5),
     quartos_min: n(c.quartos_min),
     suites_min: n(c.suites_min),

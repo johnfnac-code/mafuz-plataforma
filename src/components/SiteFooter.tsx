@@ -9,7 +9,7 @@ import { IconeInstagram, IconeSeta, IconeWhatsApp } from "@/components/icones/Ic
 
 /**
  * Rodapé da MAFUZ. Três andares:
- *  1. chamada em itálico + WhatsApp e Instagram;
+ *  1. logo centralizada e, abaixo, WhatsApp e Instagram em ícones discretos;
  *  2. navegação em quatro colunas e as três unidades;
  *  3. assinatura com o MAFUZ gigante em letra vazada e os dados legais.
  */
@@ -21,35 +21,31 @@ const SiteFooter = () => {
     <footer className="relative overflow-hidden bg-ink text-paper">
       <div className="mx-auto max-w-[1440px] px-4 md:px-8 lg:px-12">
         {/* 1 · Chamada */}
-        <div className="grid items-center gap-10 border-b border-white/10 py-14 md:py-20 xl:grid-cols-[minmax(0,1fr)_auto]">
-          <Link to="/" aria-label="Mafuz Imóveis de Luxo, página inicial" className="inline-flex w-fit">
+        <div className="flex flex-col items-center gap-8 border-b border-white/10 py-14 text-center md:py-20">
+          <Link to="/" aria-label="Mafuz Imóveis de Luxo, página inicial" className="inline-flex">
             <BrandLogo layout="stacked" variant="light" className="h-24 w-32 md:h-28 md:w-36" />
           </Link>
-          <div className="flex flex-col gap-3 sm:flex-row xl:justify-end">
+          <div className="flex items-center justify-center gap-3">
             <a
               href={linkGabi(msgGeral())}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex h-14 items-center justify-between gap-6 whitespace-nowrap bg-paper px-6 text-ink transition-colors hover:bg-white"
+              aria-label={`WhatsApp ${CONTACT.whatsappDisplay}`}
+              title={`WhatsApp ${CONTACT.whatsappDisplay}`}
+              className="grid h-11 w-11 place-items-center rounded-full border border-white/20 text-white/75 transition-colors hover:border-white hover:text-white"
             >
-              <span className="flex items-center gap-3">
-                <IconeWhatsApp size={18} />
-                <span className="font-display text-[11px] uppercase tracking-[0.24em]">WhatsApp</span>
-              </span>
-              <span className="text-sm tabular-nums">{CONTACT.whatsappDisplay}</span>
+              <IconeWhatsApp size={17} />
             </a>
             {CONTACT.social.instagram && (
               <a
                 href={CONTACT.social.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-14 items-center justify-between gap-6 whitespace-nowrap border border-white/25 px-6 transition-colors hover:border-white"
+                aria-label="Instagram @mafuzimoveisdeluxo"
+                title="Instagram @mafuzimoveisdeluxo"
+                className="grid h-11 w-11 place-items-center rounded-full border border-white/20 text-white/75 transition-colors hover:border-white hover:text-white"
               >
-                <span className="flex items-center gap-3">
-                  <IconeInstagram size={18} />
-                  <span className="font-display text-[11px] uppercase tracking-[0.24em]">Instagram</span>
-                </span>
-                <span className="text-sm text-white/70">@mafuzimoveisdeluxo</span>
+                <IconeInstagram size={17} />
               </a>
             )}
           </div>

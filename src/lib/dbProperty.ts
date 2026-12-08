@@ -226,15 +226,25 @@ const fetchImagesByPropertyIds = async (
   for (let i = 0; i < ids.length; i += IMAGE_BATCH_SIZE) {
     chunks.push(ids.slice(i, i + IMAGE_BATCH_SIZE));
   }
+  // O PostgREST devolve no máximo 1.000 linhas por resposta: 80 imóveis com
+  // muitas fotos passavam disso e alguns ficavam sem capa. Pagina cada lote.
   const results = await Promise.all(
-    chunks.map((chunk) =>
-      supabase
-        .from("property_images")
-        .select("property_id, file_url, is_cover, sort_order, label")
-        .in("property_id", chunk)
-        .order("sort_order", { ascending: true })
-        .then(({ data }) => (data as PropertyImageRow[] | null) ?? []),
-    ),
+    chunks.map(async (chunk) => {
+      const linhas: PropertyImageRow[] = [];
+      for (let de = 0; ; de += 1000) {
+        const { data } = await supabase
+          .from("property_images")
+          .select("property_id, file_url, is_cover, sort_order, label")
+          .in("property_id", chunk)
+          .order("sort_order", { ascending: true })
+          .order("id", { ascending: true })
+          .range(de, de + 999);
+        const lote = (data as PropertyImageRow[] | null) ?? [];
+        linhas.push(...lote);
+        if (lote.length < 1000) break;
+      }
+      return linhas;
+    }),
   );
   return results.flat();
 };
@@ -282,7 +292,7 @@ export interface FetchPublishedOpts {
   from?: number;
   to?: number;
   filters?: PublishedListFilters;
-  orderBy?: "created_at" | "price" | "area_total";
+  orderBy?: "created_at" | "price" | "area_total" | "area_built";
   ascending?: boolean;
 }
 
@@ -303,8 +313,13 @@ export const fetchPublishedProperties = async (
   if (typeof filters.minBathrooms === "number" && filters.minBathrooms > 0) query = query.gte("bathrooms", filters.minBathrooms);
   if (typeof filters.minPrice === "number" && filters.minPrice > 0) query = query.gte("price", filters.minPrice);
   if (typeof filters.maxPrice === "number") query = query.lte("price", filters.maxPrice);
-  if (typeof filters.minArea === "number" && filters.minArea > 0) query = query.gte("area_total", filters.minArea);
-  if (typeof filters.maxArea === "number") query = query.lte("area_total", filters.maxArea);
+  // Área: a mesma que o card mostra (construída; sem ela, a total). 889 imóveis não têm área total.
+  const temMin = typeof filters.minArea === "number" && filters.minArea > 0;
+  const temMax = typeof filters.maxArea === "number";
+  if (temMin || temMax) {
+    const faixa = (col: string) => [temMin ? `${col}.gte.${filters.minArea}` : null, temMax ? `${col}.lte.${filters.maxArea}` : null].filter(Boolean).join(",");
+    query = query.or(`and(${faixa("area_built")}),and(area_built.is.null,${faixa("area_total")})`);
+  }
   if (filters.purpose === "rent") query = query.in("listing_type", Array.from(RENT_TYPES));
   else if (filters.purpose === "sale") query = query.in("listing_type", Array.from(SALE_TYPES));
   if (filters.search && filters.search.trim()) {
@@ -312,8 +327,12 @@ export const fetchPublishedProperties = async (
     if (filtro) query = query.or(filtro);
   }
 
+  // Sem valor (preço ou área vazios) vai para o fim, nos dois sentidos.
+  // "Menor preço" não abre com "Sob consulta" (preço 0): esses ficam fora só dessa ordenação.
+  if (orderBy === "price" && ascending) query = query.gt("price", 0);
   const { data, count } = await query
-    .order(orderBy, { ascending })
+    .order(orderBy, { ascending, nullsFirst: false })
+    .order("id", { ascending: true })
     .range(from, to);
 
   const rows = (data as PropertyRow[]) || [];
@@ -329,12 +348,20 @@ export const fetchPublishedProperties = async (
 };
 
 // Distinct neighborhoods of published listings (for marketplace/mapfilter dropdowns).
+/** Lê uma coluna de todos os publicados, de 1.000 em 1.000 (o PostgREST corta em 1.000). */
+const colunaDosPublicados = async <K extends string>(coluna: K): Promise<Record<K, string | null>[]> => {
+  const linhas: Record<K, string | null>[] = [];
+  for (let de = 0; de < 50000; de += 1000) {
+    const { data } = await supabase.from("properties").select(coluna).eq("status", "published").order("id").range(de, de + 999);
+    const lote = (data ?? []) as unknown as Record<K, string | null>[];
+    linhas.push(...lote);
+    if (lote.length < 1000) break;
+  }
+  return linhas;
+};
+
 export const fetchPublishedNeighborhoods = async (): Promise<string[]> => {
-  const { data } = await supabase
-    .from("properties")
-    .select("neighborhood")
-    .eq("status", "published")
-    .range(0, 9999);
+  const data = await colunaDosPublicados("neighborhood");
   const set = new Set<string>();
   (data ?? []).forEach((r: { neighborhood: string | null }) => r.neighborhood && set.add(r.neighborhood));
   return Array.from(set).sort();
@@ -342,11 +369,7 @@ export const fetchPublishedNeighborhoods = async (): Promise<string[]> => {
 
 // Distinct property_type values of published listings.
 export const fetchPublishedTypes = async (): Promise<string[]> => {
-  const { data } = await supabase
-    .from("properties")
-    .select("property_type")
-    .eq("status", "published")
-    .range(0, 9999);
+  const data = await colunaDosPublicados("property_type");
   const set = new Set<string>();
   (data ?? []).forEach((r: { property_type: string | null }) => r.property_type && set.add(r.property_type));
   return Array.from(set).sort();
@@ -354,31 +377,29 @@ export const fetchPublishedTypes = async (): Promise<string[]> => {
 
 // All published properties — for the map page.
 //
-// FILTRO IMPORTANTE: só retorna imóveis com geocoding_precision = 'ROOFTOP'
-// (endereço exato confirmado pelo Google). Tudo abaixo disso
-// (GEOMETRIC_CENTER, APPROXIMATE, NULL) fica oculto do mapa público para
-// evitar pins em posição errada — o triage desses casos acontece num fluxo
-// separado de revisão no dashboard do corretor.
-//
-// Quando a base de imóveis com endereço completo aumentar (corretor melhora
-// cadastro no Imoview ou via PropertyEditModal → geocoding on save), eles
-// passam a aparecer no mapa automaticamente.
+// Todos os publicados com coordenada. Endereço exato (ROOFTOP/RANGE_INTERPOLATED)
+// vira pin no lugar; centro de rua/condomínio ou bairro (GEOMETRIC_CENTER/APPROXIMATE)
+// entra marcado como localização aproximada (o mapa espalha o pin e avisa no card).
+// Paginado: o PostgREST devolve no máximo 1.000 linhas por resposta.
 export const fetchPropertiesForMap = async (
   limit = 5000,
   purpose?: "all" | "sale" | "rent",
 ): Promise<Property[]> => {
-  let query = supabase
-    .from("properties")
-    .select("*")
-    .eq("status", "published")
-    .eq("geocoding_precision", "ROOFTOP");
-
-  if (purpose === "rent") query = query.in("listing_type", Array.from(RENT_TYPES));
-  else if (purpose === "sale") query = query.in("listing_type", Array.from(SALE_TYPES));
-
-  const { data } = await query.range(0, limit - 1);
-
-  const rows = (data as PropertyRow[]) || [];
+  const rows: PropertyRow[] = [];
+  for (let de = 0; de < limit; de += 1000) {
+    let query = supabase
+      .from("properties")
+      .select("*")
+      .eq("status", "published")
+      .not("latitude", "is", null)
+      .not("longitude", "is", null);
+    if (purpose === "rent") query = query.in("listing_type", Array.from(RENT_TYPES));
+    else if (purpose === "sale") query = query.in("listing_type", Array.from(SALE_TYPES));
+    const { data } = await query.order("id").range(de, Math.min(de + 999, limit - 1));
+    const lote = (data as PropertyRow[]) || [];
+    rows.push(...lote);
+    if (lote.length < 1000) break;
+  }
   if (rows.length === 0) return [];
 
   const ids = rows.map((r) => r.id);

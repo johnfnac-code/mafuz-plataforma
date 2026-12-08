@@ -60,7 +60,8 @@ const isSLABreached = (lead: Lead) => {
   return hours > (SLA_HOURS[lead.stage] || Infinity);
 };
 
-const COLUMN_PAGE_SIZE = 50;
+// Lote por coluna: a coluna rola por dentro (altura da tela), sem a página crescer sem fim.
+const COLUMN_PAGE_SIZE = 20;
 
 const AgencyLeadsKanban = () => {
   const { user } = useAuth();
@@ -545,7 +546,7 @@ const AgencyLeadsKanban = () => {
                         <div
                           ref={provided.innerRef}
                           {...provided.droppableProps}
-                          className={`space-y-2 min-h-[120px] p-1 rounded-xl transition-colors ${snapshot.isDraggingOver ? "bg-primary/5 ring-1 ring-primary/20" : ""}`}
+                          className={`space-y-2 min-h-[120px] max-h-[calc(100dvh-20rem)] overflow-y-auto overscroll-contain p-1 rounded-xl transition-colors ${snapshot.isDraggingOver ? "bg-primary/5 ring-1 ring-primary/20" : ""}`}
                         >
                           {visibleLeads.map((lead, index) => (
                             <Draggable key={lead.id} draggableId={lead.id} index={index}>

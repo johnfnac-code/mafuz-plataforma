@@ -18,6 +18,54 @@ const corsHeaders = {
 
 const IMOVIEW_BASE = "https://api.imoview.com.br";
 const SOURCE = "imoview";
+
+type Data = (s?: string) => string | null;
+const txt = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null);
+
+/** Linha do espelho (imoview_atendimentos) a partir do atendimento do Imoview. */
+export function espelhoDoAtendimento(it: Record<string, unknown>, leadId: string | null, data: Data) {
+  return {
+    codigo: Number(it.codigo),
+    lead_id: leadId,
+    finalidade: txt(it.finalidade),
+    funil: txt(it.funil),
+    situacao: txt(it.situacao),
+    unidade: txt(it.unidadenome),
+    midia: txt(it.midia),
+    tipo: txt(it.tipo),
+    campanha: txt(it.campanha),
+    termometro: txt(it.termometro),
+    corretor: txt(it.corretor),
+    corretor_codigo: num(it.corretorcodigo),
+    lead_qualificado: typeof it.leadqualificado === "boolean" ? it.leadqualificado : null,
+    entrada_em: data(it.datahoraentradalead as string) ?? data(it.datahorainclusao as string),
+    alterado_em: data(it.datahoraultimaalteracao as string),
+    ultima_interacao_em: data(it.datahoraultimainteracao as string),
+    primeira_resposta_em: data(it.datahora1Resposta as string),
+    fechamento_em: data(it.datafechamento as string),
+    dados: it,
+    sincronizado_em: new Date().toISOString(),
+  };
+}
+
+/** Linha da agenda (imoview_atividades). */
+export function linhaDaAtividade(a: Record<string, unknown>, data: Data) {
+  return {
+    codigo: Number(a.codigo) || 0,
+    inicio_em: data(a.datahorainicio as string),
+    fim_em: data(a.datahorafim as string),
+    tipo: txt(a.nometipo),
+    titulo: txt(a.titulo),
+    usuario: txt(a.nomeusuario),
+    usuario_codigo: num(a.codigousuario),
+    atendimento_codigo: num(a.codigoatendimento),
+    imovel_codigo: num(a.codigoimovel),
+    realizada: typeof a.realizada === "boolean" ? a.realizada : null,
+    dados: a,
+    sincronizado_em: new Date().toISOString(),
+  };
+}
 const PAGE_SIZE = 20; // Imoview hard cap
 
 // Termômetro Imoview → priority no agency_leads
@@ -190,7 +238,8 @@ Deno.serve(async (req) => {
     page = pagesFetched; // mantém compat com log abaixo
     if (items.length > limit * 2) items.length = limit * 2;
 
-    let inserted = 0, updated = 0;
+    let inserted = 0, updated = 0, espelhados = 0, atividades = 0;
+    let espelhoAtivo = true;
     const errors: string[] = [];
     let semColunasNovas = false;
     const limpar = <T extends Record<string, unknown>>(r: T) => {
@@ -271,6 +320,7 @@ Deno.serve(async (req) => {
           .eq("external_source", SOURCE).eq("external_id", codigo)
           .maybeSingle();
 
+        let leadId: string | null = null;
         if (existing?.id) {
           // A etapa é do painel depois que o lead entra: o Imoview só a faz avançar
           // (antes, cada sincronização desfazia o que o corretor moveu no Pipeline).
@@ -282,19 +332,56 @@ Deno.serve(async (req) => {
           const patch = avanca ? { ...semEtapa, stage: etapaImoview } : semEtapa;
           const { error } = await supabase.from("agency_leads").update(semColunasNovas ? limpar(patch) : patch).eq("id", existing.id);
           if (error) { errors.push(`upd ${codigo}: ${error.message}`); continue; }
+          leadId = existing.id as string;
           updated++;
         } else {
           const novo = entrada ? { ...row, created_at: entrada } : row;
-          let { error } = await supabase.from("agency_leads").insert(semColunasNovas ? limpar(novo) : novo);
+          let { data: criado, error } = await supabase.from("agency_leads").insert(semColunasNovas ? limpar(novo) : novo).select("id").maybeSingle();
           if (error && /external_broker|external_unit|column/i.test(error.message) && !semColunasNovas) {
             semColunasNovas = true; // banco ainda sem a migração 2.11
-            ({ error } = await supabase.from("agency_leads").insert(limpar(novo)));
+            ({ data: criado, error } = await supabase.from("agency_leads").insert(limpar(novo)).select("id").maybeSingle());
           }
           if (error) { errors.push(`ins ${codigo}: ${error.message}`); continue; }
+          leadId = (criado?.id as string | undefined) ?? null;
           inserted++;
+        }
+
+        // Espelho do atendimento completo (funil, perfil, carrinho, visitas,
+        // propostas, negócios, interações). Migração 20261208130000.
+        if (espelhoAtivo) {
+          const { error: eEsp } = await supabase.from("imoview_atendimentos").upsert(espelhoDoAtendimento(it, leadId, parseImoviewDate), { onConflict: "codigo" });
+          if (eEsp) {
+            if (/imoview_atendimentos|relation|schema cache/i.test(eEsp.message)) espelhoAtivo = false; // banco sem a migração
+            else errors.push(`espelho ${codigo}: ${eEsp.message}`);
+          } else espelhados++;
         }
       } catch (e) {
         errors.push(`item err: ${(e as Error).message}`);
+      }
+    }
+
+    // Agenda do Imoview (visitas e compromissos, com notas): janela de 60 dias
+    // para trás e 30 para frente, ou a pedida em { agenda_dias }.
+    if (body.agenda !== false) {
+      try {
+        const dias = Math.min(Math.max(Number(body.agenda_dias ?? 60), 1), 730);
+        const br = (d: Date) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+        const ini = new Date(Date.now() - dias * 864e5), fim = new Date(Date.now() + 30 * 864e5);
+        for (let pg = 1; pg <= 50; pg++) {
+          const r = await fetch(`${IMOVIEW_BASE}/Agenda/RetornarAtividades?numeroPagina=${pg}&numeroRegistros=100&dataInicio=${br(ini)}&dataFim=${br(fim)}`, {
+            headers: { chave: IMOVIEW_API_KEY, accept: "application/json" },
+          });
+          if (!r.ok) { errors.push(`agenda ${r.status}`); break; }
+          const grupos = (await r.json().catch(() => [])) as Array<{ atividades?: Record<string, unknown>[] }>;
+          const linhas = (Array.isArray(grupos) ? grupos : []).flatMap((d) => d.atividades ?? []).map((a) => linhaDaAtividade(a, parseImoviewDate)).filter((x) => x.codigo);
+          if (!linhas.length) break;
+          const { error: eAg } = await supabase.from("imoview_atividades").upsert(linhas, { onConflict: "codigo" });
+          if (eAg) { if (!/relation|schema cache/i.test(eAg.message)) errors.push(`agenda: ${eAg.message}`); break; }
+          atividades += linhas.length;
+          if (linhas.length < 100) break;
+        }
+      } catch (e) {
+        errors.push(`agenda: ${(e as Error).message}`);
       }
     }
 
@@ -317,6 +404,9 @@ Deno.serve(async (req) => {
       received: items.length,
       inserted,
       updated,
+      espelhados,
+      atividades,
+      total_imoview: totalReported,
       errors: errors.slice(0, 20),
       duration_ms,
       triggered_by: triggeredBy,

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { BRAND_NAME } from "../_shared/brand.ts";
+import { limitarTaxa } from "../_shared/limite.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -10,6 +11,9 @@ serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+
+  const bloqueio = await limitarTaxa(req, "send-sms-otp", 5, corsHeaders, 600);
+  if (bloqueio) return bloqueio;
 
   try {
     const { phone, action } = await req.json();

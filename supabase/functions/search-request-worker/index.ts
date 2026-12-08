@@ -18,6 +18,7 @@
 // review_status='pending'. O envio é decisão humana no dashboard (o canal —
 // WhatsApp — ainda será definido).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { limitarTaxa } from "../_shared/limite.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -438,6 +439,9 @@ async function processRequest(admin: any, request: any) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const bloqueio = await limitarTaxa(req, "search-request-worker", 30, corsHeaders);
+  if (bloqueio) return bloqueio;
 
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
   try {

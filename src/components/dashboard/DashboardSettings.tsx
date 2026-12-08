@@ -20,6 +20,7 @@ import AvatarCropper from "@/components/AvatarCropper";
 import TeamAccessManager from "./TeamAccessManager";
 import BrokerProfileEdit from "./BrokerProfileEdit";
 import LinkedAccounts from "./LinkedAccounts";
+import CriarSenhaPropria from "@/components/auth/CriarSenhaPropria";
 import BrokerProfilePublish from "./BrokerProfilePublish";
 import AgencyProfileEdit from "./AgencyProfileEdit";
 import AgencyAdminsManager from "./AgencyAdminsManager";
@@ -406,6 +407,15 @@ const DashboardSettings = () => {
         <Linha titulo="Segurança">
           <p className="text-sm text-muted-foreground">Acesso com e-mail e senha.</p>
           <p className="mt-1 break-all text-sm">{user?.email}</p>
+          {user?.user_metadata?.senha_padrao === true && (
+            <p className="mt-3 border-l-2 border-atencao pl-3 text-sm text-atencao">
+              Você ainda usa a senha padrão da equipe. Crie uma senha só sua abaixo.
+            </p>
+          )}
+          <details className="mt-4 max-w-sm" open={user?.user_metadata?.senha_padrao === true}>
+            <summary className="cursor-pointer text-sm underline-offset-4 hover:underline">Trocar senha</summary>
+            <CriarSenhaPropria className="mt-4" />
+          </details>
           <div className="mt-4"><LinkedAccounts /></div>
         </Linha>
       </div>

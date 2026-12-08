@@ -273,3 +273,4 @@ export const IconeStudio = cria("Studio", <path d="M3.5 6.5h12v13h-12v-13ZM3.5 1
 export const IconeCaptacao = cria("Captacao", <path d="M3.5 11 12 4l8.5 7M5.5 9.5v10h13v-10M9 16.5a1.8 1.8 0 1 1 0-.01M10.8 16.5H16M14.5 16.5v1.8" />);
 /** Convite: envelope com a seta de saída. */
 export const IconeConvite = cria("Convite", <path d="M3 6.5h14v11H3v-11ZM3 6.5l7 6 7-6M17 13.5h4.5M19.5 11.5l2 2-2 2" />);
+export const IconeEarth = cria("Earth", <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9M12 3C9.5 5.6 8.3 8.6 8.3 12s1.2 6.4 3.7 9" />);

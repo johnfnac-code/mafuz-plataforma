@@ -43,6 +43,8 @@ const ERROS: Record<string, string> = {
   nao_remova_a_si_mesmo: "Você não pode remover o seu próprio acesso.",
   conta_dona_da_carteira: "Esta é a conta dona da carteira e não pode ser removida.",
   nome_obrigatorio: "Informe o nome.",
+  nao_e_da_equipe: "Esta pessoa não faz parte da equipe da MAFUZ.",
+  senha_padrao_nao_configurada: "A senha padrão ainda não foi configurada no servidor.",
 };
 const traduzir = (e: unknown) => {
   const m = String((e as { message?: string })?.message || e || "");
@@ -194,8 +196,38 @@ function ListaPessoas() {
       .sort((a, b) => ordem[a.situacao] - ordem[b.situacao] || a.nome.localeCompare(b.nome, "pt-BR"));
   }, [data, filtro, busca]);
 
+  // Quem ainda entra com a senha padrão da equipe (selo e botão "voltar para a senha padrão").
+  const { data: comSenhaPadrao = [] } = useQuery({
+    queryKey: ["mafuz-pessoas-senha-padrao"],
+    refetchInterval: 60000,
+    queryFn: async () => {
+      const { data, error } = await db.rpc("mafuz_pessoas_senha_padrao");
+      if (error) return [] as string[];
+      return ((data || []) as Array<string | { mafuz_pessoas_senha_padrao: string }>).map((x) => (typeof x === "string" ? x : x.mafuz_pessoas_senha_padrao));
+    },
+  });
+  const [confirmarSenha, setConfirmarSenha] = useState<string | null>(null);
+
   const contagem = (s: Pessoa["situacao"]) => data.filter((p) => p.situacao === s).length;
-  const recarregar = () => qc.invalidateQueries({ queryKey: ["mafuz-pessoas"] });
+  const recarregar = () => {
+    qc.invalidateQueries({ queryKey: ["mafuz-pessoas"] });
+    qc.invalidateQueries({ queryKey: ["mafuz-pessoas-senha-padrao"] });
+  };
+
+  /** Conta existente: volta para a senha padrão. Convidado sem conta: cria o acesso já com ela. */
+  const acessoSenhaPadrao = async (p: Pessoa) => {
+    const id = p.user_id || p.email;
+    setOcupado(id);
+    const { error } = await db.rpc("mafuz_acesso_senha_padrao", p.user_id ? { _user: p.user_id } : { _email: p.email });
+    setOcupado(null);
+    setConfirmarSenha(null);
+    if (error) return toast({ title: "Não foi possível", description: traduzir(error), variant: "destructive" });
+    toast({
+      title: p.user_id ? "Senha padrão restaurada" : "Acesso criado",
+      description: `${p.nome} entra com o e-mail ${p.email} e a senha padrão da equipe, e cria a própria senha no primeiro acesso.`,
+    });
+    recarregar();
+  };
 
   const mudarPapel = async (p: Pessoa, papel: Papel) => {
     const id = p.user_id || p.email;
@@ -265,6 +297,11 @@ function ListaPessoas() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`border px-2 py-1 text-[10px] uppercase tracking-[0.16em] ${s.cls}`}>{s.label}</span>
+                  {p.user_id && comSenhaPadrao.includes(p.user_id) && (
+                    <span title="Ainda entra com a senha padrão da equipe" className="border border-border px-2 py-1 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                      Senha padrão
+                    </span>
+                  )}
                   <SeletorPapel valor={p.situacao === "aguardando" ? null : p.papel} disabled={ocupado === id} onChange={(papel) => mudarPapel(p, papel)} />
                   {p.telefone && p.situacao === "convidado" && (
                     <a
@@ -276,6 +313,23 @@ function ListaPessoas() {
                       <IconeWhatsApp size={14} /> Enviar convite
                     </a>
                   )}
+                  {!souEu && p.situacao !== "aguardando" && !(p.user_id && comSenhaPadrao.includes(p.user_id)) &&
+                    (confirmarSenha === id ? (
+                      <span className="inline-flex items-center gap-1">
+                        <button onClick={() => acessoSenhaPadrao(p)} disabled={ocupado === id} className="h-8 border border-foreground px-3 text-[11px]">
+                          Confirmar
+                        </button>
+                        <button onClick={() => setConfirmarSenha(null)} className="h-8 px-2 text-[11px] text-muted-foreground">Cancelar</button>
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => setConfirmarSenha(id)}
+                        title={p.user_id ? "Para quem esqueceu a senha: a conta volta a abrir com a senha padrão da equipe" : "Cria o login agora, com a senha padrão da equipe"}
+                        className="h-8 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+                      >
+                        {p.user_id ? "Voltar à senha padrão" : "Criar acesso"}
+                      </button>
+                    ))}
                   {!souEu &&
                     (confirmarRemover === id ? (
                       <span className="inline-flex items-center gap-1">
@@ -308,7 +362,7 @@ export default function GestaoPessoas() {
     <section className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <p className="max-w-xl text-sm text-muted-foreground">
-          Convide pelo e-mail e escolha o tipo de acesso. A pessoa cria a senha e entra direto, sem código e sem CPF.
+          Convide pelo e-mail e escolha o tipo de acesso. Em "Criar acesso", a pessoa já entra com o e-mail e a senha padrão da equipe e cria a própria senha no primeiro acesso. Esqueceu a senha? "Voltar à senha padrão".
         </p>
         <button
           onClick={() => setConvidando((v) => !v)}

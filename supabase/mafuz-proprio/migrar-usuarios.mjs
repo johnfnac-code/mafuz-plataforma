@@ -17,6 +17,12 @@
  * Sem a senha do banco atual: rode a consulta supabase/mafuz-proprio/exportar-contas.sql no
  * SQL Editor do projeto atual (só leitura), salve a célula "contas_mafuz" num arquivo e use
  *   DATABASE_URL=... node supabase/mafuz-proprio/migrar-usuarios.mjs --arquivo <arquivo.json> [--simular]
+ *
+ * Senha padrão da equipe (migração 20261208120000_mafuz_senha_padrao.sql; a senha mora no cofre do Supabase):
+ *   --senha-padrao     as contas levadas passam a entrar com a senha padrão (marcadas para criar a própria
+ *                      senha no primeiro acesso). Sem esta opção, cada um continua com a senha de antes.
+ *   --criar-faltantes  quem está no pré-cadastro da aba Pessoas ou na lista de corretores da MAFUZ e ainda
+ *                      não tem conta ganha o login com a senha padrão, já com o tipo de acesso certo.
  */
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -26,7 +32,9 @@ import pg from "pg";
 const aqui = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const SIMULAR = args.includes("--simular");
-const extras = args.filter((a) => a.includes("@")).map((e) => e.toLowerCase());
+const SENHA_PADRAO = args.includes("--senha-padrao");
+const CRIAR_FALTANTES = args.includes("--criar-faltantes");
+const extras = args.filter((a) => a.includes("@") && !a.startsWith("--")).map((e) => e.toLowerCase());
 const ORIGEM = process.env.ORIGEM_DATABASE_URL || "";
 const iArq = args.indexOf("--arquivo");
 const ARQUIVO = iArq >= 0 ? args[iArq + 1] : "";
@@ -147,6 +155,16 @@ try {
       ? (await origem.query("select * from public.user_roles where user_id = any($1) and role::text in ('agency','super_admin','broker','buyer')", [idsOrigem]).catch(() => ({ rows: [] }))).rows
       : [];
   }
+  // Quem já tem conta no projeto novo com outro id (criada pela aba Pessoas, por exemplo) fica como está.
+  const jaExistem = new Map((await destino.query("select id, lower(email) as email from auth.users where deleted_at is null")).rows.map((r) => [r.email, r.id]));
+  const duplicados = usuarios.filter((u) => jaExistem.has(String(u.email).toLowerCase()) && jaExistem.get(String(u.email).toLowerCase()) !== u.id);
+  if (duplicados.length) {
+    const fora = new Set(duplicados.map((u) => u.id));
+    usuarios = usuarios.filter((u) => !fora.has(u.id));
+    identidades = identidades.filter((i) => !fora.has(i.user_id));
+    perfis = perfis.filter((p) => !fora.has(p.user_id));
+    papeis = papeis.filter((r) => !fora.has(r.user_id));
+  }
   const ids = usuarios.map((u) => u.id);
 
   await destino.query("begin");
@@ -163,6 +181,48 @@ try {
       [ligados.ag],
     ).catch(() => undefined);
   }
+  // Corretores da lista da MAFUZ que agora têm conta: liga o cadastro ao login.
+  const ag = ligados.ag
+    || (await destino.query("select value from public.app_settings where key = 'mafuz_main_agency_id'").catch(() => ({ rows: [] }))).rows[0]?.value
+    || null;
+  if (ag && ids.length) {
+    await destino.query("savepoint ligar_corretores");
+    await destino.query(
+      `update public.agency_brokers b set broker_user_id = u.id
+         from auth.users u
+        where b.agency_user_id = $1 and b.broker_user_id is null and u.id = any($2::uuid[]) and lower(u.email) = lower(b.broker_email)`,
+      [ag, ids],
+    ).catch(() => destino.query("rollback to savepoint ligar_corretores"));
+  }
+
+  let nPadrao = 0;
+  if (SENHA_PADRAO && ids.length) {
+    nPadrao = (await destino.query("select public.mafuz_aplicar_senha_padrao($1::uuid[]) as n", [ids])).rows[0].n;
+  }
+
+  const criadas = [];
+  if (CRIAR_FALTANTES) {
+    const levados = new Set(usuarios.map((u) => String(u.email).toLowerCase()));
+    const faltantes = (await destino.query(
+      `select pc.email, pc.nome, pc.telefone, pc.creci, pc.papel from public.mafuz_pre_cadastro pc
+        where pc.usado_em is null
+       union all
+       select * from (
+         select distinct on (lower(b.broker_email)) lower(b.broker_email) as email, b.broker_name, b.broker_phone, b.creci, 'corretor'
+           from public.agency_brokers b
+          where b.agency_user_id = $1 and b.broker_user_id is null and b.status = 'active'
+            and coalesce(b.broker_email, '') like '%@%'
+            and not exists (select 1 from public.mafuz_pre_cadastro p2 where p2.email = lower(b.broker_email))
+          order by lower(b.broker_email)) corretores`,
+      [ag],
+    )).rows.filter((f) => !jaExistem.has(f.email) && !levados.has(f.email));
+    for (const f of faltantes) {
+      const id = (await destino.query("select public.mafuz_criar_conta_senha_padrao($1, $2) as id", [f.email, f.nome])).rows[0].id;
+      await destino.query("select public.mafuz_aplicar_papel($1, $2, $3, $4, $5, $6)", [id, f.email, f.nome, f.telefone, f.creci, f.papel]);
+      await destino.query("update public.mafuz_pre_cadastro set usado_em = now() where email = $1", [f.email]);
+      criadas.push(`${f.email} (${f.papel})`);
+    }
+  }
   await destino.query(SIMULAR ? "rollback" : "commit");
 
   const achados = new Set(usuarios.map((u) => String(u.email).toLowerCase()));
@@ -170,11 +230,16 @@ try {
   console.log(`  contas: ${usuarios.length} encontradas, ${nU} novas · identidades de login: ${identidades.length} encontradas, ${nI} novas`);
   console.log(`  perfis: ${perfis.length} encontrados, ${nP} novos · papéis: ${papeis.length} encontrados, ${nR} novos`);
   const semSenha = usuarios.filter((u) => !u.encrypted_password).map((u) => u.email);
-  if (semSenha.length) console.log(`  sem senha (entram com Google ou convite): ${semSenha.join(", ")}`);
+  if (semSenha.length && !SENHA_PADRAO) console.log(`  sem senha (entram com Google ou convite): ${semSenha.join(", ")}`);
+  if (SENHA_PADRAO) console.log(`  senha padrão aplicada em ${nPadrao} conta(s)`);
+  if (duplicados.length) console.log(`  já tinham conta no projeto novo (ficaram como estão): ${duplicados.map((u) => u.email).join(", ")}`);
+  if (criadas.length) console.log(`  contas criadas com a senha padrão (equipe sem login): ${criadas.join(", ")}`);
   for (const u of usuarios) console.log(`  · ${u.email}`);
-  const faltam = emails.filter((e) => !achados.has(e));
+  const faltam = emails.filter((e) => !achados.has(e) && !criadas.some((c) => c.startsWith(`${e} `)));
   if (faltam.length) console.log(`\nSem conta no projeto atual (ainda não se cadastraram): ${faltam.join(", ")}`);
-  console.log("\nAs senhas continuam as mesmas. No primeiro login, o site religa o papel de cada pessoa (corretor, administrador ou ambos).");
+  console.log(SENHA_PADRAO
+    ? "\nTodos entram com o e-mail e a senha padrão; no primeiro acesso o site convida a criar uma senha própria."
+    : "\nAs senhas continuam as mesmas. No primeiro login, o site religa o papel de cada pessoa (corretor, administrador ou ambos).");
 } catch (e) {
   await destino.query("rollback").catch(() => {});
   console.error("\nNada foi gravado. Erro:", e.message);

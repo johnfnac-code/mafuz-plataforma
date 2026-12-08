@@ -374,7 +374,7 @@ const BrokerOnboarding = () => {
         }
       }
 
-      await supabase.from("audit_events").insert({ user_id: user.id, event_type: "onboarding_broker_complete" });
+      await (supabase.rpc as unknown as (fn: string, a: Record<string, unknown>) => Promise<unknown>)("mafuz_registrar_evento", { _tipo: "onboarding_broker_complete" });
 
       void avisarLeadSite({ nome: form.full_name, telefone: form.phone, email: user.email ?? undefined, origem: "novo corretor cadastrado", mensagem: `CRECI ${form.creci} · aguarda aprovação no painel` });
 

@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.12.0 (em andamento) · 08/12/2026 · Senha padrão, Imoview, segurança, Studio e Earth
+
+- Quem é da equipe entra com o próprio e-mail e a senha padrão geral. A senha fica no cofre (Vault) do Supabase, nunca no código.
+- No primeiro acesso, o painel convida a pessoa a criar uma senha própria (pode adiar). Quando ela cria, a senha padrão deixa de abrir aquela conta: não existe senha-mestra.
+- Minha conta › Segurança: trocar senha (antes não havia).
+- Pessoas: selo "Senha padrão" em quem ainda não trocou; "Voltar à senha padrão" para quem esqueceu (a pessoa recebe aviso no painel); "Criar acesso" para convidado sem conta, já com o tipo de acesso.
+- `migrar-usuarios.mjs --senha-padrao --criar-faltantes`: importa as contas com a senha padrão e cria o login de quem está no pré-cadastro ou na lista de corretores e ainda não tinha conta.
+- Migração `20261208120000_mafuz_senha_padrao.sql`, aplicada no projeto da MAFUZ e testada em Postgres real e no login real do Supabase (entra com a padrão, troca, a padrão deixa de valer, admin restaura).
+
+- **Imoview no painel:** grupos Visão estratégica, Estoque e Equipe & agenda lidos do espelho real; dados fixos e telas sem fonte saíram. Lead mostra o atendimento completo do Imoview (perfil de busca, imóveis visitados, proposta e negócio, agenda, interações). Migração `20261208131000_mafuz_espelho_etapa.sql` aplicada.
+- **Segurança:** limite de chamadas nas funções públicas (IP real via cf-connecting-ip), eventos de auditoria só pelo servidor, aceite versionado de Termos e Privacidade (hash do texto, no cadastro e no primeiro acesso de quem já tem conta). Migração `20261208140000_mafuz_seguranca.sql` aplicada.
+- **Studio:** o MAFUZ Studio (fluxo da Windoor) com imagem real pela IA de fotos, biblioteca no navegador e "Publicar no anúncio". Vídeo, 360 e planta seguem como prévia até a chave do Higgsfield.
+- **MAFUZ Earth (acesso demo):** o 3D do mundo real com o estoque publicado como pins (sem nota de qualidade nem preço justo). Só com login, em /earth e pela aba Earth do painel. Função `earth-api` publicada.
+- **Mafuz GPT:** o 2º Cérebro ganhou os modos Operação, Imóveis, Mercado e Anúncio.
+- **CRM:** colunas do Pipeline rolam por dentro, em lotes de 20; a página não cresce sem fim.
+- **Rodapé:** logo centralizada com WhatsApp e Instagram em ícones discretos.
+- **Estoque no mapa e no Earth:** os 2.225 imóveis ganharam coordenadas do Google (954 exatas, as demais marcadas como aproximadas). O mapa do site deixou de mostrar só endereço exato; o Earth carrega o estoque inteiro.
+- **Filtros:** lista de bairros completa (era cortada em 1.000 linhas), área pela construída (889 imóveis sem área total ficavam de fora), tipos iguais aos do banco (entrou Rural), "Maior MFI" removido, "Menor preço" sem "Sob consulta" na frente, mapa sem cortar imóveis acima de R$ 15 mi ou 3.000 m², busca do mapa sem diferenciar acentos, fotos sem corte de 1.000 linhas.
+- **Gabi IA do site:** um card por imóvel (cadastros repetidos no Imoview saíam duas vezes), cobertura e lote pedidos casam com o tipo do banco, bairro e cidade escritos certo, nunca indica corretor.
+- **MAFUZ Earth:** logo na intro e no painel, busca de local fixa no topo e visível, entrada não trava mais esperando a permissão de localização.
+- Guia de publicação: `docs/PUBLICAR-2.12.md` (Netlify, variáveis, Railway e ManyChat).
+
 ## 2.11.0 · 27/11/2026 · Leads do Imoview com corretor, domínio principal e banco próprio pronto
 
 **Leads e corretores**

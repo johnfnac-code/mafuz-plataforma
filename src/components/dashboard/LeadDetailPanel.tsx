@@ -12,6 +12,7 @@ import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { BRAND_LEGAL_NAME } from "@/lib/brand";
 import Cliente360 from "./Cliente360";
+import AtendimentoImoview from "./AtendimentoImoview";
 
 interface Lead {
   id: string;
@@ -362,6 +363,9 @@ const LeadDetailPanel = ({ lead, brokers, stages, onClose, onUpdate }: Props) =>
             </div>
           </div>
         </div>
+
+        {/* Atendimento completo no Imoview (só aparece se o lead veio de lá) */}
+        <AtendimentoImoview leadId={lead.id} />
 
         {/* Visão 360 e histórico do cliente (todas as origens, conversa da Gabi e alterações) */}
         <Cliente360 lead={{ id: lead.id, name: lead.name, phone: lead.phone, email: lead.email, created_at: lead.created_at, notes: history, source: lead.source }} />

@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, HashRouter, Navigate, Routes, Route } from "react-router-dom";
 import ScrollToTop from "@/components/ScrollToTop";
 import { AuthProvider } from "@/contexts/AuthContext";
+import AvisoSenhaPadrao from "@/components/auth/AvisoSenhaPadrao";
+import AvisoAceite from "@/components/auth/AvisoAceite";
 import { ActiveRoleProvider } from "@/contexts/ActiveRoleContext";
 import { PropertyModeProvider } from "@/contexts/PropertyModeContext";
 import { ReferralProvider } from "@/contexts/ReferralContext";
@@ -21,6 +23,7 @@ const ContactPage = lazyWithRetry(() => import("./pages/ContactPage"));
 const MarketIntelligencePage = lazyWithRetry(() => import("./pages/MarketIntelligencePage"));
 const AuthPage = lazyWithRetry(() => import("./pages/AuthPage"));
 const AuthCallbackPage = lazyWithRetry(() => import("./pages/AuthCallbackPage"));
+const MafuzEarthPage = lazyWithRetry(() => import("./pages/MafuzEarthPage"));
 const SolicitarAcessoPage = lazyWithRetry(() => import("./pages/SolicitarAcessoPage"));
 const DashboardPage = lazyWithRetry(() => import("./pages/DashboardPage"));
 const ConviteCorretorPage = lazyWithRetry(() => import("./pages/ConviteCorretorPage"));
@@ -104,6 +107,7 @@ const App = () => (
               <Route path="/painel" element={<DashboardPage />} />
               <Route path="/painel/relatorio" element={<RelatorioMensalPage />} />
               <Route path="/painel/apresentacao" element={<ApresentacaoPage />} />
+              <Route path="/earth" element={<MafuzEarthPage />} />
               <Route path="/selecao" element={<SelecaoPage />} />
               <Route path="/minha-area" element={<MinhaAreaPage />} />
               <Route path="/captura-3d" element={<Navigate to="/venda-seu-imovel" replace />} />
@@ -118,6 +122,8 @@ const App = () => (
             </Routes>
             </Suspense>
             <PWAInstallPrompt />
+            <AvisoSenhaPadrao />
+            <AvisoAceite />
             </ReferralProvider>
           </PropertyModeProvider>
           </ActiveRoleProvider>

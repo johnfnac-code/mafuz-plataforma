@@ -109,6 +109,15 @@ async function rest(q: URLSearchParams): Promise<Linha[]> {
  * imóveis: nenhum fica de fora por limite de consulta.
  */
 let cache: { ts: number; linhas: Linha[] } | null = null;
+/** Texto do Imoview com espaço duplo ("Alphaville  Lagoa") e cidade em caixa baixa ("Nova lima"). */
+const espacos = (t?: string | null) => (t ? t.replace(/\s+/g, " ").trim() : t);
+const cidade = (t?: string | null) => (t ? espacos(t)!.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase()).replace(/\s(Da|De|Do|Das|Dos)\s/g, (m) => m.toLowerCase()) : t);
+const arrumar = (l: Linha): Linha => ({ ...l, neighborhood: espacos(l.neighborhood), city: cidade(l.city), condo_name: espacos((l as { condo_name?: string | null }).condo_name) } as Linha);
+/** Mesmo imóvel cadastrado duas vezes no Imoview (códigos diferentes, dados iguais): um card só. */
+const chaveDoImovel = (l: Linha) => {
+  const area = Math.round(Number(l.area_built || l.area_total || 0));
+  return area ? [l.listing_type, l.property_type, l.neighborhood, l.price, l.bedrooms, l.suites, area].join("|") : l.id;
+};
 async function carteira(): Promise<Linha[]> {
   if (cache && Date.now() - cache.ts < 10 * 60_000) return cache.linhas;
   const pagina = async (de: number) => {
@@ -118,11 +127,11 @@ async function carteira(): Promise<Linha[]> {
     return rest(q);
   };
   const primeiras = await Promise.all([0, 1000, 2000].map(pagina));
-  const linhas = primeiras.flat();
+  const linhas = primeiras.flat().map(arrumar);
   // Carteira maior que 3.000: continua até acabar.
   for (let de = 3000; primeiras[2].length === 1000 && de < 20000; de += 1000) {
     const mais = await pagina(de);
-    linhas.push(...mais);
+    linhas.push(...mais.map(arrumar));
     if (mais.length < 1000) break;
   }
   cache = { ts: Date.now(), linhas };
@@ -191,7 +200,10 @@ export default async (req: Request) => {
           carteira(),
           crit.quer_imoveis ? semantica(conversa, crit).catch(() => new Map<string, number>()) : Promise.resolve(new Map<string, number>()),
         ]);
-        const achados: Achado[] = crit.quer_imoveis ? ranquear(pool, crit, 5, normalizarSemantica(brutos)) : [];
+        const vistos = new Set<string>();
+        const achados: Achado[] = crit.quer_imoveis
+          ? ranquear(pool, crit, 15, normalizarSemantica(brutos)).filter(({ l }) => { const k = chaveDoImovel(l); if (vistos.has(k)) return false; vistos.add(k); return true; }).slice(0, 5)
+          : [];
         // Sem critério nenhum, não há % honesto para mostrar.
         const semPercentual = dados === 0;
         const alternativa = achados.length > 0 && !semPercentual && achados[0].match < 90;
@@ -211,7 +223,7 @@ export default async (req: Request) => {
           (refinos.length
             ? `Abaixo dos imóveis aparecem botões para refinar a busca (${refinos.map((r) => r.pergunta).join(" / ")}). Não faça essas perguntas no texto; ${vago ? "diga em meia frase que, respondendo aos botões, a seleção fica mais precisa." : "pode só convidar a refinar pelos botões, se fizer sentido."} `
             : "") +
-          `Para visita ou negociação, indique o WhatsApp da Gabi, ${WHATSAPP}.\n\n` +
+          `Para visita ou negociação, indique o WhatsApp da Gabi, ${WHATSAPP}. Nunca indique nem cite um corretor específico: se pedirem, diga que a equipe da MAFUZ atende pelo WhatsApp e escolhe quem acompanha.\n\n` +
           (crit.quer_imoveis
             ? achados.length
               ? `${alternativa ? "Nada bate perfeitamente; estes são os mais próximos, diga isso com naturalidade.\n" : ""}Imóveis encontrados na carteira:\n${lista}`

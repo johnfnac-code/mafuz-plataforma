@@ -131,6 +131,72 @@ create trigger nova_conta after insert on auth.users for each row execute functi
   } finally {
     await limpo.srv.stop();
   }
+
+  // Senha padrão: importação por arquivo com --senha-padrao --criar-faltantes num destino com a migração real.
+  const { pgcrypto } = await import("@electric-sql/pglite/contrib/pgcrypto");
+  const SENHA = "Padrao@Teste1";
+  const dbP = await PGlite.create({ extensions: { pgcrypto } });
+  await dbP.exec(`
+create schema auth; create schema vault; create schema extensions;
+create role authenticated; create role anon;
+create function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;
+create function auth.role() returns text language sql stable as $$ select 'service_role'::text $$;
+create table auth.users (instance_id uuid, id uuid primary key, aud text, role text, email text, encrypted_password text, email_confirmed_at timestamptz,
+  raw_app_meta_data jsonb, raw_user_meta_data jsonb, created_at timestamptz default now(), updated_at timestamptz, deleted_at timestamptz, is_sso_user boolean default false,
+  last_sign_in_at timestamptz, confirmation_token text, recovery_token text, email_change_token_new text, email_change text, email_change_token_current text,
+  phone_change text, phone_change_token text, reauthentication_token text);
+create table auth.identities (id uuid primary key default gen_random_uuid(), provider_id text, user_id uuid references auth.users(id), identity_data jsonb, provider text,
+  last_sign_in_at timestamptz, created_at timestamptz default now(), updated_at timestamptz, unique (provider_id, provider));
+create table vault.decrypted_secrets (name text, decrypted_secret text);
+insert into vault.decrypted_secrets values ('mafuz_senha_padrao', '${SENHA}');
+create table public.profiles (user_id uuid primary key, full_name text, phone text, email text);
+create table public.user_roles (id uuid primary key default gen_random_uuid(), user_id uuid, role text, unique (user_id, role));
+create table public.app_settings (key text primary key, value text not null);
+insert into public.app_settings values ('mafuz_main_agency_id', '${AG}');
+create table public.agency_brokers (id uuid primary key default gen_random_uuid(), agency_user_id uuid, broker_user_id uuid, broker_name text, broker_email text, broker_phone text, creci text, status text default 'active');
+insert into public.agency_brokers (agency_user_id, broker_name, broker_email) values ('${AG}', 'Marcella Pinho', 'Pinho4934@gmail.com'), ('${AG}', 'Cátia Mota', 'catiacruzmota@hotmail.com'), ('${AG}', 'Cátia Mota', 'CATIACRUZMOTA@hotmail.com');
+create table public.agency_members (id uuid primary key default gen_random_uuid(), agency_user_id uuid, member_user_id uuid, status text default 'active');
+create table public.notifications (user_id uuid, title text, message text, type text);
+create table public.mafuz_pre_cadastro (email text primary key, nome text, telefone text, creci text, papel text, usado_em timestamptz);
+insert into public.mafuz_pre_cadastro (email, nome, papel) values ('raina@mafuz.com.br', 'Raina Souza', 'admin+corretor'), ('fernando@mafuz.com.br', 'Fernando', 'admin');
+create table public.papeis_aplicados (uid uuid, email text, papel text);
+create function public.has_role(_u uuid, _r text) returns boolean language sql stable as $$ select exists(select 1 from user_roles where user_id=_u and role=_r) $$;
+create function public.mafuz_eh_admin(_uid uuid) returns boolean language sql stable as $$ select _uid is not null and (has_role(_uid,'agency') or has_role(_uid,'super_admin')) $$;
+create function public.mafuz_main_agency_id() returns uuid language sql stable as $$ select value::uuid from app_settings where key='mafuz_main_agency_id' $$;
+create function public.mafuz_pode_administrar() returns boolean language sql stable as $$ select session_user in ('postgres','supabase_admin') $$;
+create function public.mafuz_aplicar_papel(_uid uuid, _email text, _nome text, _telefone text, _creci text, _papel text) returns void
+  language sql as $$ insert into papeis_aplicados values (_uid, _email, _papel) $$;
+`);
+  await dbP.exec(readFileSync(new URL("../migrations/20261208120000_mafuz_senha_padrao.sql", import.meta.url), "utf8"));
+  const srvP = new PGLiteSocketServer({ db: dbP, port: 55435, host: "127.0.0.1" });
+  await srvP.start();
+  try {
+    const comPadrao = await new Promise((ok) => {
+      const p = spawn(process.execPath, [SCRIPT, "--arquivo", arq, "--senha-padrao", "--criar-faltantes"], { env: { ...process.env, ORIGEM_DATABASE_URL: "", DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:55435/postgres" } });
+      let stdout = "", stderr = "";
+      p.stdout.on("data", (d) => (stdout += d)); p.stderr.on("data", (d) => (stderr += d));
+      p.on("close", (status) => ok({ status, stdout, stderr }));
+    });
+    assert.equal(comPadrao.status, 0, comPadrao.stderr + comPadrao.stdout);
+    console.log(comPadrao.stdout.trim().split("\n").map((l) => "   | " + l).join("\n"));
+    const todas = (await dbP.query("select id, email, encrypted_password, email_confirmed_at, raw_user_meta_data from auth.users order by email")).rows;
+    assert.deepEqual(todas.map((c) => c.email), ["adm@mafuz.com.br", "catiacruzmota@hotmail.com", "corretor.novo@gmail.com", "fernando@mafuz.com.br", "pinho4934@gmail.com", "raina@mafuz.com.br"]);
+    for (const c of todas) {
+      assert.ok(bcrypt.compareSync(SENHA, c.encrypted_password.replace(/^\$2a\$/, "$2b$")), `${c.email} entra com a senha padrão`);
+      assert.ok(c.email_confirmed_at, `${c.email} com e-mail confirmado`);
+      assert.equal(c.raw_user_meta_data.senha_padrao, true, `${c.email} marcado para criar a própria senha`);
+    }
+    assert.equal(todas.find((c) => c.email === "pinho4934@gmail.com").id, ids.marcella, "importado mantém o id");
+    const aplicados = (await dbP.query("select email, papel from papeis_aplicados order by email")).rows;
+    assert.deepEqual(aplicados, [{ email: "catiacruzmota@hotmail.com", papel: "corretor" }, { email: "raina@mafuz.com.br", papel: "admin+corretor" }],
+      "só quem não tinha conta é criado; Fernando (importado) recebe o papel no primeiro login");
+    assert.equal((await dbP.query("select broker_user_id from agency_brokers where broker_name = 'Marcella Pinho'")).rows[0].broker_user_id, ids.marcella, "corretora ligada ao login");
+    assert.equal((await dbP.query("select count(*)::int n from auth.users where email = 'catiacruzmota@hotmail.com'")).rows[0].n, 1, "e-mail repetido na lista vira uma conta só");
+    assert.equal((await dbP.query("select count(*)::int n from auth.identities")).rows[0].n, 6);
+    console.log("ok - senha padrão: importados e equipe sem login entram com o e-mail e a senha padrão, marcados para trocar");
+  } finally {
+    await srvP.stop();
+  }
 } finally {
   await origem.srv.stop();
   await destino.srv.stop();

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { imoview } from "./client";
+import { atividadesDoEspelho, atendimentosDoEspelho } from "./espelho";
 import type { ImoveisQuery, PagedQuery, AtendimentosQuery, TipoNegocio } from "./types";
 
 const REFRESH = 60_000;
@@ -67,7 +68,8 @@ export const useImoviewAtendimentos = (params: AtendimentosQuery) => useQuery({
 });
 export const useImoviewAtendimentosAll = (params: Omit<AtendimentosQuery, "numeroPagina" | "numeroRegistros"> = {}) => useQuery({
   queryKey: ["imoview", "atendimentosAll", params],
-  queryFn: () => imoview.atendimentosAll(params),
+  // Atendimentos vêm do espelho no banco (a API não tem a versão "App_" que estas telas chamavam).
+  queryFn: () => atendimentosDoEspelho(params),
   staleTime: AGG,
 });
 
@@ -113,7 +115,8 @@ export const useImoviewAtividades = (params: PagedQuery & { dataInicio?: string;
 });
 export const useImoviewAtividadesAll = (params: { dataInicio?: string; dataFim?: string } = {}) => useQuery({
   queryKey: ["imoview", "atividadesAll", params],
-  queryFn: () => imoview.atividadesAll(params),
+  // Agenda vem do espelho no banco (a API devolve agrupada por dia e pagina por atividade).
+  queryFn: () => atividadesDoEspelho(params),
   staleTime: AGG,
 });
 

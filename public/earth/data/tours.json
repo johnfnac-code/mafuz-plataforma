@@ -1,0 +1,165 @@
+{
+ "ancora": [
+  -19.9765,
+  -43.942
+ ],
+ "fps": 30,
+ "tours": [
+  {
+   "id": "vila-da-serra",
+   "nome": "Vila da Serra",
+   "dur": 52,
+   "passos": [
+    {
+     "cam": [
+      650,
+      -950,
+      1518
+     ],
+     "olha": [
+      -120,
+      -220,
+      1242
+     ],
+     "legenda": "Vila da Serra · Nova Lima"
+    },
+    {
+     "cam": [
+      -180,
+      -780,
+      1422
+     ],
+     "olha": [
+      -140,
+      -240,
+      1255
+     ]
+    },
+    {
+     "cam": [
+      -470,
+      -400,
+      1313
+     ],
+     "olha": [
+      -150,
+      -170,
+      1215
+     ],
+     "legenda": "Alameda Oscar Niemeyer"
+    },
+    {
+     "cam": [
+      -560,
+      -110,
+      1291
+     ],
+     "olha": [
+      -283,
+      -232,
+      1173
+     ],
+     "legenda": "Casa contemporânea · exemplo Windoor"
+    },
+    {
+     "cam": [
+      -430,
+      160,
+      1367
+     ],
+     "olha": [
+      -269,
+      255,
+      1155
+     ],
+     "legenda": "BH Shopping"
+    },
+    {
+     "cam": [
+      -80,
+      720,
+      1558
+     ],
+     "olha": [
+      -160,
+      -260,
+      1285
+     ],
+     "legenda": "Do Belvedere ao Vila da Serra"
+    }
+   ]
+  },
+  {
+   "id": "belvedere",
+   "nome": "Belvedere",
+   "dur": 46,
+   "passos": [
+    {
+     "cam": [
+      -330,
+      -40,
+      1517
+     ],
+     "olha": [
+      120,
+      420,
+      1162
+     ],
+     "legenda": "Belvedere · Belo Horizonte"
+    },
+    {
+     "cam": [
+      10,
+      140,
+      1334
+     ],
+     "olha": [
+      300,
+      470,
+      1157
+     ],
+     "legenda": "Avenida Luiz Paulo Franco"
+    },
+    {
+     "cam": [
+      -320,
+      520,
+      1288
+     ],
+     "olha": [
+      -92,
+      405,
+      1117
+     ],
+     "legenda": "Lagoa Seca"
+    },
+    {
+     "cam": [
+      140,
+      770,
+      1345
+     ],
+     "olha": [
+      337,
+      561,
+      1145
+     ],
+     "legenda": "Rua Jornalista Djalma Andrade"
+    },
+    {
+     "cam": [
+      520,
+      1120,
+      1605
+     ],
+     "olha": [
+      -100,
+      -120,
+      1268
+     ],
+     "legenda": "Panorama Belvedere e Vila da Serra"
+    }
+   ]
+  }
+ ]
+}

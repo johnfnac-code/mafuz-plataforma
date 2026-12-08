@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d0f">
+<title>MAFUZ Earth · demo</title>
+<meta name="description" content="O mundo real em 3D, agora: hora, sol, clima e imóveis da MAFUZ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/app.css">
+<link rel="stylesheet" href="styles/v2.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@500&display=swap">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+    "3d-tiles-renderer": "https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.4.27/build/index.js",
+    "3d-tiles-renderer/plugins": "https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.4.27/build/index.plugins.js",
+    "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js"
+  }
+}
+</script>
+<!-- carregamento: abre as conexões e baixa os módulos pesados em paralelo, antes do JS pedir -->
+<link rel="preconnect" href="https://tile.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.4.27/build/index.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.4.27/build/index.plugins.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js" crossorigin>
+<link rel="modulepreload" href="src/main.js">
+</head>
+<body>
+<div id="app"></div>
+<div id="pins" aria-label="Marcadores do mapa"></div>
+<div id="flash"></div>
+<div id="letterbox"><i></i><i></i></div>
+
+<!-- ============ Intro ============ -->
+<section id="intro" class="intro">
+  <button id="btnEntrar" class="orb" aria-label="Entrar no MAFUZ Earth: começa sobre a sua localização">
+    <svg class="orb-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" /><circle id="introBar" class="prog" cx="50" cy="50" r="48" /></svg>
+    <img class="orb-logo" src="/brand/mafuz-logo-branco.svg" alt="MAFUZ" draggable="false">
+  </button>
+  <button id="btnApres" class="btn-apres" style="position:absolute;left:50%;top:calc(50% + clamp(120px, 22vmin, 190px));transform:translateX(-50%)">▶ Apresentação guiada</button>
+</section>
+<!-- legendas do modo apresentação, véu de preparo e HUD da cápsula -->
+<div id="apres" class="apres"><button class="pular" id="apresPular">Pular ✕</button><div class="ttl" id="apresTtl">Apresentação</div><div class="txt" id="apresTxt"></div><div class="bar"><i id="apresBar"></i></div></div>
+<div id="preparo" class="preparo"><div class="box"><div class="ring"></div><span id="preparoTxt">Preparando a vista…</span></div></div>
+<div id="hudCapsula" class="hud-capsula"><div class="moldura"></div><div class="mira"></div><div class="dados"><span>vel<b id="hcV">0</b></span><span>alt<b id="hcA">0</b></span><span>rumo<b id="hcR">0°</b></span></div></div>
+
+<!-- ============ Painel operacional (canto superior esquerdo) ============ -->
+<aside id="panel" class="panel glass collapsed hidden" aria-label="Painel operacional">
+  <button id="panelToggle" class="panel-head" aria-expanded="false">
+    <img class="head-logo" src="/brand/mafuz-nome-preto.svg" alt="MAFUZ" draggable="false">
+    <span class="head-sep"></span>
+    <span id="hdTime" class="head-time">--:--</span>
+    <span id="hdWx" class="head-wx">—</span>
+    <svg class="chev" viewBox="0 0 24 24" width="16" height="16"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+
+  <div class="panel-body">
+
+    <section class="sec">
+      <div class="sec-title">Aqui, agora <span id="liveBadge" class="badge live">ao vivo</span></div>
+      <div id="here" class="here">
+        <div class="here-place" id="herePlace">—</div>
+        <div class="here-pos" id="herePos">—</div>
+        <div class="here-grid">
+          <div><small>Hora local</small><b id="hereTime">--:--</b></div>
+          <div><small>Sol</small><b id="hereSun">—</b></div>
+          <div><small>Clima</small><b id="hereWx">—</b></div>
+          <div><small>Nuvens · chuva</small><b id="hereCloud">—</b></div>
+        </div>
+        <div class="here-foot" id="hereFoot">—</div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-title">Horário <button id="btnNow" class="link">voltar ao agora</button></div>
+      <div class="time-row">
+        <button id="btnLapse" class="icon-btn" title="Acelerar o tempo"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 4l9 8-9 8zM14 4l9 8-9 8z" fill="currentColor"/></svg></button>
+        <input id="timeSlider" type="range" min="0" max="24" step="0.0833" value="12">
+        <span id="timeLbl" class="mono">12:00</span>
+      </div>
+      <div id="sunTicks" class="sun-ticks"></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-title">Clima</div>
+      <div class="seg" id="wxSeg">
+        <button data-wx="real" class="on">Real</button>
+        <button data-wx="limpo">Limpo</button>
+        <button data-wx="nublado">Nublado</button>
+        <button data-wx="chuva">Chuva</button>
+        <button data-wx="tempestade">Tempestade</button>
+        <button data-wx="neblina">Neblina</button>
+      </div>
+      <label class="slider"><span>Nuvens</span><input id="cloudSl" type="range" min="0" max="100" value="20"><b id="cloudLbl">20%</b></label>
+      <label class="slider"><span>Chuva</span><input id="rainSl" type="range" min="0" max="30" step="0.5" value="0"><b id="rainLbl">0 mm/h</b></label>
+    </section>
+
+    <section class="sec">
+      <div class="sec-title">Camadas</div>
+      <label class="toggle"><input id="tgImoveis" type="checkbox" checked><span>Imóveis MAFUZ</span><b id="imvCount" class="count">0</b></label>
+      <label class="toggle"><input id="tgPremium" type="checkbox" checked><span>Camada premium · Vila da Serra e Belvedere</span></label>
+      <label class="toggle"><input id="tgLive" type="checkbox"><span>Trânsito ao vivo (Google)</span><b id="liveStatus" class="count"></b></label>
+      <label class="toggle"><input id="tgTraffic" type="checkbox" checked><span>Veículos e pedestres (qualquer cidade)</span><b id="carCount" class="count"></b></label>
+      <label class="toggle"><input id="tgCity" type="checkbox"><span>Luzes dos prédios à noite</span></label>
+      <label class="toggle"><input id="tgAvioes" type="checkbox" checked><span>Aviões ao vivo (ADS-B)</span><b id="avCount" class="count"></b></label>
+      <label class="toggle"><input id="tgOnibus" type="checkbox" checked><span>Ônibus nas linhas reais</span></label>
+      <label class="toggle"><input id="tgBarcos" type="checkbox" checked><span>Barcos no mar</span></label>
+      <label class="toggle"><input id="tgTrees" type="checkbox"><span>Árvores 3D (beta · em refinamento)</span></label>
+      <div class="sub-title">Lugares do Google
+        <span class="sub-actions"><button id="plAll" class="link">mostrar todos</button> · <button id="plNone" class="link">esconder todos</button></span>
+      </div>
+      <div class="chips" id="plChips"></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-title">Tours</div>
+      <div class="tours">
+        <button class="tour-btn" data-tour="vila-da-serra"><i>▶</i><span><b>Vila da Serra · cinema</b><small>52 s · voo do Blender com legendas</small></span></button>
+        <button class="tour-btn" data-tour="belvedere"><i>▶</i><span><b>Belvedere · cinema</b><small>46 s · Lagoa Seca e Luiz Paulo Franco</small></span></button>
+        <button class="tour-btn" data-tour="imoveis"><i>▶</i><span><b>Imóveis da região</b><small>de imóvel em imóvel, com o card de cada um</small></span></button>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-title">Experiência</div>
+      <div class="seg small" id="qSeg">
+        <button data-q="auto" class="on">Auto</button>
+        <button data-q="ultra">Ultra</button>
+        <button data-q="alta">Alta</button>
+        <button data-q="leve">Leve</button>
+      </div>
+      <div class="row-btns">
+        <button id="btnMe" class="btn btn-ghost sm">Minha localização</button>
+        <button id="btnCinema" class="btn btn-ghost sm">Modo cinema</button>
+        <button id="btnSound" class="btn btn-ghost sm">Som: ligado</button>
+        <button id="btnTrilha" class="btn btn-ghost sm">♪ Trilha sonora</button>
+        <button id="btnCapsula" class="btn btn-ghost sm">◉ Cápsula</button>
+        <button id="btnHelp" class="btn btn-ghost sm">Controles</button>
+        <button id="btnDiag" class="btn btn-ghost sm">Diagnóstico</button>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<!-- Busca de local: sempre visível no topo (antes ficava dentro do painel recolhido) -->
+<div id="buscaLocal" class="search search-top hidden" role="search">
+  <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <input id="searchIn" type="search" placeholder="Buscar endereço ou lugar" autocomplete="off" enterkeyhint="search">
+  <ul id="searchRes" class="search-res"></ul>
+</div>
+
+<!-- ============ HUD ============ -->
+<div id="compass" class="compass glass hidden" title="Apontar para o norte"><i id="compassN">N</i></div>
+<div id="hud" class="hud hidden">
+  <span id="hudAlt">—</span><span class="dot"></span><span id="hudSpd">—</span><span class="dot"></span><span id="hudQ">—</span>
+</div>
+<div id="attrib" class="attrib"><b>Google</b> <span id="attribTxt">Imagens e dados 3D ©Google</span> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · Clima: Open-Meteo</div>
+
+<!-- controles touch -->
+<div id="touchUI" class="touch hidden">
+  <div id="joy" class="joy"><i id="joyKnob"></i></div>
+  <div class="alt-btns"><button id="tUp" aria-label="Subir">▲</button><button id="tDown" aria-label="Descer">▼</button></div>
+</div>
+
+<!-- ============ Card do imóvel ============ -->
+<article id="card" class="card glass-solid" aria-live="polite">
+  <button class="card-close" id="cardClose" aria-label="Fechar">✕</button>
+  <div class="card-media" id="cardMedia">
+    <div class="card-slides" id="cardSlides"></div>
+    <span class="tag-ex" id="cardEx">Exemplo</span>
+    <span class="tag-lanc" id="cardLanc" style="display:none">LANÇAMENTO</span>
+    <div class="card-dots" id="cardDots"></div>
+  </div>
+  <div class="card-body">
+    <div class="card-kicker" id="cardKicker">—</div>
+    <h2 class="editorial" id="cardTitle">—</h2>
+    <div class="card-price"><b id="cardPrice">—</b><span id="cardFair" class="fair">—</span></div>
+    <div class="card-live" id="cardLive"></div>
+    <ul class="specs" id="cardSpecs"></ul>
+    <div class="wsi" id="cardWsi"></div>
+    <p class="card-note" id="cardLoc">—</p>
+    <div class="card-actions">
+      <button class="btn btn-dark" id="btnEnter">Entrar no imóvel</button>
+      <button class="btn btn-ghost" id="btnVisit">Agendar</button>
+      <div class="card-mini">
+        <button class="icon-btn lg" id="btnSave" title="Salvar imóvel"><svg viewBox="0 0 24 24" width="18" height="18"><path id="heartPath" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+        <button class="icon-btn lg" id="btnRoute" title="Rota até aqui"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a4 4 0 0 1 4-4h4M18 9v6a4 4 0 0 1-4 4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- mini card de lugar -->
+<div id="placeCard" class="place-card glass-solid">
+  <button class="card-close sm" id="placeClose" aria-label="Fechar">✕</button>
+  <div class="pc-photos" id="pcPhotos"></div>
+  <div class="pc-body">
+    <div class="pc-type" id="pcType">—</div>
+    <div class="pc-name" id="pcName">—</div>
+    <div class="pc-rating" id="pcRating"></div>
+    <div class="pc-dist" id="pcDist"></div>
+    <div class="pc-addr" id="pcAddr">—</div>
+    <div class="pc-info" id="pcInfo"></div>
+    <p class="pc-sum" id="pcSum"></p>
+    <div class="pc-actions">
+      <button id="pcRoute" class="btn btn-dark sm">Como chegar</button>
+      <button id="pcMeasure" class="btn btn-ghost sm">Medir daqui</button>
+      <a id="pcMaps" class="btn btn-ghost sm" target="_blank" rel="noopener">Google Maps</a>
+    </div>
+    <div class="pc-credit" id="pcCredit"></div>
+  </div>
+</div>
+
+<!-- medir distância -->
+<button id="btnMeasure" class="tool-btn glass hidden" title="Medir distância (M)"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 17l14-14 4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Medir</span></button>
+<div id="measureBox" class="measure-box glass-solid">
+  <div class="mb-title">Medir distância <button class="card-close sm" id="measureClose" aria-label="Fechar">✕</button></div>
+  <div class="mb-main"><b id="mbDist">—</b><span id="mbHint">Toque em dois pontos do mapa ou em pins</span></div>
+  <div class="mb-sub" id="mbSub"></div>
+  <div class="mb-actions"><button id="mbCar" class="btn btn-ghost sm">De carro</button><button id="mbWalk" class="btn btn-ghost sm">A pé</button><button id="mbClear" class="btn btn-ghost sm">Limpar</button></div>
+</div>
+
+<!-- rota -->
+<div id="routeCard" class="route-card glass-solid">
+  <button class="card-close sm" id="routeClose" aria-label="Fechar">✕</button>
+  <div class="rc-title">Rota com trânsito agora</div>
+  <div class="rc-main"><b id="rcEta">—</b><span id="rcDist">—</span></div>
+  <div class="rc-delay" id="rcDelay">—</div>
+  <div class="rc-legend"><i class="lg-n"></i>livre <i class="lg-s"></i>lento <i class="lg-j"></i>congestionado</div>
+</div>
+
+<!-- modal genérico -->
+<div id="modal" class="modal"><div class="modal-box glass-solid" id="modalBox"></div></div>
+<div id="toast" class="toast"></div>
+<div id="fatal" class="fatal"></div>
+
+<script type="module" src="src/main.js"></script>
+<!-- MAFUZ Earth: acesso de demonstração -->
+<div id="tagDemo" style="position:fixed;right:14px;bottom:14px;z-index:9999;pointer-events:none;font:600 10px/1 'DM Sans',Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#fff;background:rgba(10,10,10,.72);border:1px solid rgba(255,255,255,.35);padding:8px 11px;backdrop-filter:blur(8px)">Acesso demo</div>
+</body>
+</html>

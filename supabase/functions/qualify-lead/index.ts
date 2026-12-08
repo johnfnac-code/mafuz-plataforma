@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { BRAND_LEGAL_NAME } from "../_shared/brand.ts";
+import { limitarTaxa } from "../_shared/limite.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -8,6 +9,9 @@ const corsHeaders = {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  const bloqueio = await limitarTaxa(req, "qualify-lead", 20, corsHeaders);
+  if (bloqueio) return bloqueio;
 
   try {
     const { lead } = await req.json();

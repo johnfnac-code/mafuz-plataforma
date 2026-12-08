@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { limitarTaxa } from "../_shared/limite.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,6 +12,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+
+  const bloqueio = await limitarTaxa(req, "slack-notify", 30, corsHeaders);
+  if (bloqueio) return bloqueio;
 
   try {
     const SLACK_BOT_TOKEN = Deno.env.get("SLACK_BOT_TOKEN");

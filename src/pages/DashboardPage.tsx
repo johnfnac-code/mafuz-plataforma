@@ -22,7 +22,8 @@ import DashboardNotifications from "@/components/dashboard/DashboardNotification
 import GestaoPessoas from "@/components/dashboard/GestaoPessoas";
 import AgencyLeadsKanban from "@/components/dashboard/AgencyLeadsKanban";
 import AgencyLeadRegistry from "@/components/dashboard/AgencyLeadRegistry";
-import StudioFotos from "@/components/dashboard/StudioFotos";
+import StudioPainel from "@/components/studio/StudioPainel";
+import EarthEntrada from "@/components/earth/EarthEntrada";
 import CaptacoesGabi from "@/components/dashboard/CaptacoesGabi";
 import NewListingsManager from "@/components/dashboard/NewListingsManager";
 import PropertySearchQueue from "@/components/dashboard/PropertySearchQueue";
@@ -51,12 +52,12 @@ import { MafuzMonogram, MafuzWordmark } from "@/components/BrandLogo";
 import {
   IconePainel, IconeConversa, IconeFunil, IconePipeline, IconeCalendario, IconeCarteira, IconeAprovacao,
   IconeNovo, IconeEquipe, IconeCerebro, IconeBase, IconeLeads, IconeAuditoria, IconeIntegracao, IconeConta,
-  IconeSair, IconeSino, IconeSite, IconeMenu, IconeFechar, IconeFavorito, IconeStudio, IconeCaptacao,
+  IconeSair, IconeSino, IconeSite, IconeMenu, IconeFechar, IconeFavorito, IconeStudio, IconeCaptacao, IconeEarth,
 } from "@/components/icones/IconesMafuz";
 import { BRAND_NAME, BRAND_KEY } from "@/lib/brand";
 import { finalizarConvite, type DadosConvite } from "@/lib/conviteCorretor";
 
-type TabKey = "controle" | "funil" | "conversas" | "properties" | "calendar" | "proposals" | "documents" | "settings" | "brokers" | "leads" | "lead_registry" | "pending_listings" | "new_listings" | "pending_agencies" | "analytics" | "access_audit" | "integrations" | "overview" | "favorites" | "broker_overview" | "broker_matches" | "predictive_crm" | "referral" | "internal_ai" | "imoview" | "furniture" | "pending_brokers" | "search_queue" | "studio" | "captacao";
+type TabKey = "controle" | "funil" | "conversas" | "properties" | "calendar" | "proposals" | "documents" | "settings" | "brokers" | "leads" | "lead_registry" | "pending_listings" | "new_listings" | "pending_agencies" | "analytics" | "access_audit" | "integrations" | "overview" | "favorites" | "broker_overview" | "broker_matches" | "predictive_crm" | "referral" | "internal_ai" | "imoview" | "furniture" | "pending_brokers" | "search_queue" | "studio" | "captacao" | "earth";
 
 type Aba = { key: TabKey; label: string; icon: any; group?: string; hint?: string };
 
@@ -99,8 +100,9 @@ const menuAdministracao = (corretores: TabKey): Aba[] => [
   { key: "properties", label: "Imóveis", icon: IconeCarteira, group: "Carteira" },
   { key: "new_listings", label: "Novos imóveis", icon: IconeNovo, group: "Carteira" },
   { key: "captacao", label: "Captações", icon: IconeCaptacao, group: "Carteira" },
-  { key: "internal_ai", label: "2º Cérebro", icon: IconeCerebro, group: "Inteligência" },
+  { key: "internal_ai", label: "Mafuz GPT", icon: IconeCerebro, group: "Inteligência", hint: "2º Cérebro" },
   { key: "studio", label: "Studio", icon: IconeStudio, group: "Inteligência" },
+  { key: "earth", label: "Earth", icon: IconeEarth, group: "Inteligência", hint: "Acesso demo" },
   { key: "access_audit", label: "Auditoria", icon: IconeAuditoria, group: "Inteligência" },
   { key: "integrations", label: "Integrações", icon: IconeIntegracao, group: "Inteligência" },
   { key: "settings", label: "Minha conta", icon: IconeConta, group: "Configurações" },
@@ -118,7 +120,8 @@ const brokerTabs: Aba[] = [
   { key: "calendar", label: "Visitas", icon: IconeCalendario, group: "Operação" },
   { key: "lead_registry", label: "Leads", icon: IconeLeads, group: "Carteira" },
   { key: "properties", label: "Imóveis", icon: IconeCarteira, group: "Carteira" },
-  { key: "internal_ai", label: "2º Cérebro", icon: IconeCerebro, group: "Inteligência" },
+  { key: "internal_ai", label: "Mafuz GPT", icon: IconeCerebro, group: "Inteligência", hint: "2º Cérebro" },
+  { key: "earth", label: "Earth", icon: IconeEarth, group: "Inteligência", hint: "Acesso demo" },
   { key: "settings", label: "Minha conta", icon: IconeConta, group: "Configurações" },
 ];
 
@@ -613,7 +616,8 @@ const DashboardPage = () => {
               {activeTab === "lead_registry" && <AgencyLeadRegistry />}
               {activeTab === "search_queue" && <PropertySearchQueue />}
               {activeTab === "new_listings" && <NewListingsManager abaInicial={subNovos} />}
-              {activeTab === "studio" && <StudioFotos />}
+              {activeTab === "studio" && <StudioPainel />}
+              {activeTab === "earth" && <EarthEntrada />}
               {activeTab === "captacao" && <CaptacoesGabi irPara={irPara} />}
               {activeTab === "pending_brokers" && <GestaoPessoas />}
               {activeTab === "broker_overview" && <BrokerDashboardView />}

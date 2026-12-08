@@ -24,7 +24,17 @@ import { IconeBusca, IconeEnviar, IconeFechar, IconeNota } from "@/components/ic
  */
 
 type Msg = { id: string; papel: "voce" | "cerebro"; texto: string; fonte?: "dados" | "ia"; em?: number };
-type Chat = { id: string; titulo: string; projetoId: string | null; msgs: Msg[]; criadoEm: number; atualizadoEm: number; fixado?: boolean };
+type Chat = { id: string; titulo: string; projetoId: string | null; msgs: Msg[]; criadoEm: number; atualizadoEm: number; fixado?: boolean; modo?: Modo };
+type Modo = "operacao" | "imoveis" | "mercado" | "anuncio";
+
+/* Modos de uso (o "jeito ChatGPT" da Windoor): o modo vai como contexto na
+   conversa; o motor é o mesmo. Só "Operação" usa a resposta local por números. */
+const MODOS: { id: Modo; rotulo: string; dica: string; contexto: string; sugestoes: string[] }[] = [
+  { id: "operacao", rotulo: "Operação", dica: "Números do painel, Imoview e Gabi", contexto: "", sugestoes: [] },
+  { id: "imoveis", rotulo: "Imóveis", dica: "Encontrar no estoque da MAFUZ", contexto: "Modo busca de imóveis: responda com imóveis do estoque publicado da MAFUZ (código, bairro, valor). Não invente imóveis.", sugestoes: ["Casa em condomínio em Nova Lima com 4 suítes", "Apartamento no Vila da Serra até R$ 3 milhões", "Cobertura com terraço no Belvedere"] },
+  { id: "mercado", rotulo: "Mercado", dica: "Preço por m², comparativos, tendência", contexto: "Modo mercado: análise de preço por m², comparativos entre bairros e tendência do alto padrão. Use só os dados que você tem e diga quando não tiver.", sugestoes: ["Compare Vila da Serra e Vale do Sereno", "Como está a procura por casas em Alphaville?", "Quais bairros mais geraram atendimentos no mês?"] },
+  { id: "anuncio", rotulo: "Anúncio", dica: "Títulos, descrições e posts", contexto: "Modo redação de anúncio para corretor: título, descrição e chamada curta, tom sofisticado e sem emojis, sem inventar características que não foram informadas.", sugestoes: ["Título curto para cobertura com terraço", "Descrição para casa de 4 suítes em condomínio", "Legenda de Instagram para apartamento de alto padrão"] },
+];
 type Projeto = { id: string; nome: string; instrucoes: string; criadoEm: number };
 type Memoria = { id: string; texto: string; autor?: string; criadaEm: number };
 
@@ -96,6 +106,7 @@ const SegundoCerebro = () => {
   const [editandoProjeto, setEditandoProjeto] = useState<Projeto | null>(null);
   const [menuAberto, setMenuAberto] = useState(false);
   const [copiado, setCopiado] = useState<string | null>(null);
+  const [modoNovo, setModoNovo] = useState<Modo>("operacao");
   const fim = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
 
@@ -163,7 +174,7 @@ const SegundoCerebro = () => {
     const minha: Msg = { id: uid(), papel: "voce", texto: q, em: Date.now() };
     if (!id) {
       id = uid();
-      const novo: Chat = { id, titulo: tituloDe(q), projetoId: projetoAtivo, msgs: [minha], criadoEm: Date.now(), atualizadoEm: Date.now() };
+      const novo: Chat = { id, titulo: tituloDe(q), projetoId: projetoAtivo, msgs: [minha], criadoEm: Date.now(), atualizadoEm: Date.now(), modo: modoNovo };
       setChats((cs) => [novo, ...cs]);
       setChatId(id);
     } else if (!reaproveitarId) {
@@ -172,11 +183,13 @@ const SegundoCerebro = () => {
     setPensando(true);
     const f = fatos ?? (await coletarFatos(agencyId).catch(() => null));
     if (f && !fatos) setFatos(f);
-    const rascunho = f ? responderLocal(q, f) : null;
+    const modo = MODOS.find((x) => x.id === (chats.find((c) => c.id === id)?.modo ?? modoNovo)) ?? MODOS[0];
+    const rascunho = f && modo.id === "operacao" ? responderLocal(q, f) : null;
     const anteriores = (chats.find((c) => c.id === id)?.msgs || []).filter((m) => m.id !== minha.id);
-    const instrucao = projeto?.instrucoes?.trim()
+    const instrucao: { papel: string; texto: string }[] = projeto?.instrucoes?.trim()
       ? [{ papel: "voce", texto: `[Contexto do projeto "${projeto.nome}"] ${projeto.instrucoes.trim()}` }]
       : [];
+    if (modo.contexto) instrucao.push({ papel: "voce", texto: `[${modo.rotulo}] ${modo.contexto}` });
 
     let resposta: Msg | null = null;
     if (servidor !== "offline" && f) {
@@ -515,7 +528,7 @@ const SegundoCerebro = () => {
               Conversas
             </button>
             <span className="truncate font-display text-[11px] uppercase tracking-[0.26em]">
-              {chat ? chat.titulo : projeto ? projeto.nome : "2º Cérebro"}
+              {chat ? chat.titulo : projeto ? projeto.nome : "Mafuz GPT"}
             </span>
           </div>
           <div className="flex items-center gap-4">
@@ -561,9 +574,17 @@ const SegundoCerebro = () => {
                   ? projeto.instrucoes || `Conversas do projeto ${projeto.nome}.`
                   : "Pergunte o que quiser sobre a operação. Eu cruzo o Imoview, o site, as conversas da Gabi e o que a equipe me ensina."}
               </p>
-              <div className="mt-8 w-full">{campoPergunta}</div>
+              <div className="mt-8 flex flex-wrap justify-center gap-1" role="radiogroup" aria-label="Modo">
+                {MODOS.map((x) => (
+                  <button key={x.id} role="radio" aria-checked={modoNovo === x.id} title={x.dica} onClick={() => setModoNovo(x.id)}
+                    className={`px-3 py-1.5 font-display text-[10px] uppercase tracking-[0.2em] transition-colors ${modoNovo === x.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}>
+                    {x.rotulo}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-3 w-full">{campoPergunta}</div>
               <div className="mt-6 flex flex-wrap justify-center gap-2">
-                {PERGUNTAS_SUGERIDAS.map((p) => (
+                {(MODOS.find((x) => x.id === modoNovo)?.sugestoes.length ? MODOS.find((x) => x.id === modoNovo)!.sugestoes : PERGUNTAS_SUGERIDAS).map((p) => (
                   <button key={p} onClick={() => perguntar(p)} className="border border-border px-3 py-2 text-xs text-muted-foreground transition-colors hover:border-foreground hover:text-foreground">
                     {p}
                   </button>

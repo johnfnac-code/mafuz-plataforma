@@ -10,8 +10,7 @@ export type SortKey =
   | "relevance"
   | "price-asc"
   | "price-desc"
-  | "area-desc"
-  | "wsi-desc";
+  | "area-desc";
 
 export interface UnifiedFilters {
   search: string;
@@ -42,18 +41,15 @@ export const DEFAULT_FILTERS: UnifiedFilters = {
   sort: "relevance",
 };
 
+// Os mesmos valores de property_type que existem no banco (o Imoview só manda estes).
 export const PROPERTY_TYPE_OPTIONS: { value: string; label: string }[] = [
   { value: "all", label: "Todos os tipos" },
   { value: "house", label: "Casa" },
   { value: "apartment", label: "Apartamento" },
-  { value: "cobertura", label: "Cobertura" },
-  { value: "penthouse", label: "Penthouse" },
-  { value: "mansao", label: "Mansão" },
-  { value: "studio", label: "Studio" },
+  { value: "penthouse", label: "Cobertura" },
   { value: "land", label: "Terreno" },
-  { value: "lote_condominio", label: "Lote em condomínio" },
   { value: "commercial", label: "Comercial" },
-  { value: "sala", label: "Sala comercial" },
+  { value: "rural", label: "Rural" },
 ];
 
 export const PURPOSE_OPTIONS: { value: Purpose; label: string }[] = [
@@ -67,7 +63,6 @@ export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "price-asc", label: "Menor preço" },
   { value: "price-desc", label: "Maior preço" },
   { value: "area-desc", label: "Maior área" },
-  { value: "wsi-desc", label: "Maior MFI" },
 ];
 
 export const countActiveFilters = (f: UnifiedFilters): number =>
@@ -115,7 +110,7 @@ export const searchParamsToFilters = (p: URLSearchParams): UnifiedFilters => {
     priceRange: [num("pmin", PRICE_MIN), num("pmax", PRICE_MAX)],
     areaRange: [num("amin", AREA_MIN), num("amax", AREA_MAX)],
     sort:
-      sort === "price-asc" || sort === "price-desc" || sort === "area-desc" || sort === "wsi-desc"
+      sort === "price-asc" || sort === "price-desc" || sort === "area-desc"
         ? sort
         : "relevance",
   };
@@ -137,12 +132,11 @@ export const filtersToQuery = (f: UnifiedFilters): PublishedListFilters => ({
 
 export const sortToOrderBy = (
   sort: SortKey,
-): { orderBy: "created_at" | "price" | "area_total"; ascending: boolean } => {
+): { orderBy: "created_at" | "price" | "area_built"; ascending: boolean } => {
   switch (sort) {
     case "price-asc": return { orderBy: "price", ascending: true };
     case "price-desc": return { orderBy: "price", ascending: false };
-    case "area-desc": return { orderBy: "area_total", ascending: false };
-    case "wsi-desc": // não há coluna; cai em relevance
+    case "area-desc": return { orderBy: "area_built", ascending: false };
     case "relevance":
     default:
       return { orderBy: "created_at", ascending: false };

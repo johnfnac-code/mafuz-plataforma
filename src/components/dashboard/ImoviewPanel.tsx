@@ -1,77 +1,67 @@
 import { lazy, Suspense, useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import { useQueryClient, useIsFetching } from "@tanstack/react-query";
-import { RefreshCw, Lock, Sparkles } from "lucide-react";
-import { BRAND_LEGAL_NAME } from "@/lib/brand";
+import { RefreshCw, Lock } from "lucide-react";
 
 const ImoviewOverview = lazy(() => import("./imoview/ImoviewOverview"));
+const ImoviewAtendimentos = lazy(() => import("./imoview/ImoviewAtendimentos"));
 const ImoviewProperties = lazy(() => import("./imoview/ImoviewProperties"));
 const ImoviewSalesIndicators = lazy(() => import("./imoview/ImoviewSalesIndicators"));
 const ImoviewRentIndicators = lazy(() => import("./imoview/ImoviewRentIndicators"));
 const ImoviewLaunchIndicators = lazy(() => import("./imoview/ImoviewLaunchIndicators"));
 const ImoviewExecutiveReport = lazy(() => import("./imoview/ImoviewExecutiveReport"));
 const ImoviewCondominiums = lazy(() => import("./imoview/ImoviewCondominiums"));
-const ImoviewClients = lazy(() => import("./imoview/ImoviewClients"));
-const ImoviewUsers = lazy(() => import("./imoview/ImoviewUsers"));
-const ImoviewBrokers = lazy(() => import("./imoview/ImoviewBrokers"));
-const ImoviewSalesFunnel = lazy(() => import("./imoview/ImoviewSalesFunnel").then((m) => ({ default: m.ImoviewSalesFunnel })));
-const ImoviewRentFunnel = lazy(() => import("./imoview/ImoviewSalesFunnel").then((m) => ({ default: m.ImoviewRentFunnel })));
 const ImoviewCapture = lazy(() => import("./imoview/ImoviewCapture"));
 const ImoviewAgenda = lazy(() => import("./imoview/ImoviewAgenda"));
-const ImoviewVistorias = lazy(() => import("./imoview/ImoviewVistorias"));
-const ImoviewMovimentos = lazy(() => import("./imoview/ImoviewMovimentos"));
-const ImoviewEsteira = lazy(() => import("./imoview/ImoviewOperacional"));
-const ImoviewBoletos = lazy(() => import("./imoview/ImoviewOperacional").then((m) => ({ default: m.ImoviewBoletos })));
-const ImoviewTickets = lazy(() => import("./imoview/ImoviewOperacional").then((m) => ({ default: m.ImoviewTickets })));
-const ImoviewReferencias = lazy(() => import("./imoview/ImoviewOperacional").then((m) => ({ default: m.ImoviewReferencias })));
+const CorretoresImoview = lazy(() => import("./CorretoresImoview"));
 
 type TabDef = { id: string; label: string };
 type GroupDef = { id: string; label: string; tabs: TabDef[] };
 
+/**
+ * Só abas com dado real do Imoview. Atendimentos e agenda vêm do espelho no
+ * banco (migração 20261208130000); imóveis vêm da API pela função `imoview`.
+ * O que o Imoview só libera com login de integração fica explicado, sem número
+ * de exemplo.
+ */
 const GROUPS: GroupDef[] = [
   { id: "estrategica", label: "Visão Estratégica", tabs: [
     { id: "overview", label: "Visão Geral" },
-    { id: "diagnostico", label: "Diagnóstico Executivo" },
+    { id: "atendimentos", label: "Atendimentos" },
     { id: "ind-vendas", label: "Indicadores Vendas" },
     { id: "ind-aluguel", label: "Indicadores Aluguel" },
-    { id: "ind-lancamentos", label: "Indicadores Lançamentos" },
+    { id: "ind-lancamentos", label: "Lançamentos" },
+    { id: "diagnostico", label: "Relatório abr/26 (fixo)" },
   ]},
   { id: "estoque", label: "Estoque", tabs: [
     { id: "imoveis", label: "Imóveis" },
-    { id: "empreendimentos", label: "Empreendimentos" },
+    { id: "captacao", label: "Captação" },
     { id: "condominios", label: "Condomínios" },
   ]},
-  { id: "pessoas", label: "Pessoas", tabs: [
-    { id: "clientes", label: "Clientes" },
-    { id: "corretores", label: "Corretores" },
-    { id: "usuarios", label: "Usuários" },
-  ]},
-  { id: "funis", label: "Funis & Atendimentos", tabs: [
-    { id: "funil-vendas", label: "Funil Vendas" },
-    { id: "funil-aluguel", label: "Funil Aluguel" },
-    { id: "captacao", label: "Captação" },
-  ]},
-  { id: "operacional", label: "Operacional", tabs: [
-    { id: "vistorias", label: "Vistorias" },
+  { id: "pessoas", label: "Equipe & Agenda", tabs: [
+    { id: "corretores", label: "Corretores do Imoview" },
     { id: "agenda", label: "Agenda" },
-    { id: "esteira", label: "Esteira" },
-    { id: "movimentos", label: "Movimentos" },
-    { id: "boletos", label: "Boletos" },
-    { id: "tickets", label: "Tickets" },
-    { id: "referencias", label: "Referências" },
+  ]},
+  { id: "financeiro", label: "Clientes & Financeiro", tabs: [
+    { id: "login-integracao", label: "Clientes, contratos e financeiro" },
   ]},
 ];
 
-function ComingSoon({ name }: { name: string }) {
+function LoginIntegracao() {
   return (
-    <Card className="p-12 text-center">
-      <Sparkles className="w-8 h-8 mx-auto text-[#a8a49c]/60 mb-3" />
-      <h3 className="font-display text-xl mb-1">{name}</h3>
-      <p className="text-sm text-muted-foreground">Esta sub-aba será habilitada na próxima fase da integração.</p>
+    <Card className="p-8">
+      <Lock className="mb-3 h-6 w-6 text-muted-foreground" />
+      <h3 className="mb-2 font-display text-xl">Clientes, contratos, boletos e vistorias</h3>
+      <p className="max-w-2xl text-sm text-muted-foreground">
+        A chave do Imoview já libera imóveis, atendimentos (leads) e agenda, e tudo isso está espelhado no painel.
+        Clientes, contratos, financeiro e vistorias o Imoview só entrega com o <strong>login de integração</strong>: um
+        usuário do Imoview reservado para a integração, com o código de acesso guardado no servidor, como a chave.
+      </p>
+      <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
+        Para ligar: crie no Imoview um usuário "Integração MAFUZ" com perfil de leitura e repasse o acesso ao responsável técnico, fora do chat.
+      </p>
     </Card>
   );
 }
@@ -135,34 +125,28 @@ export default function ImoviewPanel() {
         <Suspense fallback={<Skeleton className="h-[400px] w-full mt-6 rounded-xl" />}>
           {/* Visão Estratégica */}
           <TabsContent value="overview" className="mt-6"><ImoviewOverview /></TabsContent>
-          <TabsContent value="diagnostico" className="mt-6"><ImoviewExecutiveReport /></TabsContent>
+          <TabsContent value="atendimentos" className="mt-6"><ImoviewAtendimentos /></TabsContent>
           <TabsContent value="ind-vendas" className="mt-6"><ImoviewSalesIndicators /></TabsContent>
           <TabsContent value="ind-aluguel" className="mt-6"><ImoviewRentIndicators /></TabsContent>
           <TabsContent value="ind-lancamentos" className="mt-6"><ImoviewLaunchIndicators /></TabsContent>
+          <TabsContent value="diagnostico" className="mt-6">
+            <p className="mb-4 border-l-2 border-atencao pl-3 text-xs text-muted-foreground">
+              Relatório executivo fixo de abril/2026, guardado como referência. Os números vivos estão em Atendimentos e nos Indicadores.
+            </p>
+            <ImoviewExecutiveReport />
+          </TabsContent>
 
           {/* Estoque */}
           <TabsContent value="imoveis" className="mt-6"><ImoviewProperties /></TabsContent>
-          <TabsContent value="empreendimentos" className="mt-6"><ImoviewLaunchIndicators /></TabsContent>
+          <TabsContent value="captacao" className="mt-6"><ImoviewCapture /></TabsContent>
           <TabsContent value="condominios" className="mt-6"><ImoviewCondominiums /></TabsContent>
 
-          {/* Pessoas */}
-          <TabsContent value="clientes" className="mt-6"><ImoviewClients /></TabsContent>
-          <TabsContent value="corretores" className="mt-6"><ImoviewBrokers /></TabsContent>
-          <TabsContent value="usuarios" className="mt-6"><ImoviewUsers /></TabsContent>
-
-          {/* Funis */}
-          <TabsContent value="funil-vendas" className="mt-6"><ImoviewSalesFunnel /></TabsContent>
-          <TabsContent value="funil-aluguel" className="mt-6"><ImoviewRentFunnel /></TabsContent>
-          <TabsContent value="captacao" className="mt-6"><ImoviewCapture /></TabsContent>
-
-          {/* Operacional */}
-          <TabsContent value="vistorias" className="mt-6"><ImoviewVistorias /></TabsContent>
+          {/* Equipe e agenda */}
+          <TabsContent value="corretores" className="mt-6"><CorretoresImoview /></TabsContent>
           <TabsContent value="agenda" className="mt-6"><ImoviewAgenda /></TabsContent>
-          <TabsContent value="esteira" className="mt-6"><ImoviewEsteira /></TabsContent>
-          <TabsContent value="movimentos" className="mt-6"><ImoviewMovimentos /></TabsContent>
-          <TabsContent value="boletos" className="mt-6"><ImoviewBoletos /></TabsContent>
-          <TabsContent value="tickets" className="mt-6"><ImoviewTickets /></TabsContent>
-          <TabsContent value="referencias" className="mt-6"><ImoviewReferencias /></TabsContent>
+
+          {/* Precisa do login de integração do Imoview */}
+          <TabsContent value="login-integracao" className="mt-6"><LoginIntegracao /></TabsContent>
         </Suspense>
       </Tabs>
     </div>

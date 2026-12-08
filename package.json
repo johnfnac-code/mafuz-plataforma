@@ -17,7 +17,7 @@
     "backfill:geocoding": "node scripts/backfill-geocoding.mjs",
     "upload:media": "node scripts/upload-media.mjs",
     "sync:camadas": "node scripts/sync-camadas.mjs",
-    "test:banco": "node supabase/testes/atribuicao-leads.test.mjs && node supabase/testes/migrar-usuarios.test.mjs && node supabase/testes/busca-semantica.test.mjs && node supabase/testes/carteira-rotativa.test.mjs",
+    "test:banco": "node supabase/testes/atribuicao-leads.test.mjs && node supabase/testes/senha-padrao.test.mjs && node supabase/testes/espelho-imoview.test.mjs && node supabase/testes/seguranca.test.mjs && node supabase/testes/migrar-usuarios.test.mjs && node supabase/testes/busca-semantica.test.mjs && node supabase/testes/carteira-rotativa.test.mjs",
     "vitrine": "node scripts/gerar-vitrine-imoview.mjs"
   },
   "dependencies": {

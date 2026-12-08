@@ -18,14 +18,22 @@ interface TrackEventOptions {
   metadata?: Record<string, unknown>;
 }
 
+/**
+ * O navegador só registra navegação e marcos do próprio cadastro, pela função
+ * mafuz_registrar_evento (migração 20261208140000). Fatos de negócio (lead,
+ * visita, proposta, negócio, compra) já têm registro próprio nas tabelas e só
+ * o servidor os grava em audit_events.
+ */
+const EVENTOS_DO_SITE = new Set<ConversionEventType>(["page_view", "signup_completed", "onboarding_completed"]);
+
 export const trackConversion = async ({ event_type, property_id, metadata }: TrackEventOptions) => {
+  if (!EVENTOS_DO_SITE.has(event_type)) return;
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    await supabase.from("audit_events").insert({
-      event_type,
-      user_id: user.id,
-      metadata: { property_id: property_id || null, ...metadata },
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return;
+    await (supabase.rpc as unknown as (fn: string, a: Record<string, unknown>) => Promise<unknown>)("mafuz_registrar_evento", {
+      _tipo: event_type,
+      _metadata: { property_id: property_id || null, ...metadata },
     });
   } catch {
     // Analytics should never break the app

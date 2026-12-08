@@ -7,6 +7,7 @@ import FocusModeToggle from "@/components/FocusModeToggle";
 import { mediaUrl } from "@/lib/media";
 import heroPoster from "@/assets/hero-mafuz.jpg";
 import { supabase } from "@/integrations/supabase/client";
+import { registrarAceites } from "@/lib/consentimento";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -82,6 +83,7 @@ const AuthPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [aceite, setAceite] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
@@ -139,6 +141,11 @@ const AuthPage = () => {
 
     try {
       if (mode === "signup") {
+        if (!aceite) {
+          setErrors({ aceite: "Para criar a conta, aceite os Termos de Uso e a Política de Privacidade." });
+          setLoading(false);
+          return;
+        }
         const parsed = signupSchema.parse({ email, password, full_name: fullName, phone });
         const { data, error } = await supabase.auth.signUp({
           email: parsed.email,
@@ -158,6 +165,9 @@ const AuthPage = () => {
             lgpd_consent: true,
             lgpd_consent_at: new Date().toISOString(),
           });
+          // Prova do aceite (versão + hash do texto). Se falhar, o aviso de aceite
+          // aparece no primeiro acesso ao painel; o cadastro não se perde.
+          await registrarAceites("cadastro").catch(() => undefined);
           const { data: papel } = await rpcSemTipo("mafuz_reivindicar_pre_cadastro");
           if (searchParams.get("redirect")) navigate(postLoginDest);
           else if (papel) {
@@ -439,6 +449,19 @@ const AuthPage = () => {
               {mode === "signup" && <PasswordRequirements password={password} />}
               {errors.password && <p className="mt-1.5 text-xs text-destructive">{errors.password}</p>}
             </div>
+
+            {mode === "signup" && (
+              <div>
+                <label className="flex items-start gap-2.5 text-xs leading-relaxed text-muted-foreground">
+                  <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-0.5 h-4 w-4 accent-foreground" />
+                  <span>
+                    Li e aceito os <a href="/institucional/termos" target="_blank" rel="noopener" className="text-foreground underline underline-offset-4">Termos de Uso</a> e a{" "}
+                    <a href="/institucional/privacidade" target="_blank" rel="noopener" className="text-foreground underline underline-offset-4">Política de Privacidade</a>.
+                  </span>
+                </label>
+                {errors.aceite && <p className="mt-1.5 text-xs text-destructive">{errors.aceite}</p>}
+              </div>
+            )}
 
             <button
               type="submit"

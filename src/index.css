@@ -672,3 +672,18 @@ html.dark .mapa-mafuz .gm-style > div:first-child { filter: grayscale(1) invert(
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* MAFUZ Studio (WS Studio trazido da Windoor): utilitários que o Studio usa. */
+@layer components {
+  .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+  .font-editorial { font-family: "Jost", "Futura", "Century Gothic", system-ui, sans-serif; font-weight: 300; letter-spacing: -0.02em; }
+  .glass-surface {
+    background: hsl(var(--background) / 0.7);
+    -webkit-backdrop-filter: saturate(160%) blur(18px);
+    backdrop-filter: saturate(160%) blur(18px);
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 0 0 1px hsl(var(--ink) / 0.04), 0 6px 20px -12px hsl(var(--ink) / 0.18);
+  }
+  .dark .glass-surface { background: hsl(0 0% 11% / 0.62); border-color: hsl(0 0% 100% / 0.1); }
+  .glass-surface .text-muted-foreground { color: hsl(var(--foreground) / 0.68); }
+}
