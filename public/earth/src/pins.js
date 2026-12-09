@@ -11,7 +11,7 @@ export class Pins {
   constructor() {
     this.root = document.getElementById('pins');
     this.items = new Map();
-    this.kindOn = { place: true, imovel: true, bairro: true };
+    this.kindOn = { place: true, imovel: false, bairro: true }; // imóveis só aparecem quando a camada é ligada
     this.queue = [];
     ctx.recenterHooks.push(() => this.items.forEach(p => this.place(p)));
   }
